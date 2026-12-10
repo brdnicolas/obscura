@@ -33,6 +33,7 @@ export { Text, type TextProps, type TextTone, type TextVariant } from './compone
 export { TextField, type TextFieldProps } from './components/TextField/TextField';
 export { Thumbnail, type ThumbnailProps } from './components/Thumbnail/Thumbnail';
 export { Tooltip, TooltipProvider, type TooltipProps } from './components/Tooltip/Tooltip';
+export { Polaroid, PolaroidSparkle, PolaroidStack, PolaroidTilted } from './icons/polaroid';
 export { cx } from './lib/cx';
 export { initials } from './lib/initials';
 export * from './tokens/tokens';

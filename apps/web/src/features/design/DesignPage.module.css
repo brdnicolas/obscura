@@ -302,3 +302,24 @@
     0 0 0 2px var(--surface-0),
     0 0 0 4px var(--accent-pressed);
 }
+
+/* Info panel metadata: plain rows like Apple Photos, grey icon + label. */
+.metaList {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-callout);
+}
+.metaList li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.metaList li > :global(svg) {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--text-secondary);
+}

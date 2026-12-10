@@ -27,7 +27,7 @@ sur l'Immich local et une CI verte.
 
 ## Jalon 2 — Design system (en attente de validation)
 
-- [x] Tokens dans `packages/ui` : surfaces, texte, accent, pastels, rayons, espacements, ombres, durées, verre
+- [x] Tokens dans `packages/ui` : surfaces, texte, accent, rayons, espacements, ombres, durées, verre
 - [x] Contraste WCAG AA vérifié par un test sur les tokens
 - [x] Composants Radix stylés : Button, IconButton, TextField, SearchField, Chip, Switch, SegmentedControl,
       Dialog, Menu, Tooltip, Glass, Surface, Sidebar, TabBar, Thumbnail, Avatar, ProgressBar, Spinner (tests)

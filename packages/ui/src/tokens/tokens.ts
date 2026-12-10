@@ -12,9 +12,6 @@ export const spring = {
 
 export const radius = { thumb: 8, control: 12, card: 16, panel: 22 } as const;
 
-export const tones = ['place', 'person', 'album', 'date', 'favorite', 'neutral'] as const;
-export type Tone = (typeof tones)[number];
-
 export const glassLevels = ['thin', 'regular', 'thick'] as const;
 export type GlassLevel = (typeof glassLevels)[number];
 

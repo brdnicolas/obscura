@@ -69,10 +69,10 @@ describe('TextField', () => {
 describe('Chip', () => {
   it('is static text unless clickable', async () => {
     const onClick = vi.fn();
-    const { rerender } = render(<Chip tone="place">Kyoto</Chip>);
+    const { rerender } = render(<Chip>Kyoto</Chip>);
     expect(screen.queryByRole('button')).toBeNull();
     rerender(
-      <Chip tone="person" onClick={onClick} selected>
+      <Chip onClick={onClick} selected>
         Alice
       </Chip>,
     );

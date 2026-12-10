@@ -4,6 +4,10 @@
  */
 import {
   Avatar,
+  Polaroid,
+  PolaroidSparkle,
+  PolaroidStack,
+  PolaroidTilted,
   Button,
   Chip,
   Dialog,
@@ -45,9 +49,8 @@ import {
   Folder,
   Heart,
   Images,
+  ImageSparkles,
   Sparkle,
-  Star,
-  WandSparkles,
   Info,
   LayoutGrid,
   MapPin,
@@ -55,7 +58,6 @@ import {
   Plus,
   Search,
   Share,
-  Sparkles,
   Trash2,
   Upload,
   User,
@@ -109,12 +111,12 @@ const ICON_CANDIDATES: { label: string; options: IconCandidate[] }[] = [
   {
     label: 'Souvenirs',
     options: [
-      { name: 'Sparkles', icon: <Sparkles /> },
-      { name: 'Sparkle', icon: <Sparkle />, current: true },
-      { name: 'Sparkle (fine)', icon: <Sparkle strokeWidth={1.5} /> },
-      { name: 'Sparkle (pleine)', icon: <Sparkle fill="currentColor" strokeWidth={1.5} /> },
-      { name: 'Star', icon: <Star /> },
-      { name: 'WandSparkles', icon: <WandSparkles /> },
+      { name: 'Sparkle', icon: <Sparkle /> },
+      { name: 'Polaroid', icon: <Polaroid />, current: true },
+      { name: 'PolaroidTilted', icon: <PolaroidTilted /> },
+      { name: 'PolaroidStack', icon: <PolaroidStack /> },
+      { name: 'PolaroidSparkle', icon: <PolaroidSparkle /> },
+      { name: 'ImageSparkles', icon: <ImageSparkles /> },
     ],
   },
 ];
@@ -255,20 +257,24 @@ export function DesignPage() {
 
           <Glass level={glassLevel} className={styles.infoPanel}>
             <Text variant="headline">Informations</Text>
-            <div className={styles.chips}>
-              <Chip tone="date" icon={<Calendar />}>
-                12 avr. 2024
-              </Chip>
-              <Chip tone="place" icon={<MapPin />}>
-                Namche Bazar, Népal
-              </Chip>
-              <Chip tone="person" icon={<User />}>
-                Camille
-              </Chip>
-              <Chip tone="album" icon={<Folder />}>
-                Voyages › Népal
-              </Chip>
-            </div>
+            <ul className={styles.metaList}>
+              <li>
+                <Calendar />
+                <span>Vendredi 12 avril 2024 · 10:42</span>
+              </li>
+              <li>
+                <MapPin />
+                <span>Namche Bazar, Népal</span>
+              </li>
+              <li>
+                <Avatar name="Camille Martin" src={t28} size="sm" />
+                <span>Camille</span>
+              </li>
+              <li>
+                <Folder />
+                <span>Voyages › Népal</span>
+              </li>
+            </ul>
             <Text variant="caption" tone="secondary">
               Sony α7 IV · 24–70 mm · f/8 · 1/500 s · ISO 100
             </Text>
@@ -297,7 +303,7 @@ export function DesignPage() {
             <TabBarItem icon={<Folder />} label="Albums">
               <a href="#albums" />
             </TabBarItem>
-            <TabBarItem icon={<Sparkle />} label="Souvenirs">
+            <TabBarItem icon={<Polaroid />} label="Souvenirs">
               <a href="#souvenirs" />
             </TabBarItem>
             <TabBarItem icon={<Search />} label="Recherche">
@@ -325,25 +331,17 @@ export function DesignPage() {
         ))}
         <div className={styles.swatchGroup}>
           <Text variant="callout" tone="secondary">
-            Pastilles (couleurs système, fond teinté)
+            Pastilles (neutres ; sélection en blanc)
           </Text>
           <div className={styles.chips}>
-            <Chip tone="place" icon={<MapPin />}>
-              Kyoto
-            </Chip>
-            <Chip tone="person" icon={<User />}>
-              Camille
-            </Chip>
-            <Chip tone="album" icon={<Folder />}>
-              Famille
-            </Chip>
-            <Chip tone="date" icon={<Calendar />}>
-              Il y a 3 ans
-            </Chip>
-            <Chip tone="favorite" icon={<Heart />}>
+            <Chip icon={<MapPin />}>Kyoto</Chip>
+            <Chip icon={<User />}>Camille</Chip>
+            <Chip icon={<Folder />}>Famille</Chip>
+            <Chip icon={<Calendar />}>Il y a 3 ans</Chip>
+            <Chip icon={<Heart />} selected>
               Favori
             </Chip>
-            <Chip tone="neutral">Vidéo</Chip>
+            <Chip>Vidéo</Chip>
           </div>
         </div>
       </Section>
@@ -434,20 +432,13 @@ export function DesignPage() {
               </div>
             </Row>
             <Row label="Filtres">
-              <Chip
-                tone="place"
-                icon={<MapPin />}
-                onClick={() => setPlaceFilter((v) => !v)}
-                selected={placeFilter}
-              >
+              <Chip icon={<MapPin />} onClick={() => setPlaceFilter((v) => !v)} selected={placeFilter}>
                 Japon
               </Chip>
-              <Chip tone="person" icon={<User />} onClick={() => undefined}>
+              <Chip icon={<User />} onClick={() => undefined}>
                 Camille
               </Chip>
-              <Chip tone="neutral" onClick={() => undefined}>
-                Vidéos
-              </Chip>
+              <Chip onClick={() => undefined}>Vidéos</Chip>
             </Row>
             <Row label="Progression">
               <div className={styles.progress}>
@@ -565,12 +556,8 @@ export function DesignPage() {
               Pastille
             </Text>
             <div className={styles.rowItems}>
-              <Chip tone="person" icon={<Avatar name="Camille Martin" src={t28} size="sm" />}>
-                Camille
-              </Chip>
-              <Chip tone="person" icon={<Avatar name="Léo Bernard" size="sm" />}>
-                Léo
-              </Chip>
+              <Chip icon={<Avatar name="Camille Martin" src={t28} size="sm" />}>Camille</Chip>
+              <Chip icon={<Avatar name="Léo Bernard" size="sm" />}>Léo</Chip>
             </div>
           </div>
         </div>
@@ -586,7 +573,7 @@ export function DesignPage() {
               <SidebarItem icon={<Image />} label="Photos" active>
                 <a href="#photos" />
               </SidebarItem>
-              <SidebarItem icon={<Sparkle />} label="Souvenirs">
+              <SidebarItem icon={<Polaroid />} label="Souvenirs">
                 <a href="#souvenirs" />
               </SidebarItem>
               <SidebarItem icon={<Heart />} label="Favoris" count={24}>
@@ -611,7 +598,7 @@ export function DesignPage() {
 
       <Section
         title="Icônes Photos et Souvenirs — à choisir"
-        hint="Photos : n° 2 retenue. Souvenirs : nouvelles étoiles, la n° 2 est appliquée pour l’instant. Dis-moi laquelle garder."
+        hint="Photos : Image retenue. Souvenirs : polaroïds dessinés au trait lucide (2 à 5), le n° 2 est appliqué pour l’instant."
       >
         <div className={styles.rows}>
           {ICON_CANDIDATES.map((group) => (

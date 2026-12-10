@@ -21,6 +21,7 @@ export function Avatar({ name, src, size = 'md', selected, className }: AvatarPr
   return (
     <RadixAvatar.Root
       className={cx(styles.root, styles[size], selected && styles.selected, className)}
+      data-slot="avatar"
       data-selected={selected || undefined}
     >
       {src && <RadixAvatar.Image className={styles.image} src={src} alt={name} />}

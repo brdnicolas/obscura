@@ -13,14 +13,17 @@ once, a light theme possible later, accessible components and a sparing "liquid 
   (`#000`, like Photos and Trade Republic) with Apple's neutral system greys for elevation, Apple
   label colours for text, a white capsule as the primary action, and a **monochrome accent**:
   white fills the role of a colour (switches, photo selection, progress, active icons, focus ring),
-  so the photos bring the colour. Metadata chips keep Apple system colours on a low-opacity tint,
-  as the spec asks for coloured pills. Semantic red/green stay for danger/success.
+  so the photos bring the colour. Chips are neutral grey capsules, white with a black label when
+  selected (no per-category colours, owner feedback); the photo info panel lists metadata as plain
+  rows (grey icon + text), like Apple Photos. Semantic red/green stay for danger/success.
   History: V1 (warm greys, amber accent) and V2 (system blue accent) were rejected. This departs
   from the spec's first hint ("warm very dark grey, not #000") at the owner's request.
 - **Focus** is a 2px white `outline` with an offset, never a box-shadow, so component shadows
   (e.g. the selected segment) can't hide it.
 - **Motion**: simple and purposeful, like the segmented control's indicator that slides with a
   spring curve; disabled with `prefers-reduced-motion`.
+- **Icons**: lucide, plus a few custom icons drawn on lucide's grid (`src/icons/`, e.g. the
+  polaroid for Memories). People are shown with round `Avatar`s (Immich face thumbnails).
 - **Tokens** are CSS custom properties in `packages/ui/src/tokens/tokens.css`: surfaces (elevation
   by tint, no borders), three text levels, one accent, pastel tones for metadata, radii, spacing,
   shadows, durations/easings and three glass levels. `tokens.ts` mirrors what JavaScript needs

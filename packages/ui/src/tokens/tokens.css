@@ -43,20 +43,6 @@
   --danger-soft: rgb(255 69 58 / 0.16);
   --success: #30d158;
 
-  /* Metadata chips: Apple system colours on a low-opacity tint. */
-  --tone-place: #30d158;
-  --tone-place-bg: rgb(48 209 88 / 0.15);
-  --tone-person: #64d2ff;
-  --tone-person-bg: rgb(100 210 255 / 0.15);
-  --tone-album: #c97ef5;
-  --tone-album-bg: rgb(191 90 242 / 0.17);
-  --tone-date: #ff9f0a;
-  --tone-date-bg: rgb(255 159 10 / 0.15);
-  --tone-favorite: #ff6482;
-  --tone-favorite-bg: rgb(255 55 95 / 0.16);
-  --tone-neutral: #aeaeb2;
-  --tone-neutral-bg: rgb(174 174 178 / 0.14);
-
   /* Focus is an outline, never a box-shadow: component shadows can't hide it. */
   --focus-ring-color: rgb(255 255 255 / 0.92);
   --focus-ring-width: 2px;

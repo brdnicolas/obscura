@@ -2,51 +2,47 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 26px;
-  padding: 0 10px;
+  height: 30px;
+  padding: 0 14px; /* about the pill radius (15px), so the ends look even */
   border: none;
   border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--text-primary);
   font-size: var(--text-callout);
   font-weight: var(--weight-medium);
   white-space: nowrap;
-  color: var(--chip-fg);
-  background: var(--chip-bg);
+  transition:
+    background var(--duration-base) var(--ease-standard),
+    color var(--duration-base) var(--ease-standard);
+}
+/* Optical padding: the leading element sits on the pill's curve, so the gap on the
+   left matches the vertical inset instead of the text padding. */
+.chip:has(> :global(svg):first-child) {
+  padding-left: 11px;
+}
+.chip:has(> :global([data-slot='avatar']):first-child) {
+  padding-left: 5px; /* 20px avatar in a 30px pill: 5px all around, concentric */
+  gap: 7px;
 }
 .chip :global(svg) {
-  width: 14px;
-  height: 14px;
-}
-.place {
-  --chip-fg: var(--tone-place);
-  --chip-bg: var(--tone-place-bg);
-}
-.person {
-  --chip-fg: var(--tone-person);
-  --chip-bg: var(--tone-person-bg);
-}
-.album {
-  --chip-fg: var(--tone-album);
-  --chip-bg: var(--tone-album-bg);
-}
-.date {
-  --chip-fg: var(--tone-date);
-  --chip-bg: var(--tone-date-bg);
-}
-.favorite {
-  --chip-fg: var(--tone-favorite);
-  --chip-bg: var(--tone-favorite-bg);
-}
-.neutral {
-  --chip-fg: var(--tone-neutral);
-  --chip-bg: var(--tone-neutral-bg);
+  width: 15px;
+  height: 15px;
+  color: var(--text-secondary);
+  transition: color var(--duration-base) var(--ease-standard);
 }
 .interactive {
   cursor: pointer;
-  transition: filter var(--duration-fast) var(--ease-standard);
 }
-.interactive:hover {
-  filter: brightness(1.18);
+.interactive:hover:not(.selected) {
+  background: var(--surface-3);
+}
+.interactive:active {
+  transform: scale(0.97);
 }
 .selected {
-  box-shadow: inset 0 0 0 1px var(--chip-fg);
+  background: var(--primary);
+  color: var(--text-on-primary);
+}
+.selected :global(svg) {
+  color: var(--text-on-primary);
 }

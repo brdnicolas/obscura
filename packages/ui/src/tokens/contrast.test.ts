@@ -25,9 +25,8 @@ const contrast = (a: string, b: string) => {
 describe('colour tokens', () => {
   const surfaces = ['surface-0', 'surface-1', 'surface-2'];
   const texts = ['text-primary', 'text-secondary', 'text-tertiary', 'accent-text', 'danger'];
-  const tones = ['tone-place', 'tone-person', 'tone-album', 'tone-date', 'tone-favorite', 'tone-neutral'];
 
-  for (const text of [...texts, ...tones]) {
+  for (const text of texts) {
     for (const surface of surfaces) {
       it(`${text} on ${surface} meets AA (4.5:1)`, () => {
         expect(contrast(token(text), token(surface))).toBeGreaterThanOrEqual(4.5);
