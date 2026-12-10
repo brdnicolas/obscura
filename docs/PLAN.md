@@ -30,7 +30,7 @@ sur l'Immich local et une CI verte.
 - [x] Tokens dans `packages/ui` : surfaces, texte, accent, pastels, rayons, espacements, ombres, durées, verre
 - [x] Contraste WCAG AA vérifié par un test sur les tokens
 - [x] Composants Radix stylés : Button, IconButton, TextField, SearchField, Chip, Switch, SegmentedControl,
-      Dialog, Menu, Tooltip, Glass, Surface, Sidebar, TabBar, Thumbnail, ProgressBar, Spinner (tests)
+      Dialog, Menu, Tooltip, Glass, Surface, Sidebar, TabBar, Thumbnail, Avatar, ProgressBar, Spinner (tests)
 - [x] Page `/design` (palette, typo, composants, survol et focus, verre sur une photo, mobile)
 - [x] L'app existante (login, albums, coque barre latérale / onglets) utilise le design system
 - [ ] **Validation de `/design` par le propriétaire**
@@ -50,7 +50,8 @@ sur l'Immich local et une CI verte.
 ## Jalon 5 — Souvenirs et recherche
 
 - Rangée de souvenirs + lecteur stories ; recherche ⌘K, CLIP, filtres combinés
-- **Fait quand** : souvenirs en stories, recherche en langage naturel + filtres renvoient des résultats.
+- Personnes : rangée d'avatars (visages Immich), filtre par une ou plusieurs personnes, page d'une personne, nommer un visage
+- **Fait quand** : souvenirs en stories, recherche en langage naturel + filtres (dont personnes) renvoient des résultats.
 
 ## Jalon 6 — Upload
 

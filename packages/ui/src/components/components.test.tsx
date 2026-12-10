@@ -4,6 +4,7 @@ import { Star } from 'lucide-react';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import {
+  Avatar,
   Button,
   Chip,
   Dialog,
@@ -22,6 +23,7 @@ import {
   TextField,
   Thumbnail,
   TooltipProvider,
+  initials,
 } from '../index';
 
 const withTooltips = (ui: React.ReactElement) => render(<TooltipProvider>{ui}</TooltipProvider>);
@@ -211,5 +213,18 @@ describe('ProgressBar', () => {
     expect(screen.getByRole('progressbar', { name: 'Upload' })).toHaveAttribute('aria-valuenow', '100');
     rerender(<ProgressBar label="Upload" />);
     expect(screen.getByRole('progressbar')).not.toHaveAttribute('aria-valuenow');
+  });
+});
+
+describe('Avatar', () => {
+  it('shows initials when there is no picture', () => {
+    render(<Avatar name="Camille Martin" />);
+    expect(screen.getByLabelText('Camille Martin')).toHaveTextContent('CM');
+  });
+
+  it('computes initials from the first and last words', () => {
+    expect(initials('Jean Paul Sartre')).toBe('JS');
+    expect(initials('Léa')).toBe('L');
+    expect(initials('  ')).toBe('');
   });
 });

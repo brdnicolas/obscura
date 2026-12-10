@@ -1,0 +1,51 @@
+.root {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--surface-3);
+  vertical-align: middle;
+  transition: box-shadow var(--duration-base) var(--ease-standard);
+}
+.sm {
+  width: 20px;
+  height: 20px;
+  font-size: 9px;
+}
+.md {
+  width: 32px;
+  height: 32px;
+  font-size: 12px;
+}
+.lg {
+  width: 56px;
+  height: 56px;
+  font-size: var(--text-headline);
+}
+.xl {
+  width: 88px;
+  height: 88px;
+  font-size: var(--text-title2);
+}
+/* Ring drawn with a shadow inside the margin, monochrome like the other selections. */
+.selected {
+  box-shadow:
+    0 0 0 2px var(--surface-0),
+    0 0 0 4px var(--accent);
+}
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.fallback {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: var(--text-secondary);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.02em;
+}

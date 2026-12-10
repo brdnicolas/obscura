@@ -3,6 +3,7 @@
  * Internal tooling: written in French only, outside the i18n catalogue.
  */
 import {
+  Avatar,
   Button,
   Chip,
   Dialog,
@@ -36,20 +37,17 @@ import {
 import {
   Aperture,
   Calendar,
-  CalendarHeart,
   Camera,
   ChevronLeft,
-  CirclePlay,
-  Clock,
-  Film,
   GalleryVerticalEnd,
   Image,
-  Rewind,
-  RotateCcw,
   Download,
   Folder,
   Heart,
   Images,
+  Sparkle,
+  Star,
+  WandSparkles,
   Info,
   LayoutGrid,
   MapPin,
@@ -85,14 +83,23 @@ const SWATCHES: { group: string; tokens: string[] }[] = [
   },
 ];
 
+const PEOPLE: { name: string; src?: string }[] = [
+  { name: 'Camille', src: t28 },
+  { name: 'Léo', src: t36 },
+  { name: 'Inès Moreau' },
+  { name: 'Hugo', src: t39 },
+  { name: 'Maman' },
+  { name: '' },
+];
+
 type IconCandidate = { name: string; icon: ReactNode; current?: boolean };
 
 const ICON_CANDIDATES: { label: string; options: IconCandidate[] }[] = [
   {
     label: 'Photos',
     options: [
-      { name: 'Images', icon: <Images />, current: true },
-      { name: 'Image', icon: <Image /> },
+      { name: 'Images', icon: <Images /> },
+      { name: 'Image', icon: <Image />, current: true },
       { name: 'LayoutGrid', icon: <LayoutGrid /> },
       { name: 'GalleryVerticalEnd', icon: <GalleryVerticalEnd /> },
       { name: 'Aperture', icon: <Aperture /> },
@@ -102,13 +109,12 @@ const ICON_CANDIDATES: { label: string; options: IconCandidate[] }[] = [
   {
     label: 'Souvenirs',
     options: [
-      { name: 'Sparkles', icon: <Sparkles />, current: true },
-      { name: 'CalendarHeart', icon: <CalendarHeart /> },
-      { name: 'Clock', icon: <Clock /> },
-      { name: 'RotateCcw', icon: <RotateCcw /> },
-      { name: 'Rewind', icon: <Rewind /> },
-      { name: 'CirclePlay', icon: <CirclePlay /> },
-      { name: 'Film', icon: <Film /> },
+      { name: 'Sparkles', icon: <Sparkles /> },
+      { name: 'Sparkle', icon: <Sparkle />, current: true },
+      { name: 'Sparkle (fine)', icon: <Sparkle strokeWidth={1.5} /> },
+      { name: 'Sparkle (pleine)', icon: <Sparkle fill="currentColor" strokeWidth={1.5} /> },
+      { name: 'Star', icon: <Star /> },
+      { name: 'WandSparkles', icon: <WandSparkles /> },
     ],
   },
 ];
@@ -187,6 +193,7 @@ export function DesignPage() {
   const [placeFilter, setPlaceFilter] = useState(true);
   const [progress, setProgress] = useState(0.42);
   const [glassLevel, setGlassLevel] = useState<GlassLevel>('regular');
+  const [people, setPeople] = useState<Set<string>>(new Set(['Camille']));
 
   return (
     <div className={styles.page}>
@@ -284,13 +291,13 @@ export function DesignPage() {
           </Glass>
 
           <TabBar className={styles.stageTabBar} aria-label="Exemple de barre d’onglets mobile">
-            <TabBarItem icon={<Images />} label="Photos" active>
+            <TabBarItem icon={<Image />} label="Photos" active>
               <a href="#photos" />
             </TabBarItem>
             <TabBarItem icon={<Folder />} label="Albums">
               <a href="#albums" />
             </TabBarItem>
-            <TabBarItem icon={<Sparkles />} label="Souvenirs">
+            <TabBarItem icon={<Sparkle />} label="Souvenirs">
               <a href="#souvenirs" />
             </TabBarItem>
             <TabBarItem icon={<Search />} label="Recherche">
@@ -511,16 +518,75 @@ export function DesignPage() {
       </Section>
 
       <Section
+        title="Personnes"
+        hint="Visages détectés par Immich : rangée de recherche par personne, filtre, pastille. Cliquez pour filtrer."
+      >
+        <div className={styles.people} role="group" aria-label="Filtrer par personne">
+          {PEOPLE.map((person) => {
+            const on = people.has(person.name);
+            return (
+              <button
+                key={person.name}
+                type="button"
+                aria-pressed={on}
+                className={styles.person}
+                onClick={() =>
+                  setPeople((current) => {
+                    const next = new Set(current);
+                    if (on) next.delete(person.name);
+                    else next.add(person.name);
+                    return next;
+                  })
+                }
+              >
+                <Avatar name={person.name} src={person.src} size="lg" selected={on} />
+                <Text variant="caption" tone={on ? 'primary' : 'secondary'}>
+                  {person.name || 'Sans nom'}
+                </Text>
+              </button>
+            );
+          })}
+        </div>
+        <div className={styles.rows}>
+          <div className={styles.row}>
+            <Text variant="caption" tone="secondary" className={styles.rowLabel}>
+              Tailles
+            </Text>
+            <div className={styles.rowItems}>
+              <Avatar name="Camille Martin" src={t28} size="xl" />
+              <Avatar name="Camille Martin" src={t28} size="lg" />
+              <Avatar name="Camille Martin" src={t28} size="md" />
+              <Avatar name="Camille Martin" src={t28} size="sm" />
+              <Avatar name="Léo Bernard" size="md" />
+            </div>
+          </div>
+          <div className={styles.row}>
+            <Text variant="caption" tone="secondary" className={styles.rowLabel}>
+              Pastille
+            </Text>
+            <div className={styles.rowItems}>
+              <Chip tone="person" icon={<Avatar name="Camille Martin" src={t28} size="sm" />}>
+                Camille
+              </Chip>
+              <Chip tone="person" icon={<Avatar name="Léo Bernard" size="sm" />}>
+                Léo
+              </Chip>
+            </div>
+          </div>
+        </div>
+      </Section>
+
+      <Section
         title="Navigation"
         hint="Barre latérale sur desktop, barre d’onglets en verre sur mobile (voir la photo)."
       >
         <div className={styles.navDemo}>
           <Sidebar aria-label="Exemple de barre latérale">
             <SidebarSection title="Bibliothèque">
-              <SidebarItem icon={<Images />} label="Photos" active>
+              <SidebarItem icon={<Image />} label="Photos" active>
                 <a href="#photos" />
               </SidebarItem>
-              <SidebarItem icon={<Sparkles />} label="Souvenirs">
+              <SidebarItem icon={<Sparkle />} label="Souvenirs">
                 <a href="#souvenirs" />
               </SidebarItem>
               <SidebarItem icon={<Heart />} label="Favoris" count={24}>
@@ -545,7 +611,7 @@ export function DesignPage() {
 
       <Section
         title="Icônes Photos et Souvenirs — à choisir"
-        hint="Candidates numérotées ; l’actuelle est marquée. Dis-moi par exemple « Photos 3, Souvenirs 2 »."
+        hint="Photos : n° 2 retenue. Souvenirs : nouvelles étoiles, la n° 2 est appliquée pour l’instant. Dis-moi laquelle garder."
       >
         <div className={styles.rows}>
           {ICON_CANDIDATES.map((group) => (

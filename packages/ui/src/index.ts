@@ -1,3 +1,4 @@
+export { Avatar, type AvatarProps, type AvatarSize } from './components/Avatar/Avatar';
 export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from './components/Button/Button';
 export { Chip, type ChipProps } from './components/Chip/Chip';
 export {
@@ -33,4 +34,5 @@ export { TextField, type TextFieldProps } from './components/TextField/TextField
 export { Thumbnail, type ThumbnailProps } from './components/Thumbnail/Thumbnail';
 export { Tooltip, TooltipProvider, type TooltipProps } from './components/Tooltip/Tooltip';
 export { cx } from './lib/cx';
+export { initials } from './lib/initials';
 export * from './tokens/tokens';
