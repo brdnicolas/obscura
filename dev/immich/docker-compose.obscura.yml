@@ -1,0 +1,18 @@
+# Dev overlay: runs the Obscura image against the local Immich (milestone 1 acceptance).
+#   pnpm dev:obscura   (builds the image and starts it on http://localhost:3300)
+# Reads the repository root .env for the BFF variables.
+services:
+  obscura:
+    container_name: obscura
+    build:
+      context: ../..
+      dockerfile: docker/Dockerfile
+    env_file:
+      - ../../.env
+    environment:
+      IMMICH_URL: http://immich-server:2283
+      PUBLIC_URL: http://localhost:3300
+    ports:
+      - '3300:3000'
+    depends_on:
+      - immich-server

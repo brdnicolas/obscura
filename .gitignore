@@ -16,3 +16,4 @@ dev/immich/.env
 
 # Seed downloads
 .cache/
+.turbo

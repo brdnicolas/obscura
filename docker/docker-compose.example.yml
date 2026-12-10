@@ -1,0 +1,23 @@
+# Add Obscura next to an existing Immich install.
+# Merge this service into Immich's docker-compose.yml (same project, same network),
+# or run: docker compose -f docker-compose.yml -f docker-compose.obscura.yml up -d
+#
+# Required variables (in the .env next to the compose file), see .env.example:
+#   OBSCURA_IMMICH_API_KEY, OBSCURA_OWNER_PASSWORD_HASH, OBSCURA_SESSION_SECRET, OBSCURA_PUBLIC_URL
+
+services:
+  obscura:
+    container_name: obscura
+    image: ghcr.io/brdnicolas/obscura:latest
+    # Or build from source: build: { context: ../, dockerfile: docker/Dockerfile }
+    environment:
+      IMMICH_URL: http://immich-server:2283
+      IMMICH_API_KEY: ${OBSCURA_IMMICH_API_KEY}
+      OWNER_PASSWORD_HASH: ${OBSCURA_OWNER_PASSWORD_HASH}
+      SESSION_SECRET: ${OBSCURA_SESSION_SECRET}
+      PUBLIC_URL: ${OBSCURA_PUBLIC_URL}
+    ports:
+      - '3000:3000'
+    depends_on:
+      - immich-server
+    restart: always

@@ -126,26 +126,64 @@ function buildPlan(photos: Media[], videos: Media[], today: Date): Item[] {
   const add = (media: Media[], when: () => Date, where: () => Place, album?: string) =>
     media.forEach((m) => items.push({ ...m, date: when(), place: where(), album }));
 
-  add(take(12), () => at(day(2024, 4, 3), day(2024, 4, 8)), () => PLACES.tokyo, ALBUMS.tokyo);
-  add(take(10), () => at(day(2024, 4, 9), day(2024, 4, 13)), () => PLACES.kyoto, ALBUMS.kyoto);
-  add(take(8), () => at(day(2025, 12, 24), day(2025, 12, 25)), () => PLACES.lyon, ALBUMS.christmas);
-  add(take(12), () => at(day(2019, 1, 1), today), () => pick(FAMILY_PLACES), ALBUMS.family);
+  add(
+    take(12),
+    () => at(day(2024, 4, 3), day(2024, 4, 8)),
+    () => PLACES.tokyo,
+    ALBUMS.tokyo,
+  );
+  add(
+    take(10),
+    () => at(day(2024, 4, 9), day(2024, 4, 13)),
+    () => PLACES.kyoto,
+    ALBUMS.kyoto,
+  );
+  add(
+    take(8),
+    () => at(day(2025, 12, 24), day(2025, 12, 25)),
+    () => PLACES.lyon,
+    ALBUMS.christmas,
+  );
+  add(
+    take(12),
+    () => at(day(2019, 1, 1), today),
+    () => pick(FAMILY_PLACES),
+    ALBUMS.family,
+  );
   // "On this day" photos, 1, 3 and 5 years ago, so Immich generates memories.
   for (const yearsAgo of [1, 3, 5]) {
     const d = new Date(today);
     d.setUTCFullYear(d.getUTCFullYear() - yearsAgo);
-    add(take(4), () => at(d, d), () => pick(ANYWHERE));
+    add(
+      take(4),
+      () => at(d, d),
+      () => pick(ANYWHERE),
+    );
   }
-  add(queue.splice(0), () => at(day(2019, 1, 1), today), () => pick(ANYWHERE));
+  add(
+    queue.splice(0),
+    () => at(day(2019, 1, 1), today),
+    () => pick(ANYWHERE),
+  );
 
   const [flower, friday] = videos;
-  if (flower) items.push({ ...flower, date: at(day(2024, 4, 10), day(2024, 4, 10)), place: PLACES.kyoto, album: ALBUMS.kyoto });
+  if (flower)
+    items.push({
+      ...flower,
+      date: at(day(2024, 4, 10), day(2024, 4, 10)),
+      place: PLACES.kyoto,
+      album: ALBUMS.kyoto,
+    });
   if (friday) items.push({ ...friday, date: at(day(2023, 6, 1), day(2023, 9, 1)), place: PLACES.paris });
 
   for (const i of [3, 17, 40, 61]) if (items[i]) items[i].favorite = true;
   // Small jitter so pins are not all on the same spot.
   for (const item of items)
-    item.place = { ...item.place, lat: item.place.lat + between(-0.03, 0.03), lon: item.place.lon + between(-0.03, 0.03) };
+    item.place = {
+      ...item.place,
+      lat: item.place.lat + between(-0.03, 0.03),
+      lon: item.place.lon + between(-0.03, 0.03),
+    };
   return items;
 }
 
@@ -187,12 +225,14 @@ async function fetchMedia(): Promise<{ photos: Media[]; videos: Media[] }> {
 async function upload(items: Item[]): Promise<string[]> {
   const buffers = await Promise.all(items.map((i) => readFile(i.file)));
   const checksums = buffers.map((b) => createHash('sha1').update(b).digest('hex'));
-  const check = await api<{ results: { id: string; action: string; assetId?: string; isTrashed?: boolean }[] }>(
-    'POST',
-    '/assets/bulk-upload-check',
-    { assets: checksums.map((checksum, i) => ({ id: String(i), checksum })) },
+  const check = await api<{
+    results: { id: string; action: string; assetId?: string; isTrashed?: boolean }[];
+  }>('POST', '/assets/bulk-upload-check', {
+    assets: checksums.map((checksum, i) => ({ id: String(i), checksum })),
+  });
+  const existing = new Map(
+    check.results.filter((r) => r.action === 'reject' && r.assetId).map((r) => [Number(r.id), r]),
   );
-  const existing = new Map(check.results.filter((r) => r.action === 'reject' && r.assetId).map((r) => [Number(r.id), r]));
   const trashed = [...existing.values()].filter((r) => r.isTrashed).map((r) => r.assetId!);
   if (trashed.length) await api('POST', '/trash/restore/assets', { ids: trashed });
 
@@ -259,7 +299,8 @@ async function main() {
     fail(`Cannot reach Immich at ${IMMICH_URL}. Run \`pnpm dev:immich\` first.`),
   );
   const version = `${v.major}.${v.minor}.${v.patch}`;
-  if (version !== EXPECTED_IMMICH) console.warn(`⚠ Immich ${version} detected, Obscura targets ${EXPECTED_IMMICH}.`);
+  if (version !== EXPECTED_IMMICH)
+    console.warn(`⚠ Immich ${version} detected, Obscura targets ${EXPECTED_IMMICH}.`);
   await api('GET', '/users/me').catch(() => fail('Immich rejected IMMICH_API_KEY.'));
 
   const { photos, videos } = await fetchMedia();

@@ -1,0 +1,5 @@
+{
+  "extends": "@obscura/config/tsconfig.base.json",
+  "compilerOptions": { "rootDir": ".", "noEmit": true, "types": ["node"] },
+  "include": ["src", "vitest.config.ts"]
+}

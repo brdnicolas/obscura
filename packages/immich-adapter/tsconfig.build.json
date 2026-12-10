@@ -1,0 +1,6 @@
+{
+  "extends": "@obscura/config/tsconfig.base.json",
+  "compilerOptions": { "lib": ["ES2024", "DOM"], "rootDir": "src", "outDir": "dist" },
+  "include": ["src"],
+  "exclude": ["src/**/*.test.ts", "src/test-utils.ts"]
+}

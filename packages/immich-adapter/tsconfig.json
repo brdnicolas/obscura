@@ -1,0 +1,5 @@
+{
+  "extends": "@obscura/config/tsconfig.base.json",
+  "compilerOptions": { "lib": ["ES2024", "DOM"], "rootDir": ".", "noEmit": true },
+  "include": ["src", "vitest.config.ts"]
+}

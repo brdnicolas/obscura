@@ -1,0 +1,23 @@
+{
+  "app": { "name": "Obscura" },
+  "auth": {
+    "title": "Connexion",
+    "password": "Mot de passe",
+    "submit": "Se connecter",
+    "submitting": "Connexion…",
+    "logout": "Se déconnecter",
+    "errors": {
+      "invalid": "Mot de passe incorrect.",
+      "tooMany": "Trop de tentatives. Réessaie dans quelques minutes.",
+      "unknown": "Connexion impossible. Le serveur est-il joignable ?"
+    }
+  },
+  "albums": {
+    "title": "Albums",
+    "count_one": "{{count}} élément",
+    "count_other": "{{count}} éléments",
+    "empty": "Aucun album pour le moment.",
+    "error": "Impossible de charger les albums.",
+    "loading": "Chargement des albums…"
+  }
+}

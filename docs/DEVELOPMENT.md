@@ -1,10 +1,12 @@
 # Development
 
 ## Prerequisites
+
 - Node 26 (`.nvmrc`) and pnpm 10
 - A Docker engine: [OrbStack](https://orbstack.dev) (`brew install --cask orbstack`) or Docker Desktop
 
 ## Local Immich instance
+
 A blank Immich, dedicated to development, lives in `dev/immich/`. It uses the official
 `docker-compose.yml` and `example.env` from the Immich **v3.4.2** release, with data kept
 in `dev/immich/data/` (git-ignored).
@@ -44,4 +46,31 @@ In one go, from a blank machine with OrbStack running:
 
 ```sh
 pnpm dev:immich && pnpm dev:seed   # after creating the admin account and API key once
+```
+
+## Running Obscura
+
+```sh
+pnpm install
+cp .env.example .env      # then fill IMMICH_API_KEY, OWNER_PASSWORD_HASH, SESSION_SECRET
+pnpm hash-password        # prints OWNER_PASSWORD_HASH
+pnpm dev                  # BFF on :3100 (watch) + Vite on http://localhost:5173
+```
+
+Vite proxies `/api`, `/auth` and `/guest-api` to the BFF, so the browser only ever talks to
+one origin, as in production.
+
+### The production image, locally
+
+```sh
+pnpm dev:obscura          # builds docker/Dockerfile and runs it next to the dev Immich on http://localhost:3300
+```
+
+## Quality
+
+```sh
+pnpm lint && pnpm typecheck && pnpm test && pnpm build
+pnpm test:coverage        # immich-adapter must stay at 90%+
+pnpm format               # Prettier; a pre-commit hook runs lint-staged
+pnpm changeset            # describe a user-facing change
 ```

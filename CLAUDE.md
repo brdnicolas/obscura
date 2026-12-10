@@ -5,18 +5,33 @@ working name "Noctura"; the project is **Obscura**, packages are `@obscura/*`).
 Milestone plan and status: `docs/PLAN.md`.
 
 ## Working rules
+
 - Work milestone by milestone; move on only when acceptance criteria are met.
 - Every structuring architecture decision gets an ADR in `docs/adr/` (NNNN-title.md).
 - Validate the `/design` page with the owner before building screens.
 - Keep this file up to date: stack, commands, conventions, known pitfalls.
 
-## Stack (planned, see spec)
-pnpm workspaces + Turborepo, TypeScript strict. `apps/web` (React, Vite, TanStack
-Router/Query/Virtual, Radix, Motion, i18next), `apps/server` (Hono BFF),
-`packages/immich-adapter` (only place importing `@immich/sdk`), `packages/album-tree`,
-`packages/ui`, `packages/config`.
+## Stack
+
+pnpm workspaces + Turborepo, TypeScript 6 strict. See `docs/ARCHITECTURE.md` and `docs/adr/`.
+
+- `apps/web`: React 19 SPA, Vite 8, TanStack Router (code-based routes in `src/app/router.tsx`,
+  lazy per route), TanStack Query, i18next (typed keys from `src/i18n/locales/fr.json`), CSS Modules.
+  Organised by feature (`src/features/<feature>/` with components, queries, tests).
+- `apps/server`: Hono BFF. `createApp()` in `src/app.ts` takes config, password verifier and
+  fetch (injectable for tests). Owner proxy `/api/*`, auth `/auth/*`, guest `/guest-api/*` (M7).
+- `packages/immich-adapter`: the only place importing `@immich/sdk` (ESLint-enforced). Add
+  endpoints here first, mapped to domain types. Coverage threshold 90%.
+- `packages/config`: shared tsconfig + ESLint (`base()`, `react()`).
+- Later: `packages/ui` (M2), `packages/album-tree` (M4).
 
 ## Commands
+
+- `pnpm dev` — BFF on :3100 (watch) + Vite on http://localhost:5173 (proxies /api, /auth)
+- `pnpm lint` / `pnpm typecheck` / `pnpm test` / `pnpm test:coverage` / `pnpm build`
+- `pnpm format` — Prettier (pre-commit runs lint-staged)
+- `pnpm hash-password` — OWNER_PASSWORD_HASH (base64) for .env
+- `pnpm docker:build` — build the production image; `pnpm dev:obscura` runs it on :3300
 - `pnpm dev:immich` — start the local dev Immich (http://localhost:2283)
 - `pnpm dev:immich:down` — stop it
 - `pnpm dev:immich:reset` — wipe it back to a blank instance
@@ -24,6 +39,7 @@ Router/Query/Virtual, Radix, Motion, i18next), `apps/server` (Hono BFF),
 - `pnpm dev:seed` — import the sample library and test albums (idempotent)
 
 ## Pitfalls
+
 - Immich is pinned to **v3.4.2** (`dev/immich/.env.example`, README). Check endpoints
   against that version's OpenAPI spec, not docs for `main`.
 - The owner API key never reaches the browser: only the BFF owner zone holds it.
@@ -33,3 +49,11 @@ Router/Query/Virtual, Radix, Motion, i18next), `apps/server` (Hono BFF),
   otherwise Immich's own extraction overwrites them. Albums no longer embed `assets` in
   v3: query assets via `/search/metadata` or `/timeline/bucket`.
 - Node 26 runs `.ts` files directly (type stripping): no enums or parameter properties.
+- Port 3000 is often taken on the owner's Mac (another project): dev BFF uses 3100, the
+  image overlay maps 3300. Inside the image the BFF listens on 3000.
+- typescript-eslint requires TypeScript < 6.1: don't bump to TS 7 yet.
+- MSW 3: `server.listen({ onUnhandledFrame })` (not `onUnhandledRequest`); configure the mock
+  BFF through `bffHandlers({...})` options rather than stacking overrides.
+- Front tests render the full router with `renderApp(url)` (src/test/render-app.tsx).
+- The adapter must not mutate SDK globals (`defaults`, `init`): pass options per call.
+- `pnpm changeset init` hangs in non-interactive shells; the config is committed.

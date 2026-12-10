@@ -1,0 +1,23 @@
+{
+  "app": { "name": "Obscura" },
+  "auth": {
+    "title": "Sign in",
+    "password": "Password",
+    "submit": "Sign in",
+    "submitting": "Signing in…",
+    "logout": "Sign out",
+    "errors": {
+      "invalid": "Wrong password.",
+      "tooMany": "Too many attempts. Try again in a few minutes.",
+      "unknown": "Cannot sign in. Is the server reachable?"
+    }
+  },
+  "albums": {
+    "title": "Albums",
+    "count_one": "{{count}} item",
+    "count_other": "{{count}} items",
+    "empty": "No albums yet.",
+    "error": "Could not load albums.",
+    "loading": "Loading albums…"
+  }
+}
