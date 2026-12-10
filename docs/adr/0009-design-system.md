@@ -18,6 +18,9 @@ once, a light theme possible later, accessible components and a sparing "liquid 
   rows (grey icon + text), like Apple Photos. Semantic red/green stay for danger/success.
   History: V1 (warm greys, amber accent) and V2 (system blue accent) were rejected. This departs
   from the spec's first hint ("warm very dark grey, not #000") at the owner's request.
+- **Harmony rules**: nested shapes are concentric (inner radius = outer radius − padding), a
+  container keeps the same padding on every side, text boxes are trimmed to the glyphs where a
+  label sits at the top of a container, and segments of a segmented control share one width.
 - **Focus** is a 2px white `outline` with an offset, never a box-shadow, so component shadows
   (e.g. the selected segment) can't hide it.
 - **Motion**: simple and purposeful, like the segmented control's indicator that slides with a

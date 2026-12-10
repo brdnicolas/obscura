@@ -17,6 +17,7 @@
   --surface-4: #48484a; /* pressed */
   --surface-media: #000000; /* behind photos */
   --control-selected: #636366; /* selected segment, like macOS */
+  --fill-control: rgb(118 118 128 / 0.24); /* control track: works on surfaces and on glass */
 
   /* Text: Apple label colours, solid so contrast is predictable. All AA on surface-0..2. */
   --text-primary: #f5f5f7;
@@ -68,6 +69,7 @@
   /* Radii */
   --radius-xs: 6px; /* badges */
   --radius-thumb: 8px; /* photo thumbnails, slightly rounded */
+  /* Nested shapes are concentric: inner radius = outer radius - padding between them. */
   --radius-control: 12px; /* inputs, menu items, segmented controls */
   --radius-card: 16px;
   --radius-panel: 22px; /* dialogs, sheets, panels */

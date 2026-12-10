@@ -79,8 +79,16 @@
   left: var(--space-4);
   bottom: 120px;
   display: grid;
-  gap: var(--space-2);
-  padding: var(--space-3);
+  /* Concentric: panel radius (22) = control radius (12) + padding (10). Same 10px on every side. */
+  gap: 10px;
+  padding: 10px;
+}
+.levelsLabel {
+  padding: 0 4px;
+  font-weight: var(--weight-semibold);
+  /* Trim the line box to the glyphs so the top gap looks like the other sides. */
+  line-height: 1;
+  text-box: trim-both cap alphabetic;
 }
 .stageTabBar {
   position: absolute;

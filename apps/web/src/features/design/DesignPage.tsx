@@ -244,8 +244,8 @@ export function DesignPage() {
             </Text>
           </Glass>
 
-          <Glass level="thin" radius="control" className={styles.levels}>
-            <Text variant="caption" tone="secondary" className={styles.strong}>
+          <Glass level="thin" radius="panel" className={styles.levels}>
+            <Text variant="caption" tone="secondary" className={styles.levelsLabel}>
               Épaisseur du verre
             </Text>
             <SegmentedControl
