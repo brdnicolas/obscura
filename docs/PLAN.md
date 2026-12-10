@@ -31,7 +31,7 @@ sur l'Immich local et une CI verte.
 - [x] Contraste WCAG AA vérifié par un test sur les tokens
 - [x] Composants Radix stylés : Button, IconButton, TextField, SearchField, Chip, Switch, SegmentedControl,
       Dialog, Menu, Tooltip, Glass, Surface, Sidebar, TabBar, Thumbnail, Avatar, ProgressBar, Spinner (tests)
-- [x] Page `/design` (palette, typo, composants, survol et focus, verre sur une photo, mobile)
+- [x] Site de documentation `/design` : page de garde, 7 fondations, 17 composants (démo, code, props, à faire / à éviter), 4 motifs, recherche ⌘K
 - [x] L'app existante (login, albums, coque barre latérale / onglets) utilise le design system
 - [ ] **Validation de `/design` par le propriétaire**
 

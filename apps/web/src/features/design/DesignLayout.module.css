@@ -1,0 +1,254 @@
+.layout {
+  min-height: 100dvh;
+  background: var(--surface-0);
+}
+
+/* ---------------------------------------------------------------- Sidebar */
+.sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  width: 272px;
+  padding: var(--space-6) var(--space-4) var(--space-5);
+  overflow-y: auto;
+  background: var(--surface-1);
+}
+.main {
+  min-width: 0;
+  margin-left: 272px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--space-2);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+/* Camera obscura: a dark box with a pinhole of light. */
+.mark {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--primary);
+}
+.mark span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--surface-0);
+}
+.brandText {
+  display: grid;
+  line-height: 1.15;
+}
+.brandName {
+  font-size: var(--text-headline);
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.01em;
+}
+.brandSub {
+  color: var(--text-tertiary);
+  font-size: var(--text-footnote);
+}
+
+.searchButton {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 36px;
+  padding: 0 6px 0 var(--space-3);
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--text-tertiary);
+  font-size: var(--text-callout);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+.searchButton:hover {
+  background: var(--surface-3);
+}
+.searchButton svg {
+  width: 16px;
+  height: 16px;
+}
+.searchButton span {
+  flex: 1;
+  text-align: left;
+}
+/* 24px key in a 36px pill: 6px all around, concentric. */
+.searchButton kbd {
+  display: grid;
+  place-items: center;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-3);
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-semibold);
+}
+
+.nav {
+  display: grid;
+  gap: var(--space-5);
+}
+.navGroup {
+  display: grid;
+  gap: 1px;
+}
+.navGroupTitle {
+  padding: 0 var(--space-3) var(--space-2);
+  color: var(--text-tertiary);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.navItem {
+  display: flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 var(--space-3);
+  border-radius: 10px;
+  color: var(--text-secondary);
+  font-size: var(--text-callout);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+.navItem:hover {
+  background: var(--surface-2);
+  color: var(--text-primary);
+}
+.navActive,
+.navActive:hover {
+  background: var(--surface-3);
+  color: var(--text-primary);
+}
+.sidebarFooter {
+  margin-top: auto;
+  padding: var(--space-4) var(--space-3) 0;
+  color: var(--text-disabled);
+  font-size: var(--text-caption);
+}
+
+.loading {
+  display: grid;
+  place-items: center;
+  min-height: 60vh;
+}
+
+/* ---------------------------------------------------------------- Mobile */
+.mobileHeader {
+  display: none;
+}
+@media (max-width: 900px) {
+  .sidebar {
+    display: none;
+  }
+  .main {
+    margin-left: 0;
+  }
+  .mobileHeader {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-3) var(--space-4);
+    padding-top: max(var(--space-3), env(safe-area-inset-top));
+    background: rgb(0 0 0 / 0.72);
+    backdrop-filter: blur(var(--glass-regular-blur)) saturate(var(--glass-saturate));
+    -webkit-backdrop-filter: blur(var(--glass-regular-blur)) saturate(var(--glass-saturate));
+  }
+  .mobileActions {
+    display: flex;
+    gap: var(--space-1);
+  }
+}
+
+/* ---------------------------------------------------------------- Search palette */
+.palette {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.paletteField {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 44px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--surface-3);
+  color: var(--text-tertiary);
+}
+.paletteField svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.paletteField input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--text-body);
+  outline: none;
+}
+.results {
+  display: grid;
+  gap: 2px;
+  max-height: 52vh;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.result {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+.result[aria-selected='true'] {
+  background: var(--surface-4);
+}
+.resultTitle {
+  color: var(--text-primary);
+  font-size: var(--text-callout);
+  font-weight: var(--weight-semibold);
+}
+.resultSummary {
+  grid-column: 1;
+  color: var(--text-secondary);
+  font-size: var(--text-footnote);
+}
+.resultSection {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  color: var(--text-tertiary);
+  font-size: var(--text-caption);
+}
+.empty {
+  padding: var(--space-6);
+  color: var(--text-tertiary);
+  text-align: center;
+}

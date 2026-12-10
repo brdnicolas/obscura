@@ -1,0 +1,350 @@
+/* Shared styles for the docs pages' own examples. */
+
+/* ---------------------------------------------------------------- Colours */
+.elevation > div {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border-radius: var(--radius-panel);
+}
+.elevation div div {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border-radius: var(--radius-card);
+}
+.elevation div div div {
+  border-radius: var(--radius-control);
+}
+.elevation span {
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+}
+.photoCard {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.photoCard img {
+  width: 88px;
+  height: 88px;
+  border-radius: var(--radius-card);
+  object-fit: cover;
+}
+.photoCard > div {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+}
+
+/* ---------------------------------------------------------------- Typography */
+.typeTable {
+  display: grid;
+  border-radius: var(--radius-panel);
+  background: var(--surface-1);
+}
+.typeRow {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-5) var(--space-6);
+}
+.typeRow + .typeRow {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
+}
+.typeMeta {
+  display: grid;
+  gap: 2px;
+}
+.typeMeta code {
+  font-size: var(--text-footnote);
+  color: var(--text-primary);
+}
+.typeMeta span {
+  color: var(--text-tertiary);
+  font-size: var(--text-caption);
+}
+.numbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+}
+.bigNumber {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 64px;
+  font-weight: var(--weight-heavy);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+.tones {
+  display: grid;
+  gap: var(--space-1);
+}
+
+/* ---------------------------------------------------------------- Spacing and radii */
+.spaces {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-6);
+}
+.spaceItem,
+.radiusItem {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+}
+.spaceItem code,
+.radiusItem code {
+  margin-top: var(--space-2);
+  font-size: var(--text-caption);
+  color: var(--text-primary);
+}
+.spaceItem span,
+.radiusItem span {
+  color: var(--text-tertiary);
+  font-size: var(--text-caption);
+}
+.spaceBar {
+  border-radius: 3px;
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.5);
+}
+.radii {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: var(--space-6);
+}
+.radiusBox {
+  width: 96px;
+  height: 96px;
+  background: var(--surface-2);
+}
+.concentricOuter {
+  position: relative;
+  display: grid;
+  width: 200px;
+  height: 120px;
+  padding: 10px;
+  background: var(--surface-3);
+}
+.concentricInner {
+  background: var(--surface-1);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+}
+.concentricLabel {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+}
+.concentricExample {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-6);
+}
+.concentricPanel {
+  display: grid;
+  gap: 10px;
+  padding: 10px;
+  border-radius: var(--radius-panel);
+  background: var(--surface-1);
+}
+.trimmed {
+  padding: 0 4px;
+  font-weight: var(--weight-semibold);
+  line-height: 1;
+  text-box: trim-both cap alphabetic;
+}
+
+/* ---------------------------------------------------------------- Glass */
+.glassSample {
+  display: grid;
+  gap: var(--space-1);
+  width: 220px;
+  padding: var(--space-5);
+}
+.glassSample code {
+  margin-top: var(--space-2);
+  color: var(--text-secondary);
+  font-size: var(--text-caption);
+}
+.glassPill {
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--text-callout);
+  font-weight: var(--weight-semibold);
+}
+
+/* ---------------------------------------------------------------- Motion */
+.tracks {
+  display: grid;
+  gap: var(--space-5);
+  width: min(560px, 100%);
+}
+.track {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  align-items: center;
+  gap: var(--space-4);
+}
+.trackLabel {
+  display: grid;
+}
+.trackLabel code {
+  color: var(--text-tertiary);
+  font-size: var(--text-caption);
+}
+.trackRail {
+  container-type: inline-size;
+  height: 28px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+}
+.trackDot {
+  display: block;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--primary);
+  transition-property: transform;
+  transition-duration: 900ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .trackDot {
+    transition-duration: 0ms;
+  }
+}
+
+/* ---------------------------------------------------------------- Icons */
+.iconGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  gap: var(--space-2);
+}
+.iconCell {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  padding: var(--space-5) var(--space-2) var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--surface-1);
+  text-align: center;
+}
+.iconCell svg {
+  width: 24px;
+  height: 24px;
+  margin-bottom: var(--space-2);
+}
+.iconCell span {
+  font-size: var(--text-footnote);
+}
+.iconCell code {
+  color: var(--text-tertiary);
+  font-size: var(--text-caption);
+}
+.iconSizes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-10);
+}
+.iconSize {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-1);
+}
+.iconSize svg {
+  margin-bottom: var(--space-2);
+}
+.iconRow {
+  display: flex;
+  gap: var(--space-6);
+}
+.iconRow svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* ---------------------------------------------------------------- Accessibility */
+.forceFocus :is(button, input, a, [role='switch'], [role='radio']):not(:disabled) {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+@media (max-width: 720px) {
+  .typeRow,
+  .track {
+    grid-template-columns: 1fr;
+    gap: var(--space-2);
+  }
+  .bigNumber {
+    font-size: 48px;
+  }
+}
+
+/* ---------------------------------------------------------------- Component pages */
+.fields {
+  align-items: flex-start;
+}
+.fields > * {
+  width: 240px;
+}
+.wide {
+  width: min(440px, 100%);
+}
+.switches {
+  flex-direction: column;
+  align-items: stretch;
+}
+.switches > * {
+  width: 320px;
+  max-width: 100%;
+}
+.glassControlPanel {
+  display: grid;
+  padding: 10px;
+}
+.thumbs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 140px));
+  gap: 4px;
+}
+.progressRow {
+  display: grid;
+  gap: var(--space-2);
+  width: min(420px, 100%);
+}
+.navDemo {
+  display: flex;
+  height: 340px;
+  overflow: hidden;
+  background: var(--surface-0);
+}
+.navContent {
+  flex: 1;
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  padding: var(--space-8);
+}
+.tabBarStage {
+  align-items: flex-end;
+}
+.tabBar {
+  position: static;
+  width: min(400px, 100%);
+  transform: none;
+}
+.surfaceSample {
+  display: grid;
+  gap: var(--space-1);
+  width: 180px;
+}

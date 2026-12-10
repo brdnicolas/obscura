@@ -22,6 +22,9 @@
   transform: translate(-50%, -50%);
   animation: pop var(--duration-slow) var(--ease-spring);
 }
+.lg {
+  width: min(calc(100vw - 2 * var(--space-4)), 600px);
+}
 .title {
   font-size: var(--text-headline);
   font-weight: var(--weight-semibold);

@@ -42,7 +42,7 @@ const albumsRoute = createRoute({
   component: lazyRouteComponent(() => import('../features/albums/AlbumsPage'), 'AlbumsPage'),
 });
 
-/** Internal design-system showcase. Open in development; owner-only in production. */
+/** Design-system docs. Open in development; owner-only in production. */
 const designRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/design',
@@ -51,12 +51,28 @@ const designRoute = createRoute({
     const session = await context.queryClient.ensureQueryData(sessionQuery);
     if (!session.authenticated) throw redirect({ to: '/login' });
   },
-  component: lazyRouteComponent(() => import('../features/design/DesignPage'), 'DesignPage'),
+  component: lazyRouteComponent(() => import('../features/design/DesignLayout'), 'DesignLayout'),
+});
+
+const designCoverRoute = createRoute({
+  getParentRoute: () => designRoute,
+  path: '/',
+  component: lazyRouteComponent(() => import('../features/design/pages/Cover'), 'Cover'),
+});
+
+const designDocRoute = createRoute({
+  getParentRoute: () => designRoute,
+  path: '$section/$slug',
+  beforeLoad: async ({ params }) => {
+    const { findDoc } = await import('../features/design/registry');
+    if (!findDoc(params.section, params.slug)) throw redirect({ to: '/design' });
+  },
+  component: lazyRouteComponent(() => import('../features/design/DocRoute'), 'DocRoute'),
 });
 
 export const routeTree = rootRoute.addChildren([
   loginRoute,
-  designRoute,
+  designRoute.addChildren([designCoverRoute, designDocRoute]),
   ownerRoute.addChildren([albumsRoute]),
 ]);
 

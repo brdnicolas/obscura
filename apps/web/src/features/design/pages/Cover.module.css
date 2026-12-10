@@ -1,0 +1,294 @@
+.cover {
+  padding: var(--space-4);
+}
+
+/* ---------------------------------------------------------------- Hero */
+.hero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: min(760px, calc(100dvh - 2 * var(--space-4)));
+  overflow: hidden;
+  border-radius: 28px;
+  background: var(--surface-media) center 30% / cover no-repeat;
+}
+.heroShade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(0 0 0 / 0) 35%, rgb(0 0 0 / 0.55) 70%, rgb(0 0 0 / 0.9) 100%);
+}
+.heroSearch {
+  position: absolute;
+  top: var(--space-6);
+  left: 50%;
+  width: min(420px, calc(100% - 2 * var(--space-6)));
+  transform: translateX(-50%);
+}
+.heroText {
+  position: relative;
+  display: grid;
+  gap: var(--space-4);
+  max-width: 720px;
+  padding: var(--space-12);
+}
+.heroEyebrow {
+  color: rgb(255 255 255 / 0.7);
+  font-size: var(--text-footnote);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.heroTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(64px, 11vw, 128px);
+  font-weight: var(--weight-heavy);
+  letter-spacing: -0.05em;
+  line-height: 0.9;
+}
+.heroLead {
+  max-width: 54ch;
+  margin: 0;
+  color: rgb(255 255 255 / 0.78);
+  font-size: var(--text-headline);
+  line-height: 1.5;
+}
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+/* ---------------------------------------------------------------- Body */
+.body {
+  display: grid;
+  gap: var(--space-16);
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: var(--space-12) var(--space-6) var(--space-16);
+}
+.block {
+  display: grid;
+  gap: var(--space-6);
+}
+.blockTitle {
+  margin: 0;
+  font-size: var(--text-title);
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.02em;
+}
+
+/* Big numbers, Trade Republic style */
+.figures {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-4);
+}
+.figure {
+  display: grid;
+  gap: var(--space-1);
+}
+.figureValue {
+  font-family: var(--font-display);
+  font-size: 56px;
+  font-weight: var(--weight-heavy);
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+.figureLabel {
+  color: var(--text-secondary);
+  font-size: var(--text-callout);
+}
+
+.principles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-4);
+}
+.principle {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  padding: var(--space-6);
+  border-radius: var(--radius-panel);
+  background: var(--surface-1);
+}
+.principleIndex {
+  color: var(--text-tertiary);
+  font-family: var(--font-mono);
+  font-size: var(--text-footnote);
+}
+.principle h3 {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-title-2);
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.02em;
+}
+.principle p {
+  margin: 0;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+/* Section cards: 22px card radius = 12px preview radius + 10px padding (concentric). */
+.sections {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-4);
+}
+.sectionCard {
+  display: grid;
+  gap: var(--space-2);
+  padding: 10px 10px var(--space-5);
+  border-radius: var(--radius-panel);
+  background: var(--surface-1);
+  color: var(--text-primary);
+  text-decoration: none;
+  transition:
+    background-color var(--duration-base) var(--ease-standard),
+    transform var(--duration-base) var(--ease-spring);
+}
+.sectionCard:hover {
+  background: var(--surface-2);
+  transform: translateY(-2px);
+}
+.sectionText {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3) 0;
+}
+.sectionText h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--text-headline);
+  font-weight: var(--weight-semibold);
+}
+.sectionText h3 svg {
+  width: 16px;
+  height: 16px;
+  color: var(--text-tertiary);
+  transition: transform var(--duration-base) var(--ease-spring);
+}
+.sectionCard:hover h3 svg {
+  transform: translateX(3px);
+  color: var(--text-primary);
+}
+.sectionText p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-callout);
+}
+.previewPalette,
+.previewComponents,
+.previewPattern {
+  height: 150px;
+  border-radius: var(--radius-control);
+  overflow: hidden;
+}
+.previewPalette {
+  display: grid;
+  grid-auto-flow: column;
+}
+.previewComponents {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--surface-0);
+}
+.previewPattern {
+  display: grid;
+  place-items: end center;
+  padding: var(--space-4);
+  background: center / cover no-repeat;
+}
+.previewPill {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 4px 14px 4px 4px;
+  font-size: var(--text-footnote);
+  font-weight: var(--weight-semibold);
+}
+.previewPill > :nth-child(2) {
+  margin-left: -8px;
+  box-shadow: 0 0 0 2px rgb(0 0 0 / 0.3);
+}
+.previewPill span:last-child {
+  margin-left: var(--space-1);
+}
+
+/* Index of every page */
+.index {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-8) var(--space-6);
+}
+.indexGroup {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+}
+.indexGroupTitle {
+  padding: 0 var(--space-3) var(--space-2);
+  color: var(--text-tertiary);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.indexItem {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
+  color: var(--text-primary);
+  font-size: var(--text-callout);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+.indexItem:hover {
+  background: var(--surface-1);
+}
+.indexSummary {
+  color: var(--text-tertiary);
+  font-size: var(--text-footnote);
+  font-weight: var(--weight-regular);
+}
+.footer {
+  color: var(--text-tertiary);
+  font-size: var(--text-caption);
+}
+.footer code {
+  font-family: var(--font-mono);
+}
+
+@media (max-width: 900px) {
+  .cover {
+    padding: var(--space-2);
+  }
+  .hero {
+    border-radius: var(--radius-panel);
+  }
+  .heroText {
+    padding: var(--space-6);
+  }
+  .figures {
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-8) var(--space-4);
+  }
+  .principles,
+  .sections,
+  .index {
+    grid-template-columns: 1fr;
+  }
+  .body {
+    padding: var(--space-10) var(--space-4) var(--space-16);
+  }
+}

@@ -26,7 +26,10 @@ pnpm workspaces + Turborepo, TypeScript 6 strict. See `docs/ARCHITECTURE.md` and
 - `packages/ui`: design system, source-only package (no build). Tokens in
   `src/tokens/tokens.css` (single source of truth), components in `src/components/<Name>/`
   wrapping `radix-ui`, icons from `lucide-react`. Use tokens, never raw colours/radii, in feature
-  CSS. Glass only for elements floating over photos. `/design` (apps/web) shows everything.
+  CSS. Glass only for elements floating over photos.
+- `/design` (apps/web `src/features/design/`) is the design-system docs site: cover, Fondations,
+  Composants, Motifs, ⌘K search. Add a page in `registry.ts` + `pages/<section>/`; build pages from
+  `doc/Doc.tsx` (DocPage, DocSection, Demo with code, PropsTable, DoDont…). New ui component → new page.
 - Later: `packages/album-tree` (M4).
 
 ## Commands
