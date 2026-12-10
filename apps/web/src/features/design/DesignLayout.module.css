@@ -63,7 +63,7 @@
   align-items: center;
   gap: var(--space-2);
   height: 36px;
-  padding: 0 6px 0 var(--space-3);
+  padding: 0 14px 0 12px; /* the icon sits on the curve; the hint gets the pill's full padding */
   border: none;
   border-radius: var(--radius-pill);
   background: var(--surface-2);
@@ -83,18 +83,13 @@
   flex: 1;
   text-align: left;
 }
-/* 24px key in a 36px pill: 6px all around, concentric. */
+/* Shortcut as a quiet hint, like macOS menus: no key cap. */
 .searchButton kbd {
-  display: grid;
-  place-items: center;
-  height: 24px;
-  padding: 0 8px;
-  border-radius: var(--radius-pill);
-  background: var(--surface-3);
-  color: var(--text-secondary);
+  color: var(--text-disabled);
   font-family: var(--font-sans);
-  font-size: var(--text-caption);
-  font-weight: var(--weight-semibold);
+  font-size: var(--text-footnote);
+  font-weight: var(--weight-medium);
+  letter-spacing: 0.04em;
 }
 
 .nav {
@@ -103,7 +98,7 @@
 }
 .navGroup {
   display: grid;
-  gap: 2px; /* two lit items (hover + active) never merge */
+  gap: 4px; /* two lit items (hover + active) stay clearly apart */
 }
 .navGroupTitle {
   padding: 0 10px var(--space-2);
