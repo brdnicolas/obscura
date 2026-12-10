@@ -249,6 +249,7 @@ export function DesignPage() {
               Épaisseur du verre
             </Text>
             <SegmentedControl
+              glass
               label="Épaisseur du verre"
               value={glassLevel}
               onValueChange={setGlassLevel}

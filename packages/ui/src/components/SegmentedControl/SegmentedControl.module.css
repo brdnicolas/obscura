@@ -9,11 +9,11 @@
   background: var(--fill-control);
   isolation: isolate;
 }
+/* On glass (or over a photo): a darker recessed track so it reads on any picture, and a light
+   pill with a top highlight, like iOS controls on materials. No extra blur on top of the glass. */
 .glass {
-  background: var(--glass-thin-bg);
-  backdrop-filter: blur(var(--glass-thin-blur)) saturate(var(--glass-saturate));
-  -webkit-backdrop-filter: blur(var(--glass-thin-blur)) saturate(var(--glass-saturate));
-  box-shadow: var(--glass-rim);
+  background: rgb(0 0 0 / 0.28);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.25);
 }
 /* The sliding pill. Positioned from the left padding edge, moved with transform only. */
 .indicator {
@@ -30,7 +30,17 @@
     width var(--duration-slow) var(--ease-spring);
 }
 .glass .indicator {
-  background: rgb(255 255 255 / 0.16);
+  background: rgb(255 255 255 / 0.22);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    0 1px 3px rgb(0 0 0 / 0.3);
+}
+.glass .item {
+  color: rgb(255 255 255 / 0.72);
+}
+.glass .item:hover,
+.glass .item[data-state='checked'] {
+  color: #ffffff;
 }
 .item {
   display: inline-flex;

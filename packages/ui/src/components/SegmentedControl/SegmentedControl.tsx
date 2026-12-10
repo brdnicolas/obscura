@@ -15,6 +15,7 @@ export interface SegmentedControlProps<V extends string> {
   segments: Segment<V>[];
   value: V;
   onValueChange: (value: V) => void;
+  /** Use inside a glass panel or over a photo: recessed dark track, light pill. */
   glass?: boolean;
 }
 
