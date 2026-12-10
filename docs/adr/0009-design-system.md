@@ -22,8 +22,7 @@ once, a light theme possible later, accessible components and a sparing "liquid 
   (e.g. the selected segment) can't hide it.
 - **Motion**: simple and purposeful, like the segmented control's indicator that slides with a
   spring curve; disabled with `prefers-reduced-motion`.
-- **Icons**: lucide, plus a few custom icons drawn on lucide's grid (`src/icons/`, e.g. the
-  polaroid for Memories). People are shown with round `Avatar`s (Immich face thumbnails).
+- **Icons**: lucide only (Photos: `Image`, Memories: `ImageSparkles`, chosen by the owner). People are shown with round `Avatar`s (Immich face thumbnails).
 - **Tokens** are CSS custom properties in `packages/ui/src/tokens/tokens.css`: surfaces (elevation
   by tint, no borders), three text levels, one accent, pastel tones for metadata, radii, spacing,
   shadows, durations/easings and three glass levels. `tokens.ts` mirrors what JavaScript needs

@@ -4,10 +4,6 @@
  */
 import {
   Avatar,
-  Polaroid,
-  PolaroidSparkle,
-  PolaroidStack,
-  PolaroidTilted,
   Button,
   Chip,
   Dialog,
@@ -39,18 +35,13 @@ import {
   type GlassLevel,
 } from '@obscura/ui';
 import {
-  Aperture,
   Calendar,
-  Camera,
   ChevronLeft,
-  GalleryVerticalEnd,
   Image,
   Download,
   Folder,
   Heart,
-  Images,
   ImageSparkles,
-  Sparkle,
   Info,
   LayoutGrid,
   MapPin,
@@ -92,33 +83,6 @@ const PEOPLE: { name: string; src?: string }[] = [
   { name: 'Hugo', src: t39 },
   { name: 'Maman' },
   { name: '' },
-];
-
-type IconCandidate = { name: string; icon: ReactNode; current?: boolean };
-
-const ICON_CANDIDATES: { label: string; options: IconCandidate[] }[] = [
-  {
-    label: 'Photos',
-    options: [
-      { name: 'Images', icon: <Images /> },
-      { name: 'Image', icon: <Image />, current: true },
-      { name: 'LayoutGrid', icon: <LayoutGrid /> },
-      { name: 'GalleryVerticalEnd', icon: <GalleryVerticalEnd /> },
-      { name: 'Aperture', icon: <Aperture /> },
-      { name: 'Camera', icon: <Camera /> },
-    ],
-  },
-  {
-    label: 'Souvenirs',
-    options: [
-      { name: 'Sparkle', icon: <Sparkle /> },
-      { name: 'Polaroid', icon: <Polaroid />, current: true },
-      { name: 'PolaroidTilted', icon: <PolaroidTilted /> },
-      { name: 'PolaroidStack', icon: <PolaroidStack /> },
-      { name: 'PolaroidSparkle', icon: <PolaroidSparkle /> },
-      { name: 'ImageSparkles', icon: <ImageSparkles /> },
-    ],
-  },
 ];
 
 const TYPE_SCALE = [
@@ -303,7 +267,7 @@ export function DesignPage() {
             <TabBarItem icon={<Folder />} label="Albums">
               <a href="#albums" />
             </TabBarItem>
-            <TabBarItem icon={<Polaroid />} label="Souvenirs">
+            <TabBarItem icon={<ImageSparkles />} label="Souvenirs">
               <a href="#souvenirs" />
             </TabBarItem>
             <TabBarItem icon={<Search />} label="Recherche">
@@ -573,7 +537,7 @@ export function DesignPage() {
               <SidebarItem icon={<Image />} label="Photos" active>
                 <a href="#photos" />
               </SidebarItem>
-              <SidebarItem icon={<Polaroid />} label="Souvenirs">
+              <SidebarItem icon={<ImageSparkles />} label="Souvenirs">
                 <a href="#souvenirs" />
               </SidebarItem>
               <SidebarItem icon={<Heart />} label="Favoris" count={24}>
@@ -593,34 +557,6 @@ export function DesignPage() {
             <Text variant="largeTitle">Photos</Text>
             <Text tone="secondary">L’élément actif repose sur une surface légèrement éclairée.</Text>
           </div>
-        </div>
-      </Section>
-
-      <Section
-        title="Icônes Photos et Souvenirs — à choisir"
-        hint="Photos : Image retenue. Souvenirs : polaroïds dessinés au trait lucide (2 à 5), le n° 2 est appliqué pour l’instant."
-      >
-        <div className={styles.rows}>
-          {ICON_CANDIDATES.map((group) => (
-            <div key={group.label} className={styles.row}>
-              <Text variant="caption" tone="secondary" className={styles.rowLabel}>
-                {group.label}
-              </Text>
-              <div className={styles.iconCandidates}>
-                {group.options.map((option, index) => (
-                  <figure key={option.name} className={styles.iconCandidate}>
-                    <span className={styles.iconCandidateGlyph}>{option.icon}</span>
-                    <figcaption>
-                      <Text variant="caption" tone={option.current ? 'primary' : 'tertiary'}>
-                        {index + 1}
-                        {option.current ? ' · actuelle' : ''}
-                      </Text>
-                    </figcaption>
-                  </figure>
-                ))}
-              </div>
-            </div>
-          ))}
         </div>
       </Section>
 

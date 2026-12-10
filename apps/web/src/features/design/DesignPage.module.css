@@ -253,32 +253,6 @@
   }
 }
 
-.iconCandidates {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-}
-.iconCandidate {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-2);
-  margin: 0;
-}
-.iconCandidateGlyph {
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  border-radius: var(--radius-card);
-  background: var(--surface-1);
-  color: var(--text-primary);
-}
-.iconCandidateGlyph :global(svg) {
-  width: 24px;
-  height: 24px;
-}
-
 .people {
   display: flex;
   flex-wrap: wrap;

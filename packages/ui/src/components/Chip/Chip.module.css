@@ -2,13 +2,13 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 30px;
-  padding: 0 14px; /* about the pill radius (15px), so the ends look even */
+  height: 26px;
+  padding: 0 12px; /* about the pill radius (13px), so the ends look even */
   border: none;
   border-radius: var(--radius-pill);
   background: var(--surface-2);
   color: var(--text-primary);
-  font-size: var(--text-callout);
+  font-size: var(--text-footnote);
   font-weight: var(--weight-medium);
   white-space: nowrap;
   transition:
@@ -18,15 +18,15 @@
 /* Optical padding: the leading element sits on the pill's curve, so the gap on the
    left matches the vertical inset instead of the text padding. */
 .chip:has(> :global(svg):first-child) {
-  padding-left: 11px;
+  padding-left: 9px;
 }
 .chip:has(> :global([data-slot='avatar']):first-child) {
-  padding-left: 5px; /* 20px avatar in a 30px pill: 5px all around, concentric */
-  gap: 7px;
+  padding-left: 3px; /* 20px avatar in a 26px pill: 3px all around, concentric */
+  gap: 6px;
 }
 .chip :global(svg) {
-  width: 15px;
-  height: 15px;
+  width: 13px;
+  height: 13px;
   color: var(--text-secondary);
   transition: color var(--duration-base) var(--ease-standard);
 }
