@@ -10,8 +10,9 @@
   -webkit-backdrop-filter: blur(var(--glass-regular-blur)) saturate(var(--glass-saturate));
   box-shadow: var(--glass-rim), var(--shadow-2);
 }
-.wrapper:focus-within {
-  box-shadow: var(--glass-rim), var(--shadow-2), var(--focus-ring);
+.wrapper:has(:focus-visible) {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
 }
 .icon {
   width: 18px;
@@ -28,7 +29,7 @@
   color: var(--text-primary);
 }
 .input:focus-visible {
-  box-shadow: none;
+  outline: none; /* the whole pill shows the ring */
 }
 .input::placeholder {
   color: var(--text-secondary);

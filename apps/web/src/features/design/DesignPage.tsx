@@ -34,8 +34,18 @@ import {
   type GlassLevel,
 } from '@obscura/ui';
 import {
+  Aperture,
   Calendar,
+  CalendarHeart,
+  Camera,
   ChevronLeft,
+  CirclePlay,
+  Clock,
+  Film,
+  GalleryVerticalEnd,
+  Image,
+  Rewind,
+  RotateCcw,
   Download,
   Folder,
   Heart,
@@ -72,6 +82,34 @@ const SWATCHES: { group: string; tokens: string[] }[] = [
   {
     group: 'Accent monochrome et états',
     tokens: ['accent', 'accent-pressed', 'danger', 'success'],
+  },
+];
+
+type IconCandidate = { name: string; icon: ReactNode; current?: boolean };
+
+const ICON_CANDIDATES: { label: string; options: IconCandidate[] }[] = [
+  {
+    label: 'Photos',
+    options: [
+      { name: 'Images', icon: <Images />, current: true },
+      { name: 'Image', icon: <Image /> },
+      { name: 'LayoutGrid', icon: <LayoutGrid /> },
+      { name: 'GalleryVerticalEnd', icon: <GalleryVerticalEnd /> },
+      { name: 'Aperture', icon: <Aperture /> },
+      { name: 'Camera', icon: <Camera /> },
+    ],
+  },
+  {
+    label: 'Souvenirs',
+    options: [
+      { name: 'Sparkles', icon: <Sparkles />, current: true },
+      { name: 'CalendarHeart', icon: <CalendarHeart /> },
+      { name: 'Clock', icon: <Clock /> },
+      { name: 'RotateCcw', icon: <RotateCcw /> },
+      { name: 'Rewind', icon: <Rewind /> },
+      { name: 'CirclePlay', icon: <CirclePlay /> },
+      { name: 'Film', icon: <Film /> },
+    ],
   },
 ];
 
@@ -502,6 +540,34 @@ export function DesignPage() {
             <Text variant="largeTitle">Photos</Text>
             <Text tone="secondary">L’élément actif repose sur une surface légèrement éclairée.</Text>
           </div>
+        </div>
+      </Section>
+
+      <Section
+        title="Icônes Photos et Souvenirs — à choisir"
+        hint="Candidates numérotées ; l’actuelle est marquée. Dis-moi par exemple « Photos 3, Souvenirs 2 »."
+      >
+        <div className={styles.rows}>
+          {ICON_CANDIDATES.map((group) => (
+            <div key={group.label} className={styles.row}>
+              <Text variant="caption" tone="secondary" className={styles.rowLabel}>
+                {group.label}
+              </Text>
+              <div className={styles.iconCandidates}>
+                {group.options.map((option, index) => (
+                  <figure key={option.name} className={styles.iconCandidate}>
+                    <span className={styles.iconCandidateGlyph}>{option.icon}</span>
+                    <figcaption>
+                      <Text variant="caption" tone={option.current ? 'primary' : 'tertiary'}>
+                        {index + 1}
+                        {option.current ? ' · actuelle' : ''}
+                      </Text>
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+            </div>
+          ))}
         </div>
       </Section>
 

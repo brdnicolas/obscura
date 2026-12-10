@@ -104,6 +104,21 @@ describe('SegmentedControl', () => {
     );
   }
 
+  it('is reachable with Tab and navigable with arrow keys', async () => {
+    render(
+      <>
+        <button type="button">Before</button>
+        <Harness />
+      </>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Before' }));
+    await userEvent.tab();
+    expect(screen.getByRole('radio', { name: 'Grid' })).toHaveFocus();
+    await userEvent.keyboard('{ArrowRight}');
+    expect(screen.getByRole('radio', { name: 'List' })).toHaveFocus();
+    expect(screen.getByRole('radio', { name: 'List' })).toBeChecked();
+  });
+
   it('always keeps one segment selected', async () => {
     render(<Harness />);
     const grid = screen.getByRole('radio', { name: 'Grid' });

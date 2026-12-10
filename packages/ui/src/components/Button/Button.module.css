@@ -82,6 +82,3 @@
 .glass:hover:not(:disabled) {
   background: var(--glass-regular-bg);
 }
-.glass:focus-visible {
-  box-shadow: var(--glass-rim), var(--focus-ring);
-}

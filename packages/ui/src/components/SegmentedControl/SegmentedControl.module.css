@@ -1,15 +1,34 @@
 .root {
+  position: relative;
   display: inline-flex;
   gap: 2px;
   padding: 3px;
   border-radius: var(--radius-control);
   background: var(--surface-2);
+  isolation: isolate;
 }
 .glass {
   background: var(--glass-thin-bg);
   backdrop-filter: blur(var(--glass-thin-blur)) saturate(var(--glass-saturate));
   -webkit-backdrop-filter: blur(var(--glass-thin-blur)) saturate(var(--glass-saturate));
   box-shadow: var(--glass-rim);
+}
+/* The sliding pill. Positioned from the left padding edge, moved with transform only. */
+.indicator {
+  position: absolute;
+  z-index: -1;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  border-radius: 9px;
+  background: var(--control-selected);
+  box-shadow: var(--shadow-1);
+  transition:
+    transform var(--duration-slow) var(--ease-spring),
+    width var(--duration-slow) var(--ease-spring);
+}
+.glass .indicator {
+  background: rgb(255 255 255 / 0.16);
 }
 .item {
   display: inline-flex;
@@ -24,22 +43,13 @@
   font-size: var(--text-callout);
   font-weight: var(--weight-medium);
   cursor: pointer;
-  transition:
-    background-color var(--duration-fast) var(--ease-standard),
-    color var(--duration-fast) var(--ease-standard);
+  transition: color var(--duration-base) var(--ease-standard);
 }
 .item :global(svg) {
   width: 16px;
   height: 16px;
 }
-.item:hover {
+.item:hover,
+.item[data-state='checked'] {
   color: var(--text-primary);
-}
-.item[data-state='on'] {
-  background: var(--control-selected);
-  color: var(--text-primary);
-  box-shadow: var(--shadow-1);
-}
-.glass .item[data-state='on'] {
-  background: rgb(255 255 255 / 0.14);
 }

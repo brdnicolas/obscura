@@ -17,6 +17,10 @@ once, a light theme possible later, accessible components and a sparing "liquid 
   as the spec asks for coloured pills. Semantic red/green stay for danger/success.
   History: V1 (warm greys, amber accent) and V2 (system blue accent) were rejected. This departs
   from the spec's first hint ("warm very dark grey, not #000") at the owner's request.
+- **Focus** is a 2px white `outline` with an offset, never a box-shadow, so component shadows
+  (e.g. the selected segment) can't hide it.
+- **Motion**: simple and purposeful, like the segmented control's indicator that slides with a
+  spring curve; disabled with `prefers-reduced-motion`.
 - **Tokens** are CSS custom properties in `packages/ui/src/tokens/tokens.css`: surfaces (elevation
   by tint, no borders), three text levels, one accent, pastel tones for metadata, radii, spacing,
   shadows, durations/easings and three glass levels. `tokens.ts` mirrors what JavaScript needs

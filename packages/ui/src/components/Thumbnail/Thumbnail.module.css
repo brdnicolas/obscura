@@ -30,9 +30,6 @@
   transform: scale(0.92);
   box-shadow: 0 0 0 2px var(--accent);
 }
-.tile:focus-visible {
-  box-shadow: var(--focus-ring);
-}
 .badge {
   position: absolute;
   right: 6px;
