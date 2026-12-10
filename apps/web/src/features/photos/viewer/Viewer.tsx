@@ -136,31 +136,33 @@ export default function Viewer({ assetId, months, onClose, onNavigate }: ViewerP
                 {[place, takenAt && timeLabel(takenAt, i18n.language)].filter(Boolean).join(' · ')}
               </Text>
             </div>
-            <IconButton
-              label={isFavorite ? t('viewer.unfavorite') : t('viewer.favorite')}
-              icon={<Heart fill={isFavorite ? 'currentColor' : 'none'} />}
-              pressed={isFavorite}
-              onClick={toggleFavorite}
-            />
-            <IconButton
-              label={info ? t('viewer.hideInfo') : t('viewer.info')}
-              icon={<Info />}
-              pressed={info}
-              onClick={() => setInfo((v) => !v)}
-            />
-            <Menu>
-              <MenuTrigger asChild>
-                <IconButton label={t('viewer.more')} icon={<MoreHorizontal />} tooltip={false} />
-              </MenuTrigger>
-              <MenuContent>
-                <MenuItem icon={<Download />} onSelect={download}>
-                  {t('viewer.download')}
-                </MenuItem>
-                <MenuItem icon={<Trash2 />} destructive onSelect={() => setConfirming(true)}>
-                  {t('viewer.trash')}
-                </MenuItem>
-              </MenuContent>
-            </Menu>
+            <div className={styles.actions}>
+              <IconButton
+                label={isFavorite ? t('viewer.unfavorite') : t('viewer.favorite')}
+                icon={<Heart fill={isFavorite ? 'currentColor' : 'none'} />}
+                pressed={isFavorite}
+                onClick={toggleFavorite}
+              />
+              <IconButton
+                label={info ? t('viewer.hideInfo') : t('viewer.info')}
+                icon={<Info />}
+                pressed={info}
+                onClick={() => setInfo((v) => !v)}
+              />
+              <Menu>
+                <MenuTrigger asChild>
+                  <IconButton label={t('viewer.more')} icon={<MoreHorizontal />} tooltip={false} />
+                </MenuTrigger>
+                <MenuContent>
+                  <MenuItem icon={<Download />} onSelect={download}>
+                    {t('viewer.download')}
+                  </MenuItem>
+                  <MenuItem icon={<Trash2 />} destructive onSelect={() => setConfirming(true)}>
+                    {t('viewer.trash')}
+                  </MenuItem>
+                </MenuContent>
+              </Menu>
+            </div>
           </Glass>
 
           {previous && (

@@ -42,8 +42,9 @@
   width: 22px;
   height: 22px;
 }
+/* A translucent veil, not a solid grey: it lightens whatever is behind, glass or surface. */
 .plain:hover:not(:disabled) {
-  background: var(--surface-2);
+  background: var(--fill-hover);
   color: var(--text-primary);
 }
 .filled {

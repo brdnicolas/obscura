@@ -58,15 +58,24 @@
   top: max(var(--space-4), env(safe-area-inset-top));
   left: var(--space-4);
   right: var(--space-4);
-  display: flex;
+  /* Equal side columns keep the title truly centred, whatever the number of buttons. */
+  display: grid;
+  grid-template-columns: 1fr minmax(0, auto) 1fr;
   align-items: center;
   gap: var(--space-1);
   max-width: 720px;
   margin: 0 auto;
   padding: 4px;
 }
+.toolbar > :first-child {
+  justify-self: start;
+}
+.actions {
+  display: flex;
+  justify-self: end;
+  gap: var(--space-1);
+}
 .title {
-  flex: 1;
   min-width: 0;
   display: grid;
   justify-items: center;
