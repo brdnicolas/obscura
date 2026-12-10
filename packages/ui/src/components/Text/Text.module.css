@@ -45,7 +45,7 @@
   color: var(--text-tertiary);
 }
 .accent {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .danger {
   color: var(--danger);

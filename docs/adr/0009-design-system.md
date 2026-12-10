@@ -9,12 +9,20 @@ once, a light theme possible later, accessible components and a sparing "liquid 
 
 ## Decision
 
+- **Direction (V2, owner feedback)**: Apple / macOS and Trade Republic. Deep black base
+  (`#000`, like Photos and Trade Republic) with Apple's neutral system greys for elevation, Apple
+  label colours for text, a white capsule as the primary action, and Apple system blue as the
+  single accent (fills, selection, focus, links). Metadata chips use Apple system colours on a
+  low-opacity tint. This deliberately departs from the spec's first hint ("warm very dark grey,
+  not #000") at the owner's request; the V1 warm/amber palette was rejected.
 - **Tokens** are CSS custom properties in `packages/ui/src/tokens/tokens.css`: surfaces (elevation
   by tint, no borders), three text levels, one accent, pastel tones for metadata, radii, spacing,
   shadows, durations/easings and three glass levels. `tokens.ts` mirrors what JavaScript needs
   (springs, durations). A light theme is a `[data-theme='light']` block overriding colours only.
 - **Contrast is tested**: a unit test checks every text and tone colour against the surfaces it
-  sits on for WCAG AA (4.5:1).
+  sits on for WCAG AA (4.5:1), labels on the primary button, and the accent fill at 3:1 (UI
+  components). Blue text uses `--accent-text`, a lighter blue that passes AA everywhere; white
+  on system blue does not, so the blue fill only carries icons or short bold labels.
 - **Components** wrap Radix primitives (`radix-ui` package) for behaviour and accessibility, styled
   with CSS Modules. Icons are lucide, thinned globally (stroke 1.6).
 - **Glass** (`Glass`, glass variants of buttons, search, tab bar, menus, tooltips) is only for

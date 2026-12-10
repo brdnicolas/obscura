@@ -68,5 +68,5 @@
 }
 .pressed,
 .pressed:hover:not(:disabled) {
-  color: var(--accent);
+  color: var(--accent-text);
 }

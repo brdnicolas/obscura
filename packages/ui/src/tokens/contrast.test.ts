@@ -24,7 +24,7 @@ const contrast = (a: string, b: string) => {
 
 describe('colour tokens', () => {
   const surfaces = ['surface-0', 'surface-1', 'surface-2'];
-  const texts = ['text-primary', 'text-secondary', 'text-tertiary', 'accent', 'danger'];
+  const texts = ['text-primary', 'text-secondary', 'text-tertiary', 'accent-text', 'danger'];
   const tones = ['tone-place', 'tone-person', 'tone-album', 'tone-date', 'tone-favorite', 'tone-neutral'];
 
   for (const text of [...texts, ...tones]) {
@@ -35,7 +35,12 @@ describe('colour tokens', () => {
     }
   }
 
-  it('text on the accent meets AA', () => {
-    expect(contrast(token('text-on-accent'), token('accent'))).toBeGreaterThanOrEqual(4.5);
+  it('labels on the primary button meet AA', () => {
+    expect(contrast(token('text-on-primary'), token('primary'))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('the accent fill is visible on dark surfaces (3:1 for UI components)', () => {
+    for (const surface of surfaces)
+      expect(contrast(token('accent'), token(surface))).toBeGreaterThanOrEqual(3);
   });
 });

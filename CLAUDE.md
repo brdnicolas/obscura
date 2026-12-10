@@ -67,3 +67,5 @@ pnpm workspaces + Turborepo, TypeScript 6 strict. See `docs/ARCHITECTURE.md` and
 - Vite 8 refuses a second dev server in the same project (command lock): reuse the running one.
 - New workspace package? Add its package.json COPY line to `docker/Dockerfile`, or the image
   build fails on missing dependencies (CI `docker` job).
+- Design direction (owner): Apple/macOS + Trade Republic. Black base, neutral Apple greys, white
+  capsule primary button, system blue as the only accent. No warm/amber tones (rejected in V1).

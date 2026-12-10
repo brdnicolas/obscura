@@ -9,58 +9,66 @@
 [data-theme='dark'] {
   color-scheme: dark;
 
-  /* Surfaces: warm very dark greys. Elevation is expressed by tint, never by borders. */
-  --surface-0: #161514; /* app background */
-  --surface-1: #1e1c1b; /* sidebar, cards */
-  --surface-2: #272523; /* raised controls, inputs */
-  --surface-3: #312e2b; /* hover, selected */
-  --surface-4: #3b3834; /* pressed, active on raised */
-  --surface-media: #0d0c0c; /* behind photos (viewer) — deep, still not pure black */
+  /* Surfaces: Apple dark system — deep black base, neutral greys for elevation (no borders). */
+  --surface-0: #000000; /* app background, like Photos and Trade Republic */
+  --surface-1: #1c1c1e; /* sidebar, cards, grouped background */
+  --surface-2: #2c2c2e; /* raised controls, inputs */
+  --surface-3: #3a3a3c; /* hover, selected */
+  --surface-4: #48484a; /* pressed */
+  --surface-media: #000000; /* behind photos */
+  --control-selected: #636366; /* selected segment, like macOS */
 
-  /* Text: never pure white, warm greys in three levels. All pass WCAG AA on surface-0..2. */
-  --text-primary: #efebe5;
-  --text-secondary: #aaa49b;
-  --text-tertiary: #97918a;
-  --text-disabled: #5e5a54;
-  --text-on-accent: #1d1610;
+  /* Text: Apple label colours, solid so contrast is predictable. All AA on surface-0..2. */
+  --text-primary: #f5f5f7;
+  --text-secondary: #aeaeb2;
+  --text-tertiary: #98989f;
+  --text-disabled: #636366;
 
-  /* One accent, warm "darkroom light". */
-  --accent: #ebb37f;
-  --accent-hover: #f2c296;
-  --accent-pressed: #d99f6b;
-  --accent-soft: rgb(235 179 127 / 0.14);
+  /* Primary action: white capsule with black label (Trade Republic, iOS). */
+  --primary: #f5f5f7;
+  --primary-hover: #ffffff;
+  --primary-pressed: #d1d1d6;
+  --text-on-primary: #000000;
 
-  --danger: #f2887b;
-  --danger-soft: rgb(242 136 123 / 0.14);
-  --success: #9fd3a8;
+  /* One accent: Apple system blue. Fills (switches, selection, focus) and links. */
+  --accent: #0a84ff;
+  --accent-hover: #3395ff;
+  --accent-pressed: #0071e3;
+  --accent-text: #409cff; /* blue for text and icons, AA on every surface */
+  --accent-soft: rgb(10 132 255 / 0.18);
+  --text-on-accent: #ffffff; /* icons and short bold labels only */
 
-  /* Pastel tones for metadata chips: soft foreground, low-opacity background. */
-  --tone-place: #a8d8b9;
-  --tone-place-bg: rgb(168 216 185 / 0.13);
-  --tone-person: #a9c7f0;
-  --tone-person-bg: rgb(169 199 240 / 0.13);
-  --tone-album: #cdb8f0;
-  --tone-album-bg: rgb(205 184 240 / 0.13);
-  --tone-date: #f0c9a6;
-  --tone-date-bg: rgb(240 201 166 / 0.13);
-  --tone-favorite: #f2a9bd;
-  --tone-favorite-bg: rgb(242 169 189 / 0.13);
-  --tone-neutral: #c9c3ba;
-  --tone-neutral-bg: rgb(201 195 186 / 0.1);
+  --danger: #ff6961;
+  --danger-soft: rgb(255 69 58 / 0.16);
+  --success: #30d158;
+
+  /* Metadata chips: Apple system colours on a low-opacity tint. */
+  --tone-place: #30d158;
+  --tone-place-bg: rgb(48 209 88 / 0.15);
+  --tone-person: #64d2ff;
+  --tone-person-bg: rgb(100 210 255 / 0.15);
+  --tone-album: #c97ef5;
+  --tone-album-bg: rgb(191 90 242 / 0.17);
+  --tone-date: #ff9f0a;
+  --tone-date-bg: rgb(255 159 10 / 0.15);
+  --tone-favorite: #ff6482;
+  --tone-favorite-bg: rgb(255 55 95 / 0.16);
+  --tone-neutral: #aeaeb2;
+  --tone-neutral-bg: rgb(174 174 178 / 0.14);
 
   --focus-ring: 0 0 0 2px var(--surface-0), 0 0 0 4px var(--accent);
-  --scrim: rgb(10 9 9 / 0.6);
+  --scrim: rgb(0 0 0 / 0.6);
 
   /* Liquid glass — only for elements floating above photos (toolbars, search, tab bar, menus). */
-  --glass-thin-bg: rgb(38 36 33 / 0.42);
-  --glass-thin-blur: 14px;
-  --glass-regular-bg: rgb(32 30 28 / 0.56);
-  --glass-regular-blur: 24px;
-  --glass-thick-bg: rgb(28 26 24 / 0.72);
-  --glass-thick-blur: 40px;
-  --glass-saturate: 170%;
+  --glass-thin-bg: rgb(44 44 46 / 0.38);
+  --glass-thin-blur: 16px;
+  --glass-regular-bg: rgb(30 30 32 / 0.5);
+  --glass-regular-blur: 28px;
+  --glass-thick-bg: rgb(28 28 30 / 0.72);
+  --glass-thick-blur: 44px;
+  --glass-saturate: 180%;
   /* Light rim: a 1px inner highlight, brighter on top, instead of a border. */
-  --glass-rim: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 0 0 1px rgb(255 255 255 / 0.07);
+  --glass-rim: inset 0 1px 0 rgb(255 255 255 / 0.2), inset 0 0 0 1px rgb(255 255 255 / 0.08);
 
   /* Shadows: soft and wide; used sparingly, mostly on floating layers. */
   --shadow-1: 0 1px 2px rgb(0 0 0 / 0.25);
@@ -70,10 +78,10 @@
   /* Radii */
   --radius-xs: 6px; /* badges */
   --radius-thumb: 8px; /* photo thumbnails, slightly rounded */
-  --radius-control: 12px; /* buttons, inputs, menu items */
+  --radius-control: 12px; /* inputs, menu items, segmented controls */
   --radius-card: 16px;
   --radius-panel: 22px; /* dialogs, sheets, panels */
-  --radius-pill: 999px;
+  --radius-pill: 999px; /* buttons, chips, search, tab bar */
 
   /* Spacing (4px grid) */
   --space-0: 0;
@@ -106,7 +114,8 @@
   --weight-medium: 500;
   --weight-semibold: 600;
   --weight-bold: 700;
-  --tracking-display: -0.022em;
+  --tracking-display: -0.025em;
+  --weight-heavy: 800; /* big numbers and hero titles, Trade Republic style */
 
   /* Motion: short and soft */
   --duration-fast: 150ms;

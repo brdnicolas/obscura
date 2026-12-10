@@ -51,8 +51,8 @@
   background: var(--surface-3);
   color: var(--text-primary);
 }
-.active :global(svg) {
-  color: var(--accent);
+.item :global(svg) {
+  color: var(--accent-text);
 }
 .label {
   flex: 1;

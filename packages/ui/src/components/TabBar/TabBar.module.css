@@ -37,7 +37,7 @@
   height: 22px;
 }
 .active {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .label {
   line-height: 1;

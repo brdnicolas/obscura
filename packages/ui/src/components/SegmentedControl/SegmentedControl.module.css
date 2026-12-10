@@ -36,7 +36,7 @@
   color: var(--text-primary);
 }
 .item[data-state='on'] {
-  background: var(--surface-4);
+  background: var(--control-selected);
   color: var(--text-primary);
   box-shadow: var(--shadow-1);
 }
