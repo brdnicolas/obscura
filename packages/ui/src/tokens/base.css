@@ -58,3 +58,11 @@ textarea {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* For pages that draw their own scroll indicator (the timeline scrubber): set on <html>. */
+.hide-scrollbar {
+  scrollbar-width: none;
+}
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}

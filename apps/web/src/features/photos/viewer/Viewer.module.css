@@ -17,9 +17,6 @@
 .zoomed {
   cursor: grab;
 }
-.withInfo .stage {
-  right: 380px;
-}
 .media {
   position: relative;
   width: 100%;
@@ -96,31 +93,26 @@
 .arrowRight {
   right: var(--space-4);
 }
-.withInfo .arrowRight {
-  right: calc(380px + var(--space-4));
-}
-.withInfo .toolbar {
-  right: calc(380px + var(--space-4));
-}
 
 /* ---------------------------------------------------------------- Info panel */
+/* A card sized to its content, floating over the photo: the photo keeps the whole screen. */
 .info {
   position: absolute;
-  top: var(--space-4);
   right: var(--space-4);
   bottom: var(--space-4);
-  width: calc(380px - 2 * var(--space-4));
+  width: 320px;
+  max-height: calc(100% - 120px);
   overflow: auto;
-  padding: var(--space-5);
+  padding: var(--space-4);
   animation: slide var(--duration-base) var(--ease-out);
 }
 .infoBody {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-3);
 }
 .meta {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -157,7 +149,7 @@
 @keyframes slide {
   from {
     opacity: 0;
-    transform: translateX(12px);
+    transform: translateY(8px);
   }
 }
 
@@ -165,19 +157,11 @@
   .arrow {
     display: none;
   }
-  .withInfo .stage {
-    right: 0;
-    bottom: 45dvh;
-  }
-  .withInfo .toolbar {
-    right: var(--space-4);
-  }
   .info {
-    top: auto;
     left: var(--space-2);
     right: var(--space-2);
     bottom: max(var(--space-2), env(safe-area-inset-bottom));
     width: auto;
-    height: calc(45dvh - var(--space-4));
+    max-height: 50dvh;
   }
 }

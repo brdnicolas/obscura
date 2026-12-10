@@ -40,7 +40,7 @@ export default function Viewer({ assetId, months, onClose, onNavigate }: ViewerP
   const details = useQuery(assetQuery(assetId));
   const favorite = useSetFavorite();
   const trash = useTrash();
-  const [info, setInfo] = useState(() => window.matchMedia?.('(min-width: 1100px)').matches ?? false);
+  const [info, setInfo] = useState(false);
   const [chrome, setChrome] = useState(true);
   const [confirming, setConfirming] = useState(false);
 
@@ -110,7 +110,7 @@ export default function Viewer({ assetId, months, onClose, onNavigate }: ViewerP
 
   return (
     <Dialog open onOpenChange={(open) => !open && !confirming && onClose()}>
-      <DialogFullscreen title={t('viewer.title')} className={cx(styles.viewer, info && styles.withInfo)}>
+      <DialogFullscreen title={t('viewer.title')} className={styles.viewer}>
         <Stage
           key={assetId}
           assetId={assetId}

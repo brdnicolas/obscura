@@ -27,10 +27,7 @@ export function InfoPanel({ asset }: { asset: AssetDetails }) {
 
   return (
     <div className={styles.infoBody}>
-      <Text variant="headline" as="h2">
-        {t('viewer.info')}
-      </Text>
-      {asset.description && <Text tone="secondary">{asset.description}</Text>}
+      {asset.description && <Text>{asset.description}</Text>}
       <ul className={styles.meta}>
         <li>
           <Calendar aria-hidden />

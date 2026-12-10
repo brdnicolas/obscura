@@ -43,7 +43,16 @@ export function Scrubber({ layout, margin }: ScrubberProps) {
     return () => window.removeEventListener('scroll', update);
   }, [layout, margin]);
 
-  if (layout.monthStarts.length < 2) return null;
+  // The scrubber replaces the native scrollbar while it is on screen.
+  const visible = layout.monthStarts.length >= 2;
+  useEffect(() => {
+    if (!visible) return;
+    const root = document.documentElement;
+    root.classList.add('hide-scrollbar');
+    return () => root.classList.remove('hide-scrollbar');
+  }, [visible]);
+
+  if (!visible) return null;
 
   const fractionAt = (clientY: number) => {
     const rect = track.current?.getBoundingClientRect();
