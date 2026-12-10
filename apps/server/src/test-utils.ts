@@ -32,6 +32,19 @@ export function fakeImmich() {
     if (pathname === '/api/assets' && request.method === 'POST') {
       return Response.json({ id: 'new', size: (await request.arrayBuffer()).byteLength }, { status: 201 });
     }
+    if (pathname.endsWith('/video/playback')) {
+      const range = request.headers.get('range');
+      if (!range) return new Response(new Uint8Array(10), { headers: { 'content-type': 'video/mp4' } });
+      return new Response(new Uint8Array([5, 6]), {
+        status: 206,
+        headers: {
+          'content-type': 'video/mp4',
+          'content-length': '2',
+          'content-range': 'bytes 0-1/10',
+          'accept-ranges': 'bytes',
+        },
+      });
+    }
     if (pathname.endsWith('/thumbnail')) {
       return new Response(new Uint8Array([1, 2, 3]), {
         headers: {

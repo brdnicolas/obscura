@@ -1,0 +1,43 @@
+.grid {
+  position: relative;
+  width: 100%;
+}
+.row {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+}
+.header {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  height: 100%;
+  padding: var(--space-6) 0 var(--space-3);
+  box-sizing: border-box;
+}
+.header > h2 {
+  flex: none;
+  white-space: nowrap;
+}
+.places {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.cells {
+  display: grid;
+}
+.placeholder {
+  border-radius: var(--radius-thumb);
+  background: var(--surface-1);
+}
+/* Dense grid: no hover lift, the ThumbHash shows through while the image loads. */
+.tile {
+  height: 100%;
+  background-size: cover;
+  background-position: center;
+  -webkit-touch-callout: none;
+  user-select: none;
+}

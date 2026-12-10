@@ -1,0 +1,100 @@
+import { type PointerEvent, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { monthLabel } from './format';
+import { type TimelineLayout, monthAt } from './layout';
+import styles from './Scrubber.module.css';
+
+interface ScrubberProps {
+  layout: TimelineLayout;
+  /** Distance from the top of the page to the top of the grid. */
+  margin: number;
+}
+
+/**
+ * Time scrubber on the right edge: years as landmarks, a thumb for the current position, and a
+ * month bubble while dragging. Drag (or click) anywhere on it to jump through the library.
+ */
+export function Scrubber({ layout, margin }: ScrubberProps) {
+  const { t, i18n } = useTranslation();
+  const track = useRef<HTMLDivElement>(null);
+  const [position, setPosition] = useState(0);
+  const [drag, setDrag] = useState<number | null>(null);
+
+  const years = useMemo(() => {
+    const seen = new Set<string>();
+    const marks: { year: string; at: number }[] = [];
+    for (const { month, start } of layout.monthStarts) {
+      const year = month.slice(0, 4);
+      if (seen.has(year)) continue;
+      seen.add(year);
+      marks.push({ year, at: layout.height ? start / layout.height : 0 });
+    }
+    // Drop labels that would overlap the previous one (less than 4% apart).
+    return marks.filter((m, i) => i === 0 || m.at - (marks[i - 1]?.at ?? 0) >= 0.04);
+  }, [layout]);
+
+  useEffect(() => {
+    const update = () => {
+      const scrollable = Math.max(1, layout.height - window.innerHeight + margin);
+      setPosition(Math.min(1, Math.max(0, window.scrollY / scrollable)));
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
+  }, [layout, margin]);
+
+  if (layout.monthStarts.length < 2) return null;
+
+  const fractionAt = (clientY: number) => {
+    const rect = track.current?.getBoundingClientRect();
+    if (!rect?.height) return 0;
+    return Math.min(1, Math.max(0, (clientY - rect.top) / rect.height));
+  };
+  const jump = (fraction: number) => {
+    const scrollable = Math.max(0, layout.height - window.innerHeight + margin);
+    window.scrollTo({ top: fraction * scrollable });
+    setDrag(fraction);
+  };
+  const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    event.currentTarget.setPointerCapture(event.pointerId);
+    jump(fractionAt(event.clientY));
+  };
+  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    if (drag !== null) jump(fractionAt(event.clientY));
+  };
+  const stop = () => setDrag(null);
+
+  const shown = drag ?? position;
+  const month = monthAt(layout, shown * layout.height);
+
+  return (
+    <div
+      ref={track}
+      className={styles.track}
+      data-dragging={drag !== null || undefined}
+      role="slider"
+      tabIndex={-1}
+      aria-label={t('photos.scrubber')}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={Math.round(shown * 100)}
+      aria-valuetext={month ? monthLabel(month, i18n.language) : undefined}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={stop}
+      onPointerCancel={stop}
+    >
+      {years.map(({ year, at }) => (
+        <span key={year} className={styles.year} style={{ top: `${at * 100}%` }}>
+          {year}
+        </span>
+      ))}
+      <span className={styles.thumb} style={{ top: `${shown * 100}%` }} />
+      {drag !== null && month && (
+        <span className={styles.bubble} style={{ top: `${shown * 100}%` }}>
+          {monthLabel(month, i18n.language)}
+        </span>
+      )}
+    </div>
+  );
+}

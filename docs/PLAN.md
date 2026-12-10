@@ -25,7 +25,7 @@ sur l'Immich local et une CI verte.
 - **Validé** : l'image Docker branchée sur l'Immich local sert l'app, la connexion fonctionne, la page
   liste les 4 albums réels, la clé API n'apparaît dans aucune réponse (test automatisé + vérification manuelle).
 
-## Jalon 2 — Design system (en attente de validation)
+## Jalon 2 — Design system (validé)
 
 - [x] Tokens dans `packages/ui` : surfaces, texte, accent, rayons, espacements, ombres, durées, verre
 - [x] Contraste WCAG AA vérifié par un test sur les tokens
@@ -33,12 +33,19 @@ sur l'Immich local et une CI verte.
       Dialog, Menu, Tooltip, Glass, Surface, Sidebar, TabBar, Thumbnail, Avatar, ProgressBar, Spinner (tests)
 - [x] Site de documentation `/design` : page de garde, 7 fondations, 17 composants (démo, code, props, à faire / à éviter), 4 motifs, recherche ⌘K
 - [x] L'app existante (login, albums, coque barre latérale / onglets) utilise le design system
-- [ ] **Validation de `/design` par le propriétaire**
+- [x] **Validation de `/design` par le propriétaire**
 
 ## Jalon 3 — Timeline et visionneuse
 
-- Time buckets, grille TanStack Virtual, barre temporelle, sélection multiple
-- Visionneuse plein écran chargée à la demande : clavier, swipe, pinch, vidéo, panneau infos, actions
+- [x] Adaptateur : mois de la timeline, contenu d'un mois, détail, favori, corbeille (jamais de suppression définitive), URLs médias
+- [x] Grille carrée par mois (TanStack Virtual, fenêtre) : mise en page calculée à partir des seuls comptes,
+      donc aucun saut au chargement ; aperçus ThumbHash, badges vidéo et favori
+- [x] Barre temporelle (années, position, bulle du mois en glissant)
+- [x] Sélection multiple : bouton Sélectionner, ⌘-clic, ⇧-clic pour une plage, appui long ; favori et corbeille
+- [x] Visionneuse plein écran chargée à la demande (`/?asset=<id>`) : ← → entre les mois, Échap, I, F, Suppr ;
+      swipe, tirer vers le bas pour fermer, pinch, double-tap, pinch trackpad ; vidéo en flux (Range via le BFF) ;
+      panneau infos (date, lieu, appareil, fichier, personnes) ; télécharger l'original
+- [ ] Mesurer la fluidité sur une grosse bibliothèque (~50 000 éléments) — non mesuré, l'Immich local n'en a que 100
 - **Fait quand** : défilement fluide sur toute la bibliothèque, navigation clavier et swipe.
 
 ## Jalon 4 — Albums imbriqués

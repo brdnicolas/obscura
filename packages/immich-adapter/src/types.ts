@@ -23,3 +23,71 @@ export interface Album {
 }
 
 export type ThumbnailSize = 'thumbnail' | 'preview' | 'fullsize';
+
+export type AssetKind = 'image' | 'video';
+
+/** Narrows the timeline. Omitted fields mean "everything". */
+export interface TimelineFilter {
+  isFavorite?: boolean;
+  albumId?: string;
+  personId?: string;
+}
+
+/** One month of the timeline, newest first. `month` is the first day, `YYYY-MM-01`. */
+export interface TimelineMonth {
+  month: string;
+  count: number;
+}
+
+/** What the grid needs to draw one cell, without fetching the asset itself. */
+export interface TimelineAsset {
+  id: string;
+  kind: AssetKind;
+  /** Width / height. */
+  ratio: number;
+  /** Tiny base64 placeholder (ThumbHash), shown while the thumbnail loads. */
+  thumbhash: string | null;
+  /** Wall-clock time where the photo was taken, `YYYY-MM-DDTHH:mm:ss`, no offset. */
+  takenAt: string;
+  isFavorite: boolean;
+  /** Videos only, in milliseconds. */
+  durationMs: number | null;
+  city: string | null;
+  country: string | null;
+  isLivePhoto: boolean;
+}
+
+export interface PersonRef {
+  id: string;
+  name: string;
+}
+
+/** Everything the viewer's info panel shows. */
+export interface AssetDetails {
+  id: string;
+  kind: AssetKind;
+  takenAt: string;
+  /** IANA zone or offset when Immich knows it. */
+  timeZone: string | null;
+  thumbhash: string | null;
+  fileName: string;
+  mimeType: string | null;
+  fileSize: number | null;
+  width: number | null;
+  height: number | null;
+  isFavorite: boolean;
+  durationMs: number | null;
+  description: string;
+  camera: string | null;
+  lens: string | null;
+  fNumber: number | null;
+  exposureTime: string | null;
+  iso: number | null;
+  focalLength: number | null;
+  city: string | null;
+  state: string | null;
+  country: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  people: PersonRef[];
+}

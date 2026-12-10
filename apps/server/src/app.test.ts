@@ -129,6 +129,18 @@ describe('owner proxy', () => {
     expect(new Uint8Array(await res.arrayBuffer())).toEqual(new Uint8Array([1, 2, 3]));
   });
 
+  it('forwards range requests so videos can seek', async () => {
+    const { app, sessionCookie } = setup();
+    const cookie = await sessionCookie();
+    const res = await app.request('/api/assets/v1/video/playback', {
+      headers: { cookie, range: 'bytes=0-1' },
+    });
+    expect(res.status).toBe(206);
+    expect(res.headers.get('content-range')).toBe('bytes 0-1/10');
+    expect(res.headers.get('accept-ranges')).toBe('bytes');
+    expect(new Uint8Array(await res.arrayBuffer())).toEqual(new Uint8Array([5, 6]));
+  });
+
   it('never exposes the API key to the browser', async () => {
     const { app, login, sessionCookie } = setup();
     const cookie = await sessionCookie();

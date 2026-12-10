@@ -25,10 +25,10 @@ describe('login', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Trop de tentatives');
   });
 
-  it('opens the albums after a successful login, then logs out', async () => {
+  it('opens the photo library after a successful login, then logs out', async () => {
     const { router } = renderApp('/login');
     await userEvent.type(await screen.findByLabelText('Mot de passe'), `${PASSWORD}{Enter}`);
-    expect(await screen.findByRole('heading', { name: 'Albums' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Photos' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/');
 
     // Sidebar and mobile header both render it; CSS shows only one per viewport.

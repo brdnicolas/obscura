@@ -10,6 +10,7 @@ import {
   Dialog,
   DialogClose,
   DialogContent,
+  DialogFullscreen,
   DialogTrigger,
   IconButton,
   Menu,
@@ -154,6 +155,22 @@ describe('Dialog', () => {
     expect(dialog).toHaveAccessibleDescription('You can restore it from Immich for 30 days.');
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+});
+
+describe('DialogFullscreen', () => {
+  it('is a named modal that closes with Escape', async () => {
+    const onOpenChange = vi.fn();
+    render(
+      <Dialog open onOpenChange={onOpenChange}>
+        <DialogFullscreen title="Photo viewer">
+          <button type="button">Next</button>
+        </DialogFullscreen>
+      </Dialog>,
+    );
+    expect(screen.getByRole('dialog', { name: 'Photo viewer' })).toBeInTheDocument();
+    await userEvent.keyboard('{Escape}');
+    expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 });
 

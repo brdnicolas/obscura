@@ -1,6 +1,6 @@
 import { IconButton, Sidebar, SidebarItem, SidebarSection, TabBar, TabBarItem, Text } from '@obscura/ui';
 import { Link, Outlet, useNavigate, useRouterState } from '@tanstack/react-router';
-import { Folder, LogOut } from 'lucide-react';
+import { Folder, Image, LogOut } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useLogout } from '../features/auth/queries';
 import styles from './AppShell.module.css';
@@ -12,7 +12,10 @@ export function AppShell() {
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
-  const items = [{ to: '/', icon: <Folder />, label: t('nav.albums') }] as const;
+  const items = [
+    { to: '/', icon: <Image />, label: t('nav.photos') },
+    { to: '/albums', icon: <Folder />, label: t('nav.albums') },
+  ] as const;
   const signOut = () => logout.mutate(undefined, { onSuccess: () => navigate({ to: '/login' }) });
 
   return (

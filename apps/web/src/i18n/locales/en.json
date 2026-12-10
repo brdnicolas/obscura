@@ -26,6 +26,51 @@
     "library": "Library",
     "albums": "Albums",
     "design": "Design system",
-    "main": "Main navigation"
+    "main": "Main navigation",
+    "photos": "Photos"
+  },
+  "photos": {
+    "title": "Photos",
+    "count_one": "{{count}} item",
+    "count_other": "{{count}} items",
+    "select": "Select",
+    "done": "Done",
+    "loading": "Loading the library…",
+    "error": "Couldn’t load the library.",
+    "empty": "No photos yet.",
+    "scrubber": "Timeline scrubber",
+    "altPhoto": "Photo, {{details}}",
+    "altVideo": "Video, {{details}}"
+  },
+  "selection": {
+    "toolbar": "Selection actions",
+    "count_one": "{{count}} selected",
+    "count_other": "{{count}} selected",
+    "clear": "Clear selection",
+    "favorite": "Add to favourites",
+    "unfavorite": "Remove from favourites",
+    "trash": "Move to trash",
+    "trashTitle_one": "Move {{count}} item to the trash?",
+    "trashTitle_other": "Move {{count}} items to the trash?",
+    "trashDescription": "They stay in Immich’s trash for 30 days, where you can restore them.",
+    "trashConfirm": "Move to trash",
+    "cancel": "Cancel"
+  },
+  "viewer": {
+    "title": "Viewer",
+    "back": "Back to the grid",
+    "previous": "Previous",
+    "next": "Next",
+    "favorite": "Add to favourites",
+    "unfavorite": "Remove from favourites",
+    "info": "Info",
+    "hideInfo": "Hide info",
+    "download": "Download original",
+    "more": "More actions",
+    "trash": "Move to trash",
+    "trashTitle": "Move this item to the trash?",
+    "unnamed": "Unnamed",
+    "loading": "Loading…",
+    "error": "Couldn’t load the details."
   }
 }

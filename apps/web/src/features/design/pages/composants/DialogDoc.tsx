@@ -51,6 +51,28 @@ export default function DialogDoc() {
         </Demo>
       </DocSection>
 
+      <DocSection
+        id="plein-ecran"
+        title="Plein écran"
+        description="DialogFullscreen : une scène noire bord à bord, pour la visionneuse. Mêmes garanties que DialogContent."
+      >
+        <SpecList
+          items={[
+            {
+              term: 'Usage',
+              detail:
+                'Ouvert par la visionneuse de photos (jalon 3). Son habillage (barres, panneaux) est à la charge de l’écran.',
+            },
+            {
+              term: 'Focus',
+              detail:
+                'Donné à la scène elle-même, pas au premier bouton : aucune info-bulle ne s’ouvre et Échap ferme tout de suite.',
+            },
+            { term: 'Accessibilité', detail: 'title est lu par les lecteurs d’écran sans être affiché.' },
+          ]}
+        />
+      </DocSection>
+
       <DocSection id="regles" title="Règles">
         <SpecList
           items={[

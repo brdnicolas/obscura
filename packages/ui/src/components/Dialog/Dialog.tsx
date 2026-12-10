@@ -1,5 +1,5 @@
 import { Dialog as DialogPrimitive } from 'radix-ui';
-import type { ReactNode } from 'react';
+import type { HTMLAttributes, ReactNode } from 'react';
 import styles from './Dialog.module.css';
 
 export const Dialog = DialogPrimitive.Root;
@@ -33,6 +33,37 @@ export function DialogContent({ title, description, children, actions, size = 'm
         )}
         {children}
         {actions && <div className={styles.actions}>{actions}</div>}
+      </DialogPrimitive.Content>
+    </DialogPrimitive.Portal>
+  );
+}
+
+export interface DialogFullscreenProps extends HTMLAttributes<HTMLDivElement> {
+  /** Accessible name, read by screen readers (not shown). */
+  title: string;
+  children: ReactNode;
+}
+
+/**
+ * Edge-to-edge black stage, e.g. the photo viewer. Same guarantees as DialogContent: focus trapped
+ * and restored, Escape closes, page scroll locked. Its chrome (toolbars, panels) is up to the caller.
+ */
+export function DialogFullscreen({ title, children, className, ...props }: DialogFullscreenProps) {
+  return (
+    <DialogPrimitive.Portal>
+      <DialogPrimitive.Content
+        className={className ? `${styles.fullscreen} ${className}` : styles.fullscreen}
+        aria-describedby={undefined}
+        tabIndex={-1}
+        // Focus the stage, not its first button: no tooltip pops up, and Escape closes at once.
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          (event.currentTarget as HTMLElement | null)?.focus();
+        }}
+        {...props}
+      >
+        <DialogPrimitive.Title className="visually-hidden">{title}</DialogPrimitive.Title>
+        {children}
       </DialogPrimitive.Content>
     </DialogPrimitive.Portal>
   );

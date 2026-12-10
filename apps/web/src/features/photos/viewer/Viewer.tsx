@@ -1,0 +1,215 @@
+import type { TimelineAsset, TimelineMonth } from '@obscura/immich-adapter';
+import {
+  Button,
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogFullscreen,
+  Glass,
+  IconButton,
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuTrigger,
+  Spinner,
+  Text,
+  cx,
+} from '@obscura/ui';
+import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
+import { ChevronLeft, ChevronRight, Download, Heart, Info, MoreHorizontal, Trash2 } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { immich } from '../../../lib/immich';
+import { dayLabel, placeOf, timeLabel } from '../format';
+import { assetQuery, monthQuery, useSetFavorite, useTrash } from '../queries';
+import { InfoPanel } from './InfoPanel';
+import { Stage } from './Stage';
+import styles from './Viewer.module.css';
+
+interface ViewerProps {
+  assetId: string;
+  months: TimelineMonth[];
+  onClose: () => void;
+  onNavigate: (assetId: string) => void;
+}
+
+/** Full-screen viewer over the grid: the photo, and around it only glass. */
+export default function Viewer({ assetId, months, onClose, onNavigate }: ViewerProps) {
+  const { t, i18n } = useTranslation();
+  const client = useQueryClient();
+  const details = useQuery(assetQuery(assetId));
+  const favorite = useSetFavorite();
+  const trash = useTrash();
+  const [info, setInfo] = useState(() => window.matchMedia?.('(min-width: 1100px)').matches ?? false);
+  const [chrome, setChrome] = useState(true);
+  const [confirming, setConfirming] = useState(false);
+
+  // The month holding this asset: from the grid's cache, else from the asset's own date.
+  const monthIndex = useMemo(() => {
+    const cached = months.findIndex((m) =>
+      client.getQueryData(monthQuery(m.month).queryKey)?.some((a) => a.id === assetId),
+    );
+    if (cached >= 0) return cached;
+    const taken = details.data?.takenAt.slice(0, 7);
+    return taken ? months.findIndex((m) => m.month.startsWith(taken)) : -1;
+  }, [months, client, assetId, details.data]);
+
+  // Previous, current and next month, so arrows keep working across month boundaries.
+  const around = monthIndex < 0 ? [] : months.slice(Math.max(0, monthIndex - 1), monthIndex + 2);
+  const monthData = useQueries({ queries: around.map((m) => monthQuery(m.month)) });
+  const ordered = monthData.flatMap((q) => q.data ?? []);
+  const position = ordered.findIndex((a) => a.id === assetId);
+  const current: TimelineAsset | undefined = ordered[position];
+  const previous = position > 0 ? ordered[position - 1] : undefined;
+  const next = position >= 0 ? ordered[position + 1] : undefined;
+
+  const isFavorite = details.data?.isFavorite ?? current?.isFavorite ?? false;
+  const kind = current?.kind ?? details.data?.kind ?? 'image';
+
+  // Warm up the neighbours so the next swipe is instant.
+  useEffect(() => {
+    for (const neighbour of [previous, next]) {
+      if (neighbour?.kind === 'image') new Image().src = immich.assetThumbnailUrl(neighbour.id, 'preview');
+    }
+  }, [previous, next]);
+
+  const go = (target: TimelineAsset | undefined) => target && onNavigate(target.id);
+  const toggleFavorite = () => favorite.mutate({ ids: [assetId], isFavorite: !isFavorite });
+  const download = () => {
+    const link = document.createElement('a');
+    link.href = immich.assetOriginalUrl(assetId);
+    link.download = details.data?.fileName ?? '';
+    link.click();
+  };
+  const moveToTrash = async () => {
+    const after = next ?? previous;
+    await trash.mutateAsync([assetId]);
+    setConfirming(false);
+    if (after) onNavigate(after.id);
+    else onClose();
+  };
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (confirming || e.metaKey || e.ctrlKey || e.altKey) return;
+      if ((e.target as HTMLElement | null)?.closest('input, textarea, [role="menu"]')) return;
+      if (e.key === 'ArrowLeft') go(previous);
+      else if (e.key === 'ArrowRight') go(next);
+      else if (e.key === 'i') setInfo((v) => !v);
+      else if (e.key === 'f') toggleFavorite();
+      else if (e.key === 'Delete' || e.key === 'Backspace') setConfirming(true);
+      else return;
+      e.preventDefault();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
+  const takenAt = details.data?.takenAt ?? current?.takenAt;
+  const place = current ? placeOf(current) : (details.data?.city ?? details.data?.country ?? null);
+
+  return (
+    <Dialog open onOpenChange={(open) => !open && !confirming && onClose()}>
+      <DialogFullscreen title={t('viewer.title')} className={cx(styles.viewer, info && styles.withInfo)}>
+        <Stage
+          key={assetId}
+          assetId={assetId}
+          kind={kind}
+          thumbhash={current?.thumbhash ?? details.data?.thumbhash ?? null}
+          alt={takenAt ? dayLabel(takenAt, i18n.language) : ''}
+          onPrevious={previous ? () => go(previous) : undefined}
+          onNext={next ? () => go(next) : undefined}
+          onDismiss={onClose}
+          onTap={() => setChrome((v) => !v)}
+        />
+
+        <div className={cx(styles.chrome, !chrome && styles.hidden)}>
+          <Glass level="regular" radius="pill" className={styles.toolbar}>
+            <IconButton label={t('viewer.back')} icon={<ChevronLeft />} onClick={onClose} />
+            <div className={styles.title}>
+              {takenAt && (
+                <Text variant="callout" as="span" className={styles.date}>
+                  {dayLabel(takenAt, i18n.language)}
+                </Text>
+              )}
+              <Text variant="caption" tone="secondary" as="span">
+                {[place, takenAt && timeLabel(takenAt, i18n.language)].filter(Boolean).join(' · ')}
+              </Text>
+            </div>
+            <IconButton
+              label={isFavorite ? t('viewer.unfavorite') : t('viewer.favorite')}
+              icon={<Heart fill={isFavorite ? 'currentColor' : 'none'} />}
+              pressed={isFavorite}
+              onClick={toggleFavorite}
+            />
+            <IconButton
+              label={info ? t('viewer.hideInfo') : t('viewer.info')}
+              icon={<Info />}
+              pressed={info}
+              onClick={() => setInfo((v) => !v)}
+            />
+            <Menu>
+              <MenuTrigger asChild>
+                <IconButton label={t('viewer.more')} icon={<MoreHorizontal />} tooltip={false} />
+              </MenuTrigger>
+              <MenuContent>
+                <MenuItem icon={<Download />} onSelect={download}>
+                  {t('viewer.download')}
+                </MenuItem>
+                <MenuItem icon={<Trash2 />} destructive onSelect={() => setConfirming(true)}>
+                  {t('viewer.trash')}
+                </MenuItem>
+              </MenuContent>
+            </Menu>
+          </Glass>
+
+          {previous && (
+            <IconButton
+              variant="glass"
+              size="lg"
+              className={cx(styles.arrow, styles.arrowLeft)}
+              label={t('viewer.previous')}
+              icon={<ChevronLeft />}
+              onClick={() => go(previous)}
+            />
+          )}
+          {next && (
+            <IconButton
+              variant="glass"
+              size="lg"
+              className={cx(styles.arrow, styles.arrowRight)}
+              label={t('viewer.next')}
+              icon={<ChevronRight />}
+              onClick={() => go(next)}
+            />
+          )}
+        </div>
+
+        {info && (
+          <Glass level="thick" className={styles.info}>
+            {details.isPending && <Spinner label={t('viewer.loading')} />}
+            {details.isError && <Text tone="secondary">{t('viewer.error')}</Text>}
+            {details.data && <InfoPanel asset={details.data} />}
+          </Glass>
+        )}
+
+        <Dialog open={confirming} onOpenChange={setConfirming}>
+          <DialogContent
+            title={t('viewer.trashTitle')}
+            description={t('selection.trashDescription')}
+            actions={
+              <>
+                <DialogClose asChild>
+                  <Button variant="secondary">{t('selection.cancel')}</Button>
+                </DialogClose>
+                <Button variant="danger" disabled={trash.isPending} onClick={() => void moveToTrash()}>
+                  {t('selection.trashConfirm')}
+                </Button>
+              </>
+            }
+          />
+        </Dialog>
+      </DialogFullscreen>
+    </Dialog>
+  );
+}

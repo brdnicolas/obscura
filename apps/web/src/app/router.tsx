@@ -36,9 +36,18 @@ const ownerRoute = createRoute({
   component: lazyRouteComponent(() => import('./AppShell'), 'AppShell'),
 });
 
-const albumsRoute = createRoute({
+const photosRoute = createRoute({
   getParentRoute: () => ownerRoute,
   path: '/',
+  /** `?asset=<id>` opens the viewer over the grid, so Back closes it and links can be shared. */
+  validateSearch: (search: Record<string, unknown>): { asset?: string } =>
+    typeof search.asset === 'string' ? { asset: search.asset } : {},
+  component: lazyRouteComponent(() => import('../features/photos/PhotosPage'), 'PhotosPage'),
+});
+
+const albumsRoute = createRoute({
+  getParentRoute: () => ownerRoute,
+  path: '/albums',
   component: lazyRouteComponent(() => import('../features/albums/AlbumsPage'), 'AlbumsPage'),
 });
 
@@ -73,7 +82,7 @@ const designDocRoute = createRoute({
 export const routeTree = rootRoute.addChildren([
   loginRoute,
   designRoute.addChildren([designCoverRoute, designDocRoute]),
-  ownerRoute.addChildren([albumsRoute]),
+  ownerRoute.addChildren([photosRoute, albumsRoute]),
 ]);
 
 export function createAppRouter(queryClient: QueryClient) {

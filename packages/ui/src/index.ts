@@ -5,8 +5,10 @@ export {
   Dialog,
   DialogClose,
   DialogContent,
+  DialogFullscreen,
   DialogTrigger,
   type DialogContentProps,
+  type DialogFullscreenProps,
 } from './components/Dialog/Dialog';
 export { Glass, type GlassProps } from './components/Glass/Glass';
 export { IconButton, type IconButtonProps } from './components/IconButton/IconButton';

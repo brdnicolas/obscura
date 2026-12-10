@@ -30,6 +30,9 @@ pnpm workspaces + Turborepo, TypeScript 6 strict. See `docs/ARCHITECTURE.md` and
 - `/design` (apps/web `src/features/design/`) is the design-system docs site: cover, Fondations,
   Composants, Motifs, ⌘K search. Add a page in `registry.ts` + `pages/<section>/`; build pages from
   `doc/Doc.tsx` (DocPage, DocSection, Demo with code, PropsTable, DoDont…). New ui component → new page.
+- Photos (`src/features/photos/`): `/` is the timeline. `layout.ts` lays out the square grid from month
+  counts only (pure, tested); `Timeline.tsx` virtualises it on the window. The viewer opens over the
+  grid via `?asset=<id>` (lazy `viewer/Viewer.tsx`, ui `DialogFullscreen`); `/albums` lists albums.
 - Later: `packages/album-tree` (M4).
 
 ## Commands
@@ -61,7 +64,13 @@ pnpm workspaces + Turborepo, TypeScript 6 strict. See `docs/ARCHITECTURE.md` and
 - typescript-eslint requires TypeScript < 6.1: don't bump to TS 7 yet.
 - MSW 3: `server.listen({ onUnhandledFrame })` (not `onUnhandledRequest`); configure the mock
   BFF through `bffHandlers({...})` options rather than stacking overrides.
-- Front tests render the full router with `renderApp(url)` (src/test/render-app.tsx).
+- Front tests render the full router with `renderApp(url)` (src/test/render-app.tsx). The fake library
+  (`LIBRARY` in src/test/server.ts) has two months; pass `library`/`onMutation` to `bffHandlers`.
+- The web app consumes `@obscura/immich-adapter` through its build: after changing the adapter, run
+  `pnpm --filter @obscura/immich-adapter build` (turbo does it for build/typecheck).
+- Timeline buckets give UTC times + `localOffsetHours`; `getAsset` gives `localDateTime`. Both are
+  mapped to local wall-clock `takenAt` — keep them consistent.
+- In the viewer, close with `router.history.back()`, never `window.history` (memory history in tests).
 - The adapter must not mutate SDK globals (`defaults`, `init`): pass options per call.
 - `pnpm changeset init` hangs in non-interactive shells; the config is committed.
 - `tokens.css` contrast is unit-tested (WCAG AA): changing a colour may fail `contrast.test.ts`.

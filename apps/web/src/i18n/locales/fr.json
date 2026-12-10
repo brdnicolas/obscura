@@ -26,6 +26,51 @@
     "library": "Bibliothèque",
     "albums": "Albums",
     "design": "Design system",
-    "main": "Navigation principale"
+    "main": "Navigation principale",
+    "photos": "Photos"
+  },
+  "photos": {
+    "title": "Photos",
+    "count_one": "{{count}} élément",
+    "count_other": "{{count}} éléments",
+    "select": "Sélectionner",
+    "done": "Terminé",
+    "loading": "Chargement de la photothèque…",
+    "error": "Impossible de charger la photothèque.",
+    "empty": "Aucune photo pour le moment.",
+    "scrubber": "Barre temporelle",
+    "altPhoto": "Photo, {{details}}",
+    "altVideo": "Vidéo, {{details}}"
+  },
+  "selection": {
+    "toolbar": "Actions sur la sélection",
+    "count_one": "{{count}} sélectionnée",
+    "count_other": "{{count}} sélectionnées",
+    "clear": "Annuler la sélection",
+    "favorite": "Ajouter aux favoris",
+    "unfavorite": "Retirer des favoris",
+    "trash": "Mettre à la corbeille",
+    "trashTitle_one": "Mettre {{count}} élément à la corbeille ?",
+    "trashTitle_other": "Mettre {{count}} éléments à la corbeille ?",
+    "trashDescription": "Ils restent 30 jours dans la corbeille d’Immich, d’où tu peux les restaurer.",
+    "trashConfirm": "Mettre à la corbeille",
+    "cancel": "Annuler"
+  },
+  "viewer": {
+    "title": "Visionneuse",
+    "back": "Retour à la grille",
+    "previous": "Précédente",
+    "next": "Suivante",
+    "favorite": "Ajouter aux favoris",
+    "unfavorite": "Retirer des favoris",
+    "info": "Informations",
+    "hideInfo": "Masquer les informations",
+    "download": "Télécharger l’original",
+    "more": "Plus d’actions",
+    "trash": "Mettre à la corbeille",
+    "trashTitle": "Mettre cet élément à la corbeille ?",
+    "unnamed": "Sans nom",
+    "loading": "Chargement…",
+    "error": "Impossible de charger les informations."
   }
 }
