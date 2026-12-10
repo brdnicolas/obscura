@@ -65,3 +65,5 @@ pnpm workspaces + Turborepo, TypeScript 6 strict. See `docs/ARCHITECTURE.md` and
 - Elements rendered twice for responsive layouts (sidebar + mobile header/tab bar) are both in the
   jsdom DOM: scope queries (`within(list)`) or use `getAll…`.
 - Vite 8 refuses a second dev server in the same project (command lock): reuse the running one.
+- New workspace package? Add its package.json COPY line to `docker/Dockerfile`, or the image
+  build fails on missing dependencies (CI `docker` job).

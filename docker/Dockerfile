@@ -5,10 +5,12 @@ FROM node:26-alpine AS build
 RUN npm install -g pnpm@10.31.0
 WORKDIR /repo
 COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
+# Every workspace package.json, so the install layer is cached. Add new packages here.
 COPY apps/server/package.json apps/server/
 COPY apps/web/package.json apps/web/
 COPY packages/config/package.json packages/config/
 COPY packages/immich-adapter/package.json packages/immich-adapter/
+COPY packages/ui/package.json packages/ui/
 RUN pnpm install --frozen-lockfile --ignore-scripts
 COPY . .
 RUN pnpm turbo run build --filter=@obscura/server --filter=@obscura/web
