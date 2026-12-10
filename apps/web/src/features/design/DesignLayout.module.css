@@ -62,6 +62,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
+  flex: none; /* the sidebar is a flex column: never squash the pill */
   height: 36px;
   padding: 0 14px 0 12px; /* the icon sits on the curve; the hint gets the pill's full padding */
   border: none;
@@ -94,18 +95,19 @@
 
 .nav {
   display: grid;
-  gap: var(--space-5);
+  gap: var(--space-6);
 }
 .navGroup {
   display: grid;
   gap: 4px; /* two lit items (hover + active) stay clearly apart */
 }
 .navGroupTitle {
-  padding: 0 10px var(--space-2);
-  color: var(--text-tertiary);
-  font-size: var(--text-caption);
-  font-weight: var(--weight-semibold);
-  letter-spacing: 0.04em;
+  /* Section header: small, bold, dim — the links below are larger and brighter. */
+  padding: 0 10px 6px;
+  color: var(--text-disabled);
+  font-size: 11px;
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 .navItem {
@@ -115,7 +117,7 @@
   height: 32px;
   padding: 0 10px;
   border-radius: 8px;
-  color: var(--text-secondary);
+  color: var(--text-primary);
   font-size: var(--text-callout);
   font-weight: var(--weight-medium);
   text-decoration: none;
