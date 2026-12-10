@@ -23,7 +23,25 @@ Reset to a blank instance:
 pnpm dev:immich:reset    # docker compose down -v + removes dev/immich/data
 ```
 
-### Seeding (coming next)
-`pnpm dev:seed` will import ~100 royalty-free sample photos (several years, GPS, a few
-videos) and create nested test albums (`Voyages/Japon/Tokyo`, `Voyages/Japon/Kyoto`,
-`Famille`, `Famille/Noël 2025`).
+### Sample library
+
+```sh
+pnpm dev:seed
+```
+
+Imports 100 sample assets through the Immich API (`scripts/seed/seed.ts`, plain Node, no
+dependencies): 98 photos under the Unsplash License served by [Lorem Picsum](https://picsum.photos)
+and 2 CC0 videos from MDN. Dates span 2019 to today, with GPS coordinates (Paris, Lyon,
+Tokyo, Kyoto, Lisbon…) and a few favorites. Photos taken "today" 1, 3 and 5 years ago feed
+Immich's memories. It creates the nested test albums `Voyages/Japon/Tokyo`,
+`Voyages/Japon/Kyoto`, `Famille` and `Famille/Noël 2025`.
+
+- Downloads are cached in `.cache/seed/` (git-ignored), with credits in `ATTRIBUTION.md`.
+- It is idempotent: files already in Immich are matched by checksum, albums by name.
+- Thumbnails and smart search keep processing in the background for a few minutes.
+
+In one go, from a blank machine with OrbStack running:
+
+```sh
+pnpm dev:immich && pnpm dev:seed   # after creating the admin account and API key once
+```

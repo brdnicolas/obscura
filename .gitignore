@@ -13,3 +13,6 @@ coverage/
 # Dev Immich instance (data + local env)
 dev/immich/data/
 dev/immich/.env
+
+# Seed downloads
+.cache/

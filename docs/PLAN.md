@@ -3,13 +3,13 @@
 Source : [cahier des charges](cahier-des-charges.pdf). Chaque jalon se termine par une démo
 sur l'Immich local et une CI verte.
 
-## Jalon 0 — Environnement (en cours)
+## Jalon 0 — Environnement (terminé)
 - [x] Repo `obscura`, licence AGPL-3.0 (ADR 0002)
 - [x] `dev/immich/` : compose et `.env` officiels v3.4.2, version épinglée (ADR 0003)
 - [x] Scripts `pnpm dev:immich`, `dev:immich:down`, `dev:immich:reset`
-- [ ] Moteur Docker installé (OrbStack) et instance lancée
-- [ ] Compte admin créé par le propriétaire, clé API dans `.env`
-- [ ] `pnpm dev:seed` : ~100 photos libres (plusieurs années, GPS, vidéos) + albums imbriqués
+- [x] Moteur Docker installé (OrbStack) et instance lancée
+- [x] Compte admin créé par le propriétaire, clé API dans `.env`
+- [x] `pnpm dev:seed` : ~100 photos libres (plusieurs années, GPS, vidéos) + albums imbriqués
 - **Fait quand** : `pnpm dev:immich && pnpm dev:seed` donne un Immich peuplé ; le reset le vide.
 
 ## Jalon 1 — Fondations

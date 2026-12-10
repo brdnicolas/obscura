@@ -21,6 +21,7 @@ Router/Query/Virtual, Radix, Motion, i18next), `apps/server` (Hono BFF),
 - `pnpm dev:immich:down` — stop it
 - `pnpm dev:immich:reset` — wipe it back to a blank instance
 - `pnpm dev:immich:logs` — follow the server logs
+- `pnpm dev:seed` — import the sample library and test albums (idempotent)
 
 ## Pitfalls
 - Immich is pinned to **v3.4.2** (`dev/immich/.env.example`, README). Check endpoints
@@ -28,3 +29,7 @@ Router/Query/Virtual, Radix, Motion, i18next), `apps/server` (Hono BFF),
 - The owner API key never reaches the browser: only the BFF owner zone holds it.
 - Secrets live in `.env` (git-ignored). Never in code.
 - Docker engine on this Mac: OrbStack.
+- Seed: set dates/GPS with `PUT /assets` only after the metadataExtraction queue is idle,
+  otherwise Immich's own extraction overwrites them. Albums no longer embed `assets` in
+  v3: query assets via `/search/metadata` or `/timeline/bucket`.
+- Node 26 runs `.ts` files directly (type stripping): no enums or parameter properties.
