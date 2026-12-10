@@ -1,0 +1,15 @@
+{
+  "name": "obscura",
+  "private": true,
+  "version": "0.0.0",
+  "description": "A dark, minimal web client for a self-hosted Immich server.",
+  "license": "AGPL-3.0-only",
+  "packageManager": "pnpm@10.31.0",
+  "engines": { "node": ">=26" },
+  "scripts": {
+    "dev:immich": "sh scripts/dev-immich.sh up",
+    "dev:immich:down": "sh scripts/dev-immich.sh down",
+    "dev:immich:reset": "sh scripts/dev-immich.sh reset",
+    "dev:immich:logs": "sh scripts/dev-immich.sh logs"
+  }
+}
