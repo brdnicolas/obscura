@@ -31,7 +31,8 @@ describe('login', () => {
     expect(await screen.findByRole('heading', { name: 'Albums' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/');
 
-    await userEvent.click(screen.getByRole('button', { name: 'Se déconnecter' }));
+    // Sidebar and mobile header both render it; CSS shows only one per viewport.
+    await userEvent.click(screen.getAllByRole('button', { name: 'Se déconnecter' })[0]!);
     await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
   });
 });

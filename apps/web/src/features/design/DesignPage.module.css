@@ -1,0 +1,253 @@
+.page {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: var(--space-12) var(--space-6) var(--space-16);
+  display: grid;
+  gap: var(--space-16);
+}
+.intro {
+  display: grid;
+  gap: var(--space-3);
+}
+.eyebrow {
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.lead {
+  max-width: 60ch;
+}
+.code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  color: var(--text-secondary);
+}
+.strong {
+  font-weight: var(--weight-semibold);
+}
+.section {
+  display: grid;
+  gap: var(--space-6);
+}
+.sectionHeader {
+  display: grid;
+  gap: var(--space-1);
+}
+
+/* Glass stage */
+.stage {
+  position: relative;
+  min-height: 620px;
+  border-radius: var(--radius-panel);
+  overflow: hidden;
+  background: var(--surface-media) center / cover no-repeat;
+}
+.viewerToolbar {
+  position: absolute;
+  top: var(--space-4);
+  left: var(--space-4);
+  right: var(--space-4);
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+}
+.toolbarTitle {
+  flex: 1;
+  display: grid;
+  justify-items: center;
+  line-height: 1.2;
+}
+.stageSearch {
+  position: absolute;
+  top: 92px;
+  left: 50%;
+  width: min(440px, calc(100% - 2 * var(--space-4)));
+  transform: translateX(-50%);
+}
+.infoPanel {
+  position: absolute;
+  right: var(--space-4);
+  bottom: 110px;
+  width: min(340px, calc(100% - 2 * var(--space-4)));
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-5);
+}
+.levels {
+  position: absolute;
+  left: var(--space-4);
+  bottom: 120px;
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+}
+.stageTabBar {
+  position: absolute;
+  left: 50%;
+  right: auto;
+  bottom: var(--space-4);
+  width: min(400px, calc(100% - 2 * var(--space-4)));
+  transform: translateX(-50%);
+}
+
+/* Palette */
+.swatchGroup {
+  display: grid;
+  gap: var(--space-3);
+}
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-4);
+}
+.swatch {
+  display: grid;
+  gap: var(--space-1);
+}
+.swatchColor {
+  height: 72px;
+  border-radius: var(--radius-card);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.05);
+  margin-bottom: var(--space-1);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Type */
+.typeScale {
+  display: grid;
+  gap: var(--space-5);
+}
+.typeRow,
+.row {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  align-items: center;
+  gap: var(--space-5);
+}
+.rowLabel {
+  font-weight: var(--weight-medium);
+}
+.rows {
+  display: grid;
+  gap: var(--space-8);
+}
+.rowItems {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.rowItems > * {
+  flex-shrink: 0;
+}
+.switches {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 260px;
+}
+.progress {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 300px;
+}
+.progress > :first-child {
+  flex: 1;
+}
+.focusToggle {
+  max-width: 320px;
+}
+.forceFocus :is(button, input, a, [role='switch'], [role='radio']):not(:disabled) {
+  box-shadow: var(--focus-ring);
+}
+
+/* Thumbnails */
+.thumbs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 4px;
+}
+
+/* Navigation */
+.navDemo {
+  display: flex;
+  height: 360px;
+  border-radius: var(--radius-panel);
+  overflow: hidden;
+  background: var(--surface-0);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.04);
+}
+.navContent {
+  flex: 1;
+  padding: var(--space-8);
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+}
+
+/* Radii and spacing */
+.radii {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+}
+.radiusItem {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: center;
+}
+.radiusBox {
+  width: 96px;
+  height: 96px;
+  background: var(--surface-2);
+}
+.spacing {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+.spaceItem {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+}
+.spaceBar {
+  height: 24px;
+  border-radius: 3px;
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.footer {
+  padding-top: var(--space-6);
+}
+
+@media (max-width: 720px) {
+  .page {
+    padding: var(--space-8) var(--space-4) var(--space-16);
+  }
+  .typeRow,
+  .row {
+    grid-template-columns: 1fr;
+    gap: var(--space-2);
+  }
+  .stage {
+    min-height: 720px;
+  }
+  .levels {
+    bottom: 330px;
+  }
+  .infoPanel {
+    left: var(--space-4);
+    right: var(--space-4);
+    width: auto;
+  }
+  .navDemo :global(nav) {
+    width: 200px;
+  }
+}

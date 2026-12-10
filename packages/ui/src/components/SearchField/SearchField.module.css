@@ -1,0 +1,45 @@
+.wrapper {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 44px;
+  padding: 0 var(--space-2) 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--glass-regular-bg);
+  backdrop-filter: blur(var(--glass-regular-blur)) saturate(var(--glass-saturate));
+  -webkit-backdrop-filter: blur(var(--glass-regular-blur)) saturate(var(--glass-saturate));
+  box-shadow: var(--glass-rim), var(--shadow-2);
+}
+.wrapper:focus-within {
+  box-shadow: var(--glass-rim), var(--shadow-2), var(--focus-ring);
+}
+.icon {
+  width: 18px;
+  height: 18px;
+  color: var(--text-secondary);
+}
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  background: transparent;
+  outline: none;
+  color: var(--text-primary);
+}
+.input:focus-visible {
+  box-shadow: none;
+}
+.input::placeholder {
+  color: var(--text-secondary);
+}
+.input::-webkit-search-cancel-button {
+  display: none;
+}
+.kbd {
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-xs);
+  background: rgb(255 255 255 / 0.08);
+  color: var(--text-secondary);
+  font: var(--weight-medium) var(--text-caption) var(--font-sans);
+}

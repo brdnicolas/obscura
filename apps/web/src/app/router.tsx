@@ -42,7 +42,23 @@ const albumsRoute = createRoute({
   component: lazyRouteComponent(() => import('../features/albums/AlbumsPage'), 'AlbumsPage'),
 });
 
-export const routeTree = rootRoute.addChildren([loginRoute, ownerRoute.addChildren([albumsRoute])]);
+/** Internal design-system showcase. Open in development; owner-only in production. */
+const designRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/design',
+  beforeLoad: async ({ context }) => {
+    if (import.meta.env.DEV) return;
+    const session = await context.queryClient.ensureQueryData(sessionQuery);
+    if (!session.authenticated) throw redirect({ to: '/login' });
+  },
+  component: lazyRouteComponent(() => import('../features/design/DesignPage'), 'DesignPage'),
+});
+
+export const routeTree = rootRoute.addChildren([
+  loginRoute,
+  designRoute,
+  ownerRoute.addChildren([albumsRoute]),
+]);
 
 export function createAppRouter(queryClient: QueryClient) {
   return createRouter({ routeTree, context: { queryClient }, defaultPreload: 'intent' });

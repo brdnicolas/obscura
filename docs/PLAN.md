@@ -25,11 +25,15 @@ sur l'Immich local et une CI verte.
 - **Validé** : l'image Docker branchée sur l'Immich local sert l'app, la connexion fonctionne, la page
   liste les 4 albums réels, la clé API n'apparaît dans aucune réponse (test automatisé + vérification manuelle).
 
-## Jalon 2 — Design system
+## Jalon 2 — Design system (en attente de validation)
 
-- Tokens (couleurs, rayons, espacements, ombres, durées, niveaux de verre) dans `packages/ui`
-- Composants de base Radix stylés, effet liquid glass, page `/design`
-- **Fait quand** : le propriétaire valide `/design`.
+- [x] Tokens dans `packages/ui` : surfaces, texte, accent, pastels, rayons, espacements, ombres, durées, verre
+- [x] Contraste WCAG AA vérifié par un test sur les tokens
+- [x] Composants Radix stylés : Button, IconButton, TextField, SearchField, Chip, Switch, SegmentedControl,
+      Dialog, Menu, Tooltip, Glass, Surface, Sidebar, TabBar, Thumbnail, ProgressBar, Spinner (tests)
+- [x] Page `/design` (palette, typo, composants, survol et focus, verre sur une photo, mobile)
+- [x] L'app existante (login, albums, coque barre latérale / onglets) utilise le design system
+- [ ] **Validation de `/design` par le propriétaire**
 
 ## Jalon 3 — Timeline et visionneuse
 

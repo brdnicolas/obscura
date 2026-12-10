@@ -1,5 +1,7 @@
 {
-  "app": { "name": "Obscura" },
+  "app": {
+    "name": "Obscura"
+  },
   "auth": {
     "title": "Sign in",
     "password": "Password",
@@ -19,5 +21,11 @@
     "empty": "No albums yet.",
     "error": "Could not load albums.",
     "loading": "Loading albums…"
+  },
+  "nav": {
+    "library": "Library",
+    "albums": "Albums",
+    "design": "Design system",
+    "main": "Main navigation"
   }
 }

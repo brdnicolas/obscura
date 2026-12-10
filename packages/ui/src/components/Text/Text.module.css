@@ -1,0 +1,52 @@
+.text {
+  margin: 0;
+}
+.largeTitle,
+.title,
+.title2 {
+  font-family: var(--font-display);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-display);
+}
+.largeTitle {
+  font-size: var(--text-large-title);
+}
+.title {
+  font-size: var(--text-title);
+}
+.title2 {
+  font-size: var(--text-title-2);
+}
+.headline {
+  font-size: var(--text-headline);
+  font-weight: var(--weight-semibold);
+  line-height: 1.3;
+}
+.body {
+  font-size: var(--text-body);
+  line-height: var(--leading-normal);
+}
+.callout {
+  font-size: var(--text-callout);
+  line-height: 1.4;
+}
+.caption {
+  font-size: var(--text-caption);
+  line-height: 1.35;
+}
+.primary {
+  color: var(--text-primary);
+}
+.secondary {
+  color: var(--text-secondary);
+}
+.tertiary {
+  color: var(--text-tertiary);
+}
+.accent {
+  color: var(--accent);
+}
+.danger {
+  color: var(--danger);
+}

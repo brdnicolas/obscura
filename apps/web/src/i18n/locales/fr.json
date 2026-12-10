@@ -1,5 +1,7 @@
 {
-  "app": { "name": "Obscura" },
+  "app": {
+    "name": "Obscura"
+  },
   "auth": {
     "title": "Connexion",
     "password": "Mot de passe",
@@ -19,5 +21,11 @@
     "empty": "Aucun album pour le moment.",
     "error": "Impossible de charger les albums.",
     "loading": "Chargement des albums…"
+  },
+  "nav": {
+    "library": "Bibliothèque",
+    "albums": "Albums",
+    "design": "Design system",
+    "main": "Navigation principale"
   }
 }

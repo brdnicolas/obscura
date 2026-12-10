@@ -1,0 +1,72 @@
+.button {
+  display: inline-grid;
+  place-items: center;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-standard);
+}
+.button:active:not(:disabled) {
+  transform: scale(0.92);
+}
+.button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.sm {
+  width: 28px;
+  height: 28px;
+}
+.sm :global(svg) {
+  width: 16px;
+  height: 16px;
+}
+.md {
+  width: 36px;
+  height: 36px;
+}
+.md :global(svg) {
+  width: 20px;
+  height: 20px;
+}
+.lg {
+  width: 44px;
+  height: 44px;
+}
+.lg :global(svg) {
+  width: 22px;
+  height: 22px;
+}
+.plain:hover:not(:disabled) {
+  background: var(--surface-2);
+  color: var(--text-primary);
+}
+.filled {
+  background: var(--surface-2);
+  color: var(--text-primary);
+}
+.filled:hover:not(:disabled) {
+  background: var(--surface-3);
+}
+.glass {
+  background: var(--glass-thin-bg);
+  backdrop-filter: blur(var(--glass-thin-blur)) saturate(var(--glass-saturate));
+  -webkit-backdrop-filter: blur(var(--glass-thin-blur)) saturate(var(--glass-saturate));
+  box-shadow: var(--glass-rim);
+  color: var(--text-primary);
+}
+.glass:hover:not(:disabled) {
+  background: var(--glass-regular-bg);
+}
+.glass:focus-visible {
+  box-shadow: var(--glass-rim), var(--focus-ring);
+}
+.pressed,
+.pressed:hover:not(:disabled) {
+  color: var(--accent);
+}

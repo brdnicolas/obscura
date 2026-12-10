@@ -1,0 +1,67 @@
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  width: var(--sidebar-width);
+  height: 100%;
+  padding: var(--space-5) var(--space-3);
+  background: var(--surface-1);
+}
+.section {
+  display: grid;
+  gap: var(--space-1);
+}
+.sectionTitle {
+  padding: 0 var(--space-3) var(--space-1);
+  color: var(--text-tertiary);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.02em;
+}
+.list {
+  display: grid;
+  gap: 2px;
+  list-style: none;
+}
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: 36px;
+  padding: 0 var(--space-3);
+  border-radius: 10px;
+  color: var(--text-secondary);
+  font-size: var(--text-body);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+.item :global(svg) {
+  width: 19px;
+  height: 19px;
+}
+.item:hover {
+  background: var(--surface-2);
+  color: var(--text-primary);
+}
+.active,
+.active:hover {
+  background: var(--surface-3);
+  color: var(--text-primary);
+}
+.active :global(svg) {
+  color: var(--accent);
+}
+.label {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.count {
+  color: var(--text-tertiary);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}

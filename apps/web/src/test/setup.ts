@@ -1,4 +1,5 @@
 import '@testing-library/jest-dom/vitest';
+import '@obscura/ui/tokens.css';
 import { cleanup } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll } from 'vitest';
 import { initI18n } from '../i18n';

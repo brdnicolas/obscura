@@ -1,3 +1,4 @@
+import { Spinner, Text } from '@obscura/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { immich } from '../../lib/immich';
@@ -10,16 +11,18 @@ export function AlbumsPage() {
 
   return (
     <section className={styles.page}>
-      <h1 className={styles.title}>{t('albums.title')}</h1>
-      {albums.isPending && <p className={styles.muted}>{t('albums.loading')}</p>}
+      <Text variant="largeTitle" className={styles.title}>
+        {t('albums.title')}
+      </Text>
+      {albums.isPending && <Spinner label={t('albums.loading')} />}
       {albums.isError && (
-        <p role="alert" className={styles.muted}>
+        <Text role="alert" tone="secondary">
           {t('albums.error')}
-        </p>
+        </Text>
       )}
-      {albums.data?.length === 0 && <p className={styles.muted}>{t('albums.empty')}</p>}
+      {albums.data?.length === 0 && <Text tone="secondary">{t('albums.empty')}</Text>}
       {albums.data && albums.data.length > 0 && (
-        <ul className={styles.grid}>
+        <ul className={styles.grid} aria-label={t('albums.title')}>
           {albums.data.map((album) => (
             <li key={album.id} className={styles.card}>
               <div className={styles.cover}>
@@ -27,8 +30,12 @@ export function AlbumsPage() {
                   <img src={immich.assetThumbnailUrl(album.coverAssetId)} alt="" loading="lazy" />
                 )}
               </div>
-              <h2 className={styles.name}>{album.name}</h2>
-              <p className={styles.muted}>{t('albums.count', { count: album.assetCount })}</p>
+              <Text variant="headline" as="h2" className={styles.name}>
+                {album.name}
+              </Text>
+              <Text variant="callout" tone="secondary">
+                {t('albums.count', { count: album.assetCount })}
+              </Text>
             </li>
           ))}
         </ul>

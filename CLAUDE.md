@@ -23,7 +23,11 @@ pnpm workspaces + Turborepo, TypeScript 6 strict. See `docs/ARCHITECTURE.md` and
 - `packages/immich-adapter`: the only place importing `@immich/sdk` (ESLint-enforced). Add
   endpoints here first, mapped to domain types. Coverage threshold 90%.
 - `packages/config`: shared tsconfig + ESLint (`base()`, `react()`).
-- Later: `packages/ui` (M2), `packages/album-tree` (M4).
+- `packages/ui`: design system, source-only package (no build). Tokens in
+  `src/tokens/tokens.css` (single source of truth), components in `src/components/<Name>/`
+  wrapping `radix-ui`, icons from `lucide-react`. Use tokens, never raw colours/radii, in feature
+  CSS. Glass only for elements floating over photos. `/design` (apps/web) shows everything.
+- Later: `packages/album-tree` (M4).
 
 ## Commands
 
@@ -57,3 +61,7 @@ pnpm workspaces + Turborepo, TypeScript 6 strict. See `docs/ARCHITECTURE.md` and
 - Front tests render the full router with `renderApp(url)` (src/test/render-app.tsx).
 - The adapter must not mutate SDK globals (`defaults`, `init`): pass options per call.
 - `pnpm changeset init` hangs in non-interactive shells; the config is committed.
+- `tokens.css` contrast is unit-tested (WCAG AA): changing a colour may fail `contrast.test.ts`.
+- Elements rendered twice for responsive layouts (sidebar + mobile header/tab bar) are both in the
+  jsdom DOM: scope queries (`within(list)`) or use `getAll…`.
+- Vite 8 refuses a second dev server in the same project (command lock): reuse the running one.

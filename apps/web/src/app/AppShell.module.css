@@ -1,20 +1,41 @@
 .shell {
+  display: flex;
   min-height: 100dvh;
 }
-.header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: var(--space-4) var(--space-6);
-  padding-top: max(var(--space-4), env(safe-area-inset-top));
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
 }
 .brand {
-  font-weight: 700;
+  padding: var(--space-1) var(--space-3) 0;
 }
-.link {
-  background: none;
-  border: none;
-  color: var(--text-secondary);
-  font: inherit;
-  cursor: pointer;
+.sidebarFooter {
+  margin-top: auto;
+  padding: 0 var(--space-1);
+}
+.main {
+  flex: 1;
+  min-width: 0;
+}
+.mobileHeader,
+.tabBar {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .sidebar {
+    display: none;
+  }
+  .mobileHeader {
+    display: flex;
+    justify-content: flex-end;
+    padding: max(var(--space-2), env(safe-area-inset-top)) var(--space-3) 0;
+  }
+  .tabBar {
+    display: block;
+  }
+  .main {
+    padding-bottom: calc(var(--tabbar-height) + var(--space-8));
+  }
 }

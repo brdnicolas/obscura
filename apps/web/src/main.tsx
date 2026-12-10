@@ -5,7 +5,9 @@ import { createRoot } from 'react-dom/client';
 import { createQueryClient } from './app/query-client';
 import { createAppRouter } from './app/router';
 import { initI18n } from './i18n';
-import './ui/global.css';
+import '@obscura/ui/tokens.css';
+import '@obscura/ui/base.css';
+import { TooltipProvider } from '@obscura/ui';
 
 await initI18n();
 
@@ -18,7 +20,9 @@ if (!root) throw new Error('Missing #root element');
 createRoot(root).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
+      <TooltipProvider>
+        <RouterProvider router={router} />
+      </TooltipProvider>
     </QueryClientProvider>
   </StrictMode>,
 );

@@ -8,7 +8,8 @@ describe('albums page', () => {
     server.use(...bffHandlers({ authenticated: true }));
     renderApp('/');
 
-    const items = await screen.findAllByRole('listitem');
+    const list = await screen.findByRole('list', { name: 'Albums' });
+    const items = within(list).getAllByRole('listitem');
     expect(items.map((li) => within(li).getByRole('heading').textContent)).toEqual([
       'Famille',
       'Voyages/Japon/Tokyo',

@@ -1,0 +1,30 @@
+.surface {
+  color: var(--text-primary);
+}
+.level1 {
+  background: var(--surface-1);
+}
+.level2 {
+  background: var(--surface-2);
+}
+.level3 {
+  background: var(--surface-3);
+}
+.card {
+  border-radius: var(--radius-card);
+}
+.panel {
+  border-radius: var(--radius-panel);
+}
+.pad-none {
+  padding: 0;
+}
+.pad-sm {
+  padding: var(--space-3);
+}
+.pad-md {
+  padding: var(--space-5);
+}
+.pad-lg {
+  padding: var(--space-8);
+}

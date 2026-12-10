@@ -1,0 +1,45 @@
+.root {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-control);
+  background: var(--surface-2);
+}
+.glass {
+  background: var(--glass-thin-bg);
+  backdrop-filter: blur(var(--glass-thin-blur)) saturate(var(--glass-saturate));
+  -webkit-backdrop-filter: blur(var(--glass-thin-blur)) saturate(var(--glass-saturate));
+  box-shadow: var(--glass-rim);
+}
+.item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: 30px;
+  padding: 0 var(--space-3);
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: var(--text-callout);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+.item :global(svg) {
+  width: 16px;
+  height: 16px;
+}
+.item:hover {
+  color: var(--text-primary);
+}
+.item[data-state='on'] {
+  background: var(--surface-4);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-1);
+}
+.glass .item[data-state='on'] {
+  background: rgb(255 255 255 / 0.14);
+}
