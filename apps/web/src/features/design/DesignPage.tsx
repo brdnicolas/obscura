@@ -70,8 +70,8 @@ const SWATCHES: { group: string; tokens: string[] }[] = [
   { group: 'Texte', tokens: ['text-primary', 'text-secondary', 'text-tertiary', 'text-disabled'] },
   { group: 'Action principale', tokens: ['primary', 'primary-pressed', 'text-on-primary'] },
   {
-    group: 'Accent (bleu système) et états',
-    tokens: ['accent', 'accent-text', 'accent-pressed', 'danger', 'success'],
+    group: 'Accent monochrome et états',
+    tokens: ['accent', 'accent-pressed', 'danger', 'success'],
   },
 ];
 
@@ -154,12 +154,12 @@ export function DesignPage() {
     <div className={styles.page}>
       <header className={styles.intro}>
         <Text variant="caption" tone="accent" className={styles.eyebrow}>
-          Jalon 2 · V2 à valider
+          Jalon 2 · V3 à valider
         </Text>
         <Text variant="largeTitle">Obscura — design system</Text>
         <Text tone="secondary" className={styles.lead}>
-          Esprit Apple et Trade Republic : noir profond, gris neutres, typographie forte, une action
-          principale blanche et le bleu système en seul accent. Toutes les valeurs viennent des tokens de{' '}
+          Esprit Apple et Trade Republic : noir profond, gris neutres, typographie forte, accent monochrome
+          blanc ; les photos apportent la couleur. Toutes les valeurs viennent des tokens de{' '}
           <code className={styles.code}>packages/ui</code>.
         </Text>
       </header>
@@ -264,7 +264,7 @@ export function DesignPage() {
 
       <Section
         title="Palette"
-        hint="Gris neutres du système Apple ; une seule couleur d’accent, le bleu système."
+        hint="Gris neutres du système Apple ; pas de couleur d’accent, le blanc en tient lieu."
       >
         {SWATCHES.map(({ group, tokens }) => (
           <div key={group} className={styles.swatchGroup}>
@@ -344,7 +344,6 @@ export function DesignPage() {
               <Button variant="primary" icon={<Upload />}>
                 Importer
               </Button>
-              <Button variant="accent">Partager</Button>
               <Button>Nouvel album</Button>
               <Button variant="ghost">Annuler</Button>
               <Button variant="danger" icon={<Trash2 />}>

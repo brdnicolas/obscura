@@ -47,16 +47,6 @@
 .primary:active:not(:disabled) {
   background: var(--primary-pressed);
 }
-.accent {
-  background: var(--accent);
-  color: var(--text-on-accent);
-}
-.accent:hover:not(:disabled) {
-  background: var(--accent-hover);
-}
-.accent:active:not(:disabled) {
-  background: var(--accent-pressed);
-}
 .secondary {
   background: var(--surface-2);
   color: var(--text-primary);

@@ -36,5 +36,6 @@
   transition: transform var(--duration-base) var(--ease-spring);
 }
 .thumb[data-state='checked'] {
+  background: var(--text-on-accent);
   transform: translateX(20px);
 }
