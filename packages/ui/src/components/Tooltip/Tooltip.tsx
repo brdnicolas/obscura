@@ -1,3 +1,4 @@
+import { floatGap } from '../../tokens/tokens';
 import { Tooltip as TooltipPrimitive } from 'radix-ui';
 import type { ReactElement, ReactNode } from 'react';
 import styles from './Tooltip.module.css';
@@ -22,7 +23,7 @@ export function Tooltip({ content, children, side = 'bottom' }: TooltipProps) {
     <TooltipPrimitive.Root>
       <TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger>
       <TooltipPrimitive.Portal>
-        <TooltipPrimitive.Content className={styles.content} side={side} sideOffset={6}>
+        <TooltipPrimitive.Content className={styles.content} side={side} sideOffset={floatGap}>
           {content}
         </TooltipPrimitive.Content>
       </TooltipPrimitive.Portal>

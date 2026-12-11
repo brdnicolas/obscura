@@ -87,5 +87,8 @@ pnpm workspaces + Turborepo, TypeScript 6 strict. See `docs/ARCHITECTURE.md` and
 - On a computer the sidebar is auto-hidden (slides in from the left edge, closes once the pointer is
   100px past it, like Arc) or pinned (`obscura.sidebar` in localStorage, ⌘\ toggles). The UI is French
   unless English is chosen (`obscura.lang`); browser languages are ignored.
+- Spacing is checked by eye at pixel level. Every inset/gap on the 4px scale, from tokens only; anything
+  opening from a trigger (menu, tooltip, card above a bar) is `--float-gap` / `floatGap` (8px) away.
+  Measure with getBoundingClientRect before showing UI (see ADR 0009).
 - Design direction (owner): Apple/macOS + Trade Republic. Black base, neutral Apple greys, white
   capsule primary button, monochrome (white) accent. Rejected: warm/amber (V1), system blue (V2).

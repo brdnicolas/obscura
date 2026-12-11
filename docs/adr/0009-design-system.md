@@ -54,3 +54,8 @@ once, a light theme possible later, accessible components and a sparing "liquid 
 
 Screens compose `@obscura/ui` components and tokens; raw colours or radii in feature CSS are a
 smell. `/design` is the living reference and is open in development only.
+
+### Float gap
+
+Whatever opens from a trigger (menu, tooltip, popover, a card above a toolbar) sits exactly `--float-gap`
+(8px) from it. In code: `floatGap` from `@obscura/ui` for Radix `sideOffset`, `var(--float-gap)` in CSS.

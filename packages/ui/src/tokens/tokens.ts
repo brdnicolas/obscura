@@ -10,6 +10,12 @@ export const spring = {
   snappy: { type: 'spring', stiffness: 520, damping: 38, mass: 0.9 },
 } as const;
 
+/**
+ * Gap between a trigger and what opens from it (menu, tooltip, popover, a card above a bar):
+ * always --float-gap (8px), the same everywhere.
+ */
+export const floatGap = 8;
+
 export const radius = { thumb: 8, control: 12, card: 16, panel: 22 } as const;
 
 export const glassLevels = ['thin', 'regular', 'thick'] as const;

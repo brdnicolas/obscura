@@ -186,7 +186,9 @@
   .infoAboveBar {
     left: var(--space-4);
     right: var(--space-4);
-    bottom: calc(max(var(--space-4), env(safe-area-inset-bottom)) + var(--bar-height, 44px) + var(--space-2));
+    bottom: calc(
+      max(var(--space-4), env(safe-area-inset-bottom)) + var(--bar-height, 44px) + var(--float-gap)
+    );
     max-height: calc(100dvh - 200px);
   }
 }

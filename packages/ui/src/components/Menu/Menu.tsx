@@ -1,3 +1,4 @@
+import { floatGap } from '../../tokens/tokens';
 import { DropdownMenu } from 'radix-ui';
 import type { ReactNode } from 'react';
 import { cx } from '../../lib/cx';
@@ -15,7 +16,12 @@ export function MenuContent({
 }) {
   return (
     <DropdownMenu.Portal>
-      <DropdownMenu.Content className={styles.content} align={align} sideOffset={6} collisionPadding={8}>
+      <DropdownMenu.Content
+        className={styles.content}
+        align={align}
+        sideOffset={floatGap}
+        collisionPadding={floatGap}
+      >
         {children}
       </DropdownMenu.Content>
     </DropdownMenu.Portal>

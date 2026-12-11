@@ -81,6 +81,8 @@
   --space-0: 0;
   --space-1: 4px;
   --space-2: 8px;
+  /* Between a trigger and what opens from it (menu, tooltip, card above a bar). Mirrors floatGap. */
+  --float-gap: var(--space-2);
   --space-3: 12px;
   --space-4: 16px;
   --space-5: 20px;
