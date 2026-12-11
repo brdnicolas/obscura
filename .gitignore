@@ -17,3 +17,7 @@ dev/immich/.env
 # Seed downloads
 .cache/
 .turbo
+
+# Playwright
+test-results/
+playwright-report/

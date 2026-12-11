@@ -54,6 +54,9 @@ pnpm workspaces + Turborepo, TypeScript 6 strict. See `docs/ARCHITECTURE.md` and
   `/s/$key` (`features/guest/`) + BFF `routes/guest.ts` (`/guest-api/:key/*`, whitelist, never the API
   key, ADR 0012). The guest page swaps `lib/immich.ts`'s live `immich` binding and has its own QueryClient;
   `PhotoLibrary`/`Viewer` take `guest` to drop owner actions.
+- PWA (ADR 0013): `vite-plugin-pwa` in `vite.config.ts` (precache shell, `obscura-*` runtime caches for
+  thumbnails, buckets, albums, session), registered in `lib/pwa.ts`; sign-out clears the `obscura-*` caches.
+  Icons: `pnpm --filter @obscura/web pwa-assets` from `pwa/icon-source.svg`.
 - Upload (`src/features/upload/`): `UploadProvider` in AppShell owns a framework-free queue (`queue.ts`,
   pure, tested): SHA-1 → `/assets/bulk-upload-check` → XHR `POST /assets` (progress) → add to album.
   Header button (`UploadButton`) or drop anywhere; on `/albums?path=X` files go into album X (ADR 0011).
@@ -77,6 +80,7 @@ pnpm workspaces + Turborepo, TypeScript 6 strict. See `docs/ARCHITECTURE.md` and
   put them in `filter.visibility` and `orderBy` (the mock BFF enforces it).
 - Shared links: Immich's default is `allowUpload: true` and its responses include the link password;
   always create with `allowUpload: false` and never forward a raw link to a guest.
+- The desktop app's built-in browser can't register service workers: test offline in Playwright's Chromium.
 - `/memories?for=` takes a calendar date (`YYYY-MM-DD`), not a timestamp (400 otherwise).
 - Smart search always returns its nearest neighbours (no score threshold): never re-sort or count its
   results as if they were matches; keep Immich's order. Adapter search results are cached 30s and dropped

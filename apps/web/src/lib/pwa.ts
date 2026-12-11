@@ -1,0 +1,41 @@
+import { useSyncExternalStore } from 'react';
+
+/** Caches the service worker fills at run time (vite.config.ts), all prefixed `obscura-`. */
+const OFFLINE_PREFIX = 'obscura-';
+
+/**
+ * Installs the service worker in production builds: the shell opens offline and new versions are
+ * picked up on the next load. Nothing in development, where Vite serves modules live.
+ */
+export async function registerServiceWorker(): Promise<void> {
+  if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
+  const { registerSW } = await import('virtual:pwa-register');
+  registerSW({ immediate: true });
+}
+
+/** Signing out forgets the photos kept for offline use: the next person on this device sees none. */
+export async function clearOfflineData(): Promise<void> {
+  if (typeof caches === 'undefined') return;
+  const names = await caches.keys();
+  await Promise.all(
+    names.filter((name) => name.startsWith(OFFLINE_PREFIX)).map((name) => caches.delete(name)),
+  );
+}
+
+function subscribe(onChange: () => void) {
+  window.addEventListener('online', onChange);
+  window.addEventListener('offline', onChange);
+  return () => {
+    window.removeEventListener('online', onChange);
+    window.removeEventListener('offline', onChange);
+  };
+}
+
+/** False while the device has no network: the app then shows only what it kept. */
+export function useOnline(): boolean {
+  return useSyncExternalStore(
+    subscribe,
+    () => navigator.onLine,
+    () => true,
+  );
+}

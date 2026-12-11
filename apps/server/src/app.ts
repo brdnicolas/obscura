@@ -45,6 +45,19 @@ export function createApp({ config, verifyPassword, fetch = globalThis.fetch }: 
 
   if (config.staticDir) {
     const root = config.staticDir;
+    // Hashed build files never change; the shell, manifest and service worker must be re-checked
+    // so a new version is picked up on the next visit.
+    app.use('*', async (c, next) => {
+      await next();
+      if (c.res.status !== 200 || c.res.headers.has('cache-control')) return;
+      const path = new URL(c.req.url).pathname;
+      if (path.startsWith('/assets/')) c.header('Cache-Control', 'public, max-age=31536000, immutable');
+      else if (
+        /^\/(sw\.js|workbox-[\w-]+\.js|manifest\.webmanifest|index\.html)?$/.test(path) ||
+        !path.includes('.')
+      )
+        c.header('Cache-Control', 'no-cache');
+    });
     app.use('*', serveStatic({ root }));
     // SPA fallback: unknown GET routes render the app shell.
     app.get('*', serveStatic({ root, path: 'index.html' }));

@@ -3,9 +3,9 @@
 .track {
   position: fixed;
   z-index: var(--z-sticky);
-  top: var(--space-16);
-  right: 0;
-  bottom: var(--space-6);
+  top: calc(var(--space-16) + env(safe-area-inset-top));
+  right: env(safe-area-inset-right);
+  bottom: max(var(--space-6), env(safe-area-inset-bottom));
   width: 24px; /* a thin edge strip: buttons near the right edge stay clickable */
   cursor: ns-resize;
   touch-action: none;

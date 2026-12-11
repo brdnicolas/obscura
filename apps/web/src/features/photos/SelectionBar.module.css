@@ -2,7 +2,7 @@
   position: fixed;
   z-index: var(--z-sticky);
   left: 50%;
-  bottom: var(--space-6);
+  bottom: max(var(--space-6), env(safe-area-inset-bottom));
   display: flex;
   align-items: center;
   gap: var(--space-1);
@@ -25,6 +25,7 @@
 }
 @media (max-width: 767px) {
   .bar {
-    bottom: calc(var(--tabbar-height) + var(--space-6));
+    /* Above the tab bar, as far from it as anything opening from a bar. */
+    bottom: calc(max(var(--space-4), env(safe-area-inset-bottom)) + var(--tabbar-height) + var(--float-gap));
   }
 }

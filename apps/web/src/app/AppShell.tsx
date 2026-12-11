@@ -1,4 +1,14 @@
-import { IconButton, Sidebar, cx, SidebarItem, SidebarSection, TabBar, TabBarItem, Text } from '@obscura/ui';
+import {
+  Glass,
+  IconButton,
+  Sidebar,
+  cx,
+  SidebarItem,
+  SidebarSection,
+  TabBar,
+  TabBarItem,
+  Text,
+} from '@obscura/ui';
 import { Link, Outlet, useNavigate, useRouterState } from '@tanstack/react-router';
 import { Folder, Image, LogOut, PanelLeftClose, PanelLeftOpen, Search, Users } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -7,6 +17,7 @@ import { SearchOverlay } from '../features/search/SearchOverlay';
 import { UploadProvider } from '../features/upload/UploadProvider';
 import { useTranslation } from 'react-i18next';
 import { useLogout } from '../features/auth/queries';
+import { useOnline } from '../lib/pwa';
 import styles from './AppShell.module.css';
 
 const SIDEBAR_KEY = 'obscura.sidebar';
@@ -101,12 +112,18 @@ export function AppShell() {
   /** Phone: Photos and Albums in the capsule; search is at the top right of every screen, and
    * people are one tap away from the search. */
   const tabs = items.filter((item) => item.to === '/' || item.to === '/albums');
+  const online = useOnline();
   const signOut = () => logout.mutate(undefined, { onSuccess: () => navigate({ to: '/login' }) });
 
   return (
     <SearchContext value={openSearch}>
       <UploadProvider>
         <div className={styles.shell}>
+          {!online && (
+            <Glass radius="pill" className={styles.offline} role="status">
+              {t('app.offline')}
+            </Glass>
+          )}
           {!pinned && <div className={styles.edge} aria-hidden onMouseEnter={() => setRevealed(true)} />}
           <div
             ref={panel}

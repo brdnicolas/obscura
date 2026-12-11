@@ -24,9 +24,7 @@
 }
 /* No sidebar here: the grid takes the window, with the same side margins as the owner pages. */
 .album {
-  min-height: 100dvh;
-  padding-left: env(safe-area-inset-left);
-  padding-right: env(safe-area-inset-right);
+  min-height: 100dvh; /* side safe areas: on body (base.css) */
 }
 .eyebrow {
   text-transform: uppercase;

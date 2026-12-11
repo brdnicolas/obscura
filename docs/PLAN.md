@@ -81,7 +81,8 @@ sur l'Immich local et une CI verte.
 - [x] Liens partagés : créer (mot de passe, expiration, téléchargement), copier, révoquer (ADR 0012)
 - [x] Zone invité `/guest-api/:clé` en liste blanche, cookie scopé, limite d'essais, vérifiée sur l'Immich local
 - [x] Page invité `/s/:clé` : mot de passe, grille et visionneuse en lecture seule
-- [ ] PWA installable, hors ligne, zones sûres iOS
+- [x] PWA installable, hors ligne (miniatures vues, vidé à la déconnexion), zones sûres iOS (ADR 0013)
+- [ ] Installation vérifiée sur un vrai iPhone et un Android
 - [ ] Playwright sur les parcours principaux
 - [ ] README, ARCHITECTURE, CONTRIBUTING complets ; repo passé public
 

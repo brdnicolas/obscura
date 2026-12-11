@@ -1,6 +1,7 @@
 {
   "app": {
-    "name": "Obscura"
+    "name": "Obscura",
+    "offline": "Hors ligne · photos déjà vues"
   },
   "auth": {
     "title": "Connexion",

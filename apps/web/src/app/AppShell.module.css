@@ -88,6 +88,20 @@
     margin: 0;
   }
   .main {
-    padding-bottom: calc(var(--tabbar-height) + var(--space-8));
+    padding-bottom: calc(var(--tabbar-height) + var(--space-8) + env(safe-area-inset-bottom));
   }
+}
+
+/* Offline: a quiet pill at the top, out of the notch, above the page. */
+.offline {
+  position: fixed;
+  z-index: var(--z-overlay);
+  top: max(var(--space-3), env(safe-area-inset-top));
+  left: 50%;
+  padding: var(--space-2) var(--space-4);
+  transform: translateX(-50%);
+  font-size: var(--text-footnote);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  pointer-events: none;
 }

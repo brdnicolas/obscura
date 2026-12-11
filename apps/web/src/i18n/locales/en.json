@@ -1,6 +1,7 @@
 {
   "app": {
-    "name": "Obscura"
+    "name": "Obscura",
+    "offline": "Offline · photos you have seen"
   },
   "auth": {
     "title": "Sign in",

@@ -175,6 +175,22 @@ describe('guest zone and static files', () => {
     expect((await app.request('/api/albums')).status).toBe(401);
   });
 
+  it('caches hashed files forever and re-checks the shell and service worker', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'obscura-static-'));
+    await mkdir(join(dir, 'assets'));
+    await writeFile(join(dir, 'index.html'), '<!doctype html><title>Obscura</title>');
+    await writeFile(join(dir, 'sw.js'), 'self.x = 1');
+    await writeFile(join(dir, 'manifest.webmanifest'), '{}');
+    await writeFile(join(dir, 'assets', 'app-1a2b.js'), 'console.log(1)');
+    const { app } = setup({ staticDir: dir });
+    const cache = async (path: string) => (await app.request(path)).headers.get('cache-control');
+    expect(await cache('/assets/app-1a2b.js')).toBe('public, max-age=31536000, immutable');
+    expect(await cache('/sw.js')).toBe('no-cache');
+    expect(await cache('/manifest.webmanifest')).toBe('no-cache');
+    expect(await cache('/')).toBe('no-cache');
+    expect(await cache('/albums')).toBe('no-cache');
+  });
+
   it('answers 404 elsewhere when no front is bundled', async () => {
     expect((await setup().app.request('/nothing')).status).toBe(404);
   });
