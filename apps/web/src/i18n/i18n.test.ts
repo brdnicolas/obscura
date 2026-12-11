@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { detectLanguage, resources } from '.';
 
 describe('i18n', () => {
-  it('picks the first supported browser language', () => {
-    expect(detectLanguage(['de-DE', 'fr-CA', 'en'])).toBe('fr');
-    expect(detectLanguage(['en-GB'])).toBe('en');
-    expect(detectLanguage(['ja'])).toBe('en');
+  it('is French unless another language was chosen on this device', () => {
+    expect(detectLanguage(null)).toBe('fr');
+    expect(detectLanguage('en')).toBe('en');
+    expect(detectLanguage('ja')).toBe('fr');
   });
 
   it('has the same keys in every language', () => {

@@ -40,7 +40,9 @@
     "empty": "No photos yet.",
     "scrubber": "Timeline scrubber",
     "altPhoto": "Photo, {{details}}",
-    "altVideo": "Video, {{details}}"
+    "altVideo": "Video, {{details}}",
+    "fillTiles": "Fill the squares",
+    "fitTiles": "Show whole photos"
   },
   "selection": {
     "toolbar": "Selection actions",

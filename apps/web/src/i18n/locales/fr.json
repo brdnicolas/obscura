@@ -40,7 +40,9 @@
     "empty": "Aucune photo pour le moment.",
     "scrubber": "Barre temporelle",
     "altPhoto": "Photo, {{details}}",
-    "altVideo": "Vidéo, {{details}}"
+    "altVideo": "Vidéo, {{details}}",
+    "fillTiles": "Remplir les cases",
+    "fitTiles": "Afficher les photos entières"
   },
   "selection": {
     "toolbar": "Actions sur la sélection",

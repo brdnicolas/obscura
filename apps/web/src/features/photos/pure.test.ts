@@ -36,6 +36,8 @@ describe('layout', () => {
     expect(layout.height).toBeCloseTo(3 * row);
     expect(monthAt(layout, 0)).toBe('2024-04-01');
     expect(monthAt(layout, layout.height - 1)).toBe('2024-03-01');
+    // The second row starts with the end of April, so April is the month on screen there.
+    expect(monthAt(layout, row + 1)).toBe('2024-04-01');
     expect(monthAt(buildLayout([], 300), 10)).toBeUndefined();
   });
 

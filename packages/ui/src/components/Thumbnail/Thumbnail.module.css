@@ -1,15 +1,38 @@
 .tile {
   position: relative;
-  display: block;
+  display: grid;
+  place-items: center;
   width: 100%;
   aspect-ratio: 1;
   padding: 0;
-  overflow: hidden;
   border: none;
   border-radius: var(--radius-thumb);
-  background: var(--surface-2);
+  background: transparent;
   cursor: pointer;
-  transition: transform var(--duration-base) var(--ease-standard);
+  transition:
+    transform var(--duration-base) var(--ease-standard),
+    padding var(--duration-slow) var(--ease-spring);
+}
+/* What you see: the photo, its badges and its corners. Fills the cell, or keeps the photo's
+   proportions in the aspect-ratio grid. */
+.frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-thumb);
+  background-color: var(--surface-2);
+  background-position: center;
+  background-size: cover;
+  /* The switch between square tiles and whole photos morphs instead of jumping. */
+  transition:
+    width var(--duration-slow) var(--ease-spring),
+    height var(--duration-slow) var(--ease-spring),
+    box-shadow var(--duration-base) var(--ease-standard);
+}
+/* Aspect-ratio grid: a little air around each photo (the cells themselves touch). */
+.fit {
+  padding: 3px;
 }
 .image {
   width: 100%;
@@ -28,6 +51,8 @@
 }
 .selected {
   transform: scale(0.92);
+}
+.selected .frame {
   box-shadow: 0 0 0 2px var(--accent);
 }
 .badge {

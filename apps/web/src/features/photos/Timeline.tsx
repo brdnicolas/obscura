@@ -1,6 +1,6 @@
 import type { TimelineAsset, TimelineMonth } from '@obscura/immich-adapter';
 import { Thumbnail } from '@obscura/ui';
-import { useQueries, useQuery } from '@tanstack/react-query';
+import { useQueries } from '@tanstack/react-query';
 import { useWindowVirtualizer } from '@tanstack/react-virtual';
 import {
   type MouseEvent,
@@ -14,7 +14,7 @@ import {
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import { immich } from '../../lib/immich';
-import { dayLabel, formatDuration, monthLabel, monthPlaces, placeOf } from './format';
+import { dayLabel, formatDuration, placeOf } from './format';
 import { GAP, type TimelineLayout, type TimelineRow, buildLayout, monthAt } from './layout';
 import { monthQuery } from './queries';
 import { Scrubber } from './Scrubber';
@@ -30,10 +30,14 @@ export interface TileHandlers {
 
 interface TimelineProps extends TileHandlers {
   months: TimelineMonth[];
+  /** Show each photo whole at its proportions (aspect-ratio grid) rather than filling its cell. */
+  fit: boolean;
+  /** The month at the top of the screen (under the sticky page header), as the user scrolls. */
+  onVisibleMonth?: (month: string | undefined) => void;
 }
 
 /** Virtualised continuous grid of the whole library, with a time scrubber on the side. */
-export function Timeline({ months, ...handlers }: TimelineProps) {
+export function Timeline({ months, fit, onVisibleMonth, ...handlers }: TimelineProps) {
   const ref = useRef<HTMLDivElement>(null);
   const width = useWidth(ref);
   const layout = useMemo(() => buildLayout(months, width), [months, width]);
@@ -51,9 +55,18 @@ export function Timeline({ months, ...handlers }: TimelineProps) {
   });
   useLayoutEffect(() => virtualizer.measure(), [virtualizer, layout]);
 
+  // The page header is sticky and as tall as the space above the grid, so the row just under it
+  // sits at the grid offset scrollY.
+  useEffect(() => {
+    if (!onVisibleMonth) return;
+    const update = () => onVisibleMonth(monthAt(layout, Math.max(0, window.scrollY)));
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
+  }, [layout, onVisibleMonth]);
+
   return (
     <>
-      <MonthPill layout={layout} margin={margin} />
       <div ref={ref} className={styles.grid} style={{ height: layout.height }}>
         {virtualizer.getVirtualItems().map((item) => {
           const row = layout.rows[item.index];
@@ -64,7 +77,7 @@ export function Timeline({ months, ...handlers }: TimelineProps) {
               className={styles.row}
               style={{ height: row.size, transform: `translateY(${item.start - margin}px)` }}
             >
-              <CellsRow row={row} layout={layout} {...handlers} />
+              <CellsRow row={row} layout={layout} fit={fit} {...handlers} />
             </div>
           );
         })}
@@ -91,10 +104,11 @@ function useWidth(ref: React.RefObject<HTMLElement | null>) {
 interface CellsRowProps extends TileHandlers {
   row: TimelineRow;
   layout: TimelineLayout;
+  fit: boolean;
 }
 
 /** One row of tiles. In the continuous grid a row can hold the end of one month and the start of the next. */
-const CellsRow = memo(function CellsRow({ row, layout, ...handlers }: CellsRowProps) {
+const CellsRow = memo(function CellsRow({ row, layout, fit, ...handlers }: CellsRowProps) {
   const results = useQueries({ queries: row.segments.map((segment) => monthQuery(segment.month)) });
   return (
     <div
@@ -104,7 +118,7 @@ const CellsRow = memo(function CellsRow({ row, layout, ...handlers }: CellsRowPr
       {row.segments.map((segment, i) => {
         const assets = results[i]?.data?.slice(segment.from, segment.from + segment.count);
         return assets
-          ? assets.map((asset) => <Tile key={asset.id} asset={asset} {...handlers} />)
+          ? assets.map((asset) => <Tile key={asset.id} asset={asset} fit={fit} {...handlers} />)
           : Array.from({ length: segment.count }, (_, k) => (
               <div key={`${segment.month}-${k}`} className={styles.placeholder} />
             ));
@@ -113,40 +127,15 @@ const CellsRow = memo(function CellsRow({ row, layout, ...handlers }: CellsRowPr
   );
 });
 
-/**
- * A floating pill names the month (and its places) at the top of the screen once the grid is
- * scrolled. Sticky inside the page, so it follows the grid's left edge beside the sidebar too.
- */
-function MonthPill({ layout, margin }: { layout: TimelineLayout; margin: number }) {
-  const { i18n } = useTranslation();
-  const [offset, setOffset] = useState<number | null>(null);
-  useEffect(() => {
-    const update = () => {
-      const y = window.scrollY - margin;
-      setOffset(y > 0 ? y : null);
-    };
-    update();
-    window.addEventListener('scroll', update, { passive: true });
-    return () => window.removeEventListener('scroll', update);
-  }, [margin]);
-  const month = offset === null ? undefined : monthAt(layout, offset);
-  const { data } = useQuery({ ...monthQuery(month ?? ''), enabled: Boolean(month) });
-  const places = data ? monthPlaces(data) : '';
-  return (
-    <div className={styles.pillAnchor} aria-hidden>
-      {month && (
-        <div className={styles.monthPill}>
-          {monthLabel(month, i18n.language)}
-          {places && <span className={styles.pillPlaces}>{places}</span>}
-        </div>
-      )}
-    </div>
-  );
-}
-
 const LONG_PRESS_MS = 450;
 
-function Tile({ asset, isSelected, onTileClick, onTileLongPress }: { asset: TimelineAsset } & TileHandlers) {
+function Tile({
+  asset,
+  fit,
+  isSelected,
+  onTileClick,
+  onTileLongPress,
+}: { asset: TimelineAsset; fit: boolean } & TileHandlers) {
   const { t, i18n } = useTranslation();
   const timer = useRef<number | undefined>(undefined);
   const longPressed = useRef(false);
@@ -172,7 +161,9 @@ function Tile({ asset, isSelected, onTileClick, onTileLongPress }: { asset: Time
       favorite={asset.isFavorite}
       data-asset-id={asset.id}
       className={styles.tile}
-      style={hash ? { backgroundImage: `url(${hash})` } : undefined}
+      {...(hash ? { placeholder: hash } : {})}
+      ratio={asset.ratio}
+      fit={fit}
       onPointerDown={onPointerDown}
       onPointerUp={cancel}
       onPointerLeave={cancel}

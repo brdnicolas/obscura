@@ -1,16 +1,53 @@
 import type { TimelineAsset } from '@obscura/immich-adapter';
-import { Button, Spinner, Text } from '@obscura/ui';
+import { Button, IconButton, Spinner, Text } from '@obscura/ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useRouter, useSearch } from '@tanstack/react-router';
 import { type MouseEvent, Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { LayoutGrid, RectangleHorizontal } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import styles from './PhotosPage.module.css';
-import { loadedAssets, monthsQuery, useSetFavorite, useTrash } from './queries';
+import { monthLabel, monthPlaces } from './format';
+import { loadedAssets, monthQuery, monthsQuery, useSetFavorite, useTrash } from './queries';
 import { AccountButton } from '../auth/AccountButton';
 import { SelectionBar } from './SelectionBar';
 import { Timeline } from './Timeline';
 
 const Viewer = lazy(() => import('./viewer/Viewer'));
+
+const GRID_KEY = 'obscura.grid';
+
+/** Aspect-ratio grid (whole photos) or square tiles, remembered on this device. */
+function useFitGrid() {
+  const [fit, setFit] = useState(() => {
+    try {
+      return localStorage.getItem(GRID_KEY) !== 'fill';
+    } catch {
+      return true;
+    }
+  });
+  const toggle = () =>
+    setFit((value) => {
+      try {
+        localStorage.setItem(GRID_KEY, value ? 'fill' : 'fit');
+      } catch {
+        /* private mode: keep it for this visit only */
+      }
+      return !value;
+    });
+  return [fit, toggle] as const;
+}
+
+/** The period on screen, under the title: "April 2024 · Kyoto". */
+function Period({ month }: { month: string }) {
+  const { i18n } = useTranslation();
+  const { data } = useQuery(monthQuery(month));
+  const places = data ? monthPlaces(data) : '';
+  return (
+    <Text variant="callout" tone="secondary" className={styles.period}>
+      {[monthLabel(month, i18n.language), places].filter(Boolean).join(' · ')}
+    </Text>
+  );
+}
 
 export function PhotosPage() {
   const { t } = useTranslation();
@@ -22,6 +59,8 @@ export function PhotosPage() {
   const favorite = useSetFavorite();
   const trash = useTrash();
 
+  const [fit, toggleFit] = useFitGrid();
+  const [visibleMonth, setVisibleMonth] = useState<string | undefined>();
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const anchor = useRef<string | null>(null);
@@ -94,13 +133,25 @@ export function PhotosPage() {
           <Text variant="largeTitle" as="h1" className={styles.title}>
             {t('photos.title')}
           </Text>
-          {months.data && (
-            <Text variant="callout" tone="secondary">
-              {t('photos.count', { count: total })}
-            </Text>
+          {visibleMonth ? (
+            <Period month={visibleMonth} />
+          ) : (
+            months.data && (
+              <Text variant="callout" tone="secondary">
+                {t('photos.count', { count: total })}
+              </Text>
+            )
           )}
         </div>
         <div className={styles.actions}>
+          {total > 0 && (
+            <IconButton
+              variant="glass"
+              label={fit ? t('photos.fillTiles') : t('photos.fitTiles')}
+              icon={fit ? <LayoutGrid /> : <RectangleHorizontal />}
+              onClick={toggleFit}
+            />
+          )}
           {total > 0 && (
             <Button size="sm" variant="secondary" onClick={() => (selecting ? clear() : setSelecting(true))}>
               {selecting ? t('photos.done') : t('photos.select')}
@@ -120,6 +171,8 @@ export function PhotosPage() {
       {months.data && months.data.length > 0 && (
         <Timeline
           months={months.data}
+          fit={fit}
+          onVisibleMonth={setVisibleMonth}
           isSelected={(id) => (selecting ? selected.has(id) : undefined)}
           onTileClick={onTileClick}
           onTileLongPress={(asset) => toggle(asset.id)}

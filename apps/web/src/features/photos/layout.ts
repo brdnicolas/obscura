@@ -74,14 +74,14 @@ export function buildLayout(months: TimelineMonth[], width: number): TimelineLay
   return { columns, cellSize, rows, height: y, monthStarts };
 }
 
-/** The month shown at a given offset (the last month starting at or above it). */
+/** The month at a given offset: the month of the first photo of the row there. */
 export function monthAt(layout: TimelineLayout, offset: number): string | undefined {
-  let found = layout.monthStarts[0]?.month;
-  for (const { month, start } of layout.monthStarts) {
-    if (start > offset) break;
-    found = month;
+  let found = layout.rows[0];
+  for (const row of layout.rows) {
+    if (row.start > offset) break;
+    found = row;
   }
-  return found;
+  return found?.segments[0]?.month;
 }
 
 /**
