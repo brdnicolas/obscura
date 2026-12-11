@@ -1,7 +1,6 @@
 .glass {
   background: var(--glass-bg);
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
   box-shadow: var(--glass-rim), var(--shadow-2);
   color: var(--text-primary);
 }
@@ -27,7 +26,7 @@
   border-radius: var(--radius-pill);
 }
 /* Without backdrop-filter support, fall back to an opaque surface for legibility. */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+@supports not (backdrop-filter: blur(1px)) {
   .glass {
     background: var(--surface-3);
   }

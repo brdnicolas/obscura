@@ -7,7 +7,6 @@
   border-radius: var(--radius-pill);
   background: var(--glass-regular-bg);
   backdrop-filter: blur(var(--glass-regular-blur)) saturate(var(--glass-saturate));
-  -webkit-backdrop-filter: blur(var(--glass-regular-blur)) saturate(var(--glass-saturate));
   box-shadow: var(--glass-rim), var(--shadow-2);
 }
 .wrapper:has(:focus-visible) {

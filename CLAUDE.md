@@ -82,5 +82,10 @@ pnpm workspaces + Turborepo, TypeScript 6 strict. See `docs/ARCHITECTURE.md` and
 - Vite 8 refuses a second dev server in the same project (command lock): reuse the running one.
 - New workspace package? Add its package.json COPY line to `docker/Dockerfile`, or the image
   build fails on missing dependencies (CI `docker` job).
+- Write only the standard `backdrop-filter`: Vite's CSS minifier adds the `-webkit-` prefix itself, and
+  when both are written it keeps only the prefixed one, which Chrome/Arc ignore (no blur in builds).
+- On a computer the sidebar is auto-hidden (slides in from the left edge, closes once the pointer is
+  100px past it, like Arc) or pinned (`obscura.sidebar` in localStorage, ⌘\ toggles). The UI is French
+  unless English is chosen (`obscura.lang`); browser languages are ignored.
 - Design direction (owner): Apple/macOS + Trade Republic. Black base, neutral Apple greys, white
   capsule primary button, monochrome (white) accent. Rejected: warm/amber (V1), system blue (V2).

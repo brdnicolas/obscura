@@ -3,9 +3,14 @@ import type { HTMLAttributes, ReactElement, ReactNode } from 'react';
 import { cx } from '../../lib/cx';
 import styles from './Sidebar.module.css';
 
-export function Sidebar({ className, children, ...props }: HTMLAttributes<HTMLElement>) {
+export interface SidebarProps extends HTMLAttributes<HTMLElement> {
+  /** Glass material, for a sidebar floating over the photos (not pinned in the layout). */
+  glass?: boolean;
+}
+
+export function Sidebar({ glass, className, children, ...props }: SidebarProps) {
   return (
-    <nav className={cx(styles.sidebar, className)} {...props}>
+    <nav className={cx(styles.sidebar, glass && styles.glass, className)} {...props}>
       {children}
     </nav>
   );

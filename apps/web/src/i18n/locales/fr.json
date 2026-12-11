@@ -27,7 +27,9 @@
     "albums": "Albums",
     "design": "Design system",
     "main": "Navigation principale",
-    "photos": "Photos"
+    "photos": "Photos",
+    "pin": "Épingler la barre latérale",
+    "unpin": "Masquer la barre latérale"
   },
   "photos": {
     "title": "Photos",

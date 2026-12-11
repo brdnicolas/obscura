@@ -13,6 +13,7 @@ export function AccountButton() {
   return (
     <IconButton
       className={styles.button}
+      size="sm"
       label={t('auth.logout')}
       icon={<LogOut />}
       onClick={() => logout.mutate(undefined, { onSuccess: () => void navigate({ to: '/login' }) })}

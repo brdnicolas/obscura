@@ -5,7 +5,6 @@
   border-radius: 14px;
   background: var(--glass-thick-bg);
   backdrop-filter: blur(var(--glass-thick-blur)) saturate(var(--glass-saturate));
-  -webkit-backdrop-filter: blur(var(--glass-thick-blur)) saturate(var(--glass-saturate));
   box-shadow: var(--glass-rim), var(--shadow-3);
   transform-origin: var(--radix-dropdown-menu-content-transform-origin);
   animation: open var(--duration-base) var(--ease-spring);

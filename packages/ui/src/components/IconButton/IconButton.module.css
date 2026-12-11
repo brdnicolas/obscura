@@ -19,8 +19,8 @@
   cursor: not-allowed;
 }
 .sm {
-  width: 28px;
-  height: 28px;
+  width: 32px; /* same as Button sm */
+  height: 32px;
 }
 .sm :global(svg) {
   width: 16px;
@@ -57,7 +57,6 @@
 .glass {
   background: var(--glass-thin-bg);
   backdrop-filter: blur(var(--glass-thin-blur)) saturate(var(--glass-saturate));
-  -webkit-backdrop-filter: blur(var(--glass-thin-blur)) saturate(var(--glass-saturate));
   box-shadow: var(--glass-rim);
   color: var(--text-primary);
 }

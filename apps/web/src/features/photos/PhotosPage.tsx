@@ -146,7 +146,8 @@ export function PhotosPage() {
         <div className={styles.actions}>
           {total > 0 && (
             <IconButton
-              variant="glass"
+              variant="filled"
+              size="sm"
               label={fit ? t('photos.fillTiles') : t('photos.fitTiles')}
               icon={fit ? <LayoutGrid /> : <RectangleHorizontal />}
               onClick={toggleFit}

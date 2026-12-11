@@ -66,3 +66,17 @@
   font-size: var(--text-caption);
   font-variant-numeric: tabular-nums;
 }
+
+/* Floating over the photos: glass, and translucent veils instead of solid greys for the items. */
+.glass {
+  /* Thick: text and headings behind must never read through the navigation. */
+  background: var(--glass-thick-bg);
+  backdrop-filter: blur(var(--glass-thick-blur)) saturate(var(--glass-saturate));
+}
+.glass .item:hover {
+  background: var(--fill-hover);
+}
+.glass .active,
+.glass .active:hover {
+  background: rgb(255 255 255 / 0.18);
+}

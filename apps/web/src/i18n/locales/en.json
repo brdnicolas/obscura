@@ -27,7 +27,9 @@
     "albums": "Albums",
     "design": "Design system",
     "main": "Main navigation",
-    "photos": "Photos"
+    "photos": "Photos",
+    "pin": "Pin the sidebar",
+    "unpin": "Hide the sidebar"
   },
   "photos": {
     "title": "Photos",

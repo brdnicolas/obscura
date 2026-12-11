@@ -4,7 +4,6 @@
   border-radius: var(--radius-xs);
   background: var(--glass-thick-bg);
   backdrop-filter: blur(var(--glass-thick-blur)) saturate(var(--glass-saturate));
-  -webkit-backdrop-filter: blur(var(--glass-thick-blur)) saturate(var(--glass-saturate));
   box-shadow: var(--glass-rim), var(--shadow-2);
   color: var(--text-primary);
   font-size: var(--text-caption);

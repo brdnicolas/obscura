@@ -169,7 +169,6 @@
     padding-top: max(var(--space-3), env(safe-area-inset-top));
     background: rgb(0 0 0 / 0.72);
     backdrop-filter: blur(var(--glass-regular-blur)) saturate(var(--glass-saturate));
-    -webkit-backdrop-filter: blur(var(--glass-regular-blur)) saturate(var(--glass-saturate));
   }
   .mobileActions {
     display: flex;

@@ -48,7 +48,7 @@ export default function IconButtonDoc() {
       <DocSection id="tailles" title="Tailles">
         <SpecList
           items={[
-            { term: 'sm · 28 px', detail: 'Dans une ligne de texte, un champ.' },
+            { term: 'sm · 32 px', detail: 'Dans une ligne de texte, un champ.' },
             { term: 'md · 36 px', detail: 'Barres d’outils. Par défaut.' },
             { term: 'lg · 44 px', detail: 'Cible tactile sur mobile.' },
           ]}
