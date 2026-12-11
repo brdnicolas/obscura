@@ -207,8 +207,8 @@
     "status": {
       "waiting": "Waiting",
       "checking": "Checking",
-      "duplicate": "Already in the library, not sent",
-      "inTrash": "In the trash, not sent",
+      "duplicate": "Already in the library",
+      "inTrash": "Already in the trash",
       "unsupported": "Unsupported format",
       "failed": "Failed",
       "done": "Imported",

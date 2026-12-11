@@ -153,6 +153,57 @@
   color: var(--danger);
 }
 
+/* Outcome badges: on the corner of each preview, and as counts in the header once done. */
+.previewWrap {
+  position: relative;
+  flex: none;
+}
+.previewWrap > .badge {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  box-shadow: 0 0 0 2px var(--surface-2);
+}
+.badge {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-pill);
+}
+.badge svg {
+  width: 10px;
+  height: 10px;
+  stroke-width: 3;
+}
+.badge-done {
+  background: var(--text-primary);
+  color: var(--text-on-accent);
+}
+.badge-duplicate {
+  background: var(--text-tertiary);
+  color: var(--text-on-accent);
+}
+.badge-failed,
+.badge-unsupported {
+  background: var(--danger);
+  color: var(--text-on-accent);
+}
+.outcomes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: 2px;
+}
+.outcome {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-secondary);
+  font-size: var(--text-footnote);
+  font-variant-numeric: tabular-nums;
+}
+
 /* Phone: full width above the tab bar, 12px over it. */
 @media (max-width: 767px) {
   .panel {

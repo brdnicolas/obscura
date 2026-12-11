@@ -1,5 +1,5 @@
 import { IconButton, ProgressBar, Text, cx } from '@obscura/ui';
-import { ChevronDown, ChevronUp, ImageOff, RotateCw, X } from 'lucide-react';
+import { Ban, Check, ChevronDown, ChevronUp, CopyCheck, ImageOff, RotateCw, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { immich } from '../../lib/immich';
 import { useTranslation } from 'react-i18next';
@@ -22,23 +22,25 @@ export function UploadPanel({ queue, items }: { queue: UploadQueue; items: Uploa
   const total = items.reduce((sum, i) => sum + i.size, 0) || 1;
   const sent = items.reduce((sum, i) => sum + i.size * (isFinished(i) ? 1 : i.progress), 0);
 
-  // While sending: how far along. Once done: what happened to the files, outcome by outcome.
-  const summary = (
-    done
-      ? [
-          count('done') ? t('upload.imported', { count: count('done') }) : '',
-          duplicates ? t('upload.alreadyThere', { count: duplicates }) : '',
-          unsupported ? t('upload.unsupportedCount', { count: unsupported }) : '',
-          failed ? t('upload.failedCount', { count: failed }) : '',
-        ]
-      : [
-          t('upload.progress', { done: finished, total: items.length }),
-          duplicates ? t('upload.alreadyThere', { count: duplicates }) : '',
-          failed ? t('upload.failedCount', { count: failed }) : '',
-        ]
-  )
+  // While sending: how far along, in words.
+  const progress = [
+    t('upload.progress', { done: finished, total: items.length }),
+    duplicates ? t('upload.alreadyThere', { count: duplicates }) : '',
+    failed ? t('upload.failedCount', { count: failed }) : '',
+  ]
     .filter(Boolean)
     .join(' · ');
+  // Once done: one badge per outcome, the same badges as on each file.
+  const outcomes = (
+    [
+      ['failed', failed, t('upload.failedCount', { count: failed })],
+      ['unsupported', unsupported, t('upload.unsupportedCount', { count: unsupported })],
+      ['duplicate', duplicates, t('upload.alreadyThere', { count: duplicates })],
+      ['done', count('done'), t('upload.imported', { count: count('done') })],
+    ] as const
+  ).filter(([, n]) => n > 0);
+  // Problems first once everything is settled; while sending, keep the order files were added in.
+  const rows = done ? [...items].sort((a, b) => ORDER[a.status] - ORDER[b.status]) : items;
 
   const status = (item: UploadItem) => {
     switch (item.status) {
@@ -66,9 +68,20 @@ export function UploadPanel({ queue, items }: { queue: UploadQueue; items: Uploa
           <Text variant="headline" as="h2" className={styles.panelTitle}>
             {done ? t('upload.finished') : t('upload.title')}
           </Text>
-          <Text variant="caption" tone="secondary" className={styles.panelSummary}>
-            {summary}
-          </Text>
+          {done ? (
+            <span className={styles.outcomes}>
+              {outcomes.map(([kind, n, label]) => (
+                <span key={kind} className={styles.outcome} aria-label={label} title={label}>
+                  <Badge status={kind} />
+                  {n}
+                </span>
+              ))}
+            </span>
+          ) : (
+            <Text variant="caption" tone="secondary" className={styles.panelSummary}>
+              {progress}
+            </Text>
+          )}
         </div>
         <IconButton
           size="sm"
@@ -91,9 +104,12 @@ export function UploadPanel({ queue, items }: { queue: UploadQueue; items: Uploa
       )}
       {open && (
         <ul className={styles.files} aria-label={t('upload.files')}>
-          {items.map((item) => (
+          {rows.map((item) => (
             <li key={item.id} className={cx(styles.file, item.status === 'duplicate' && styles.fileSkipped)}>
-              <Preview item={item} file={queue.file(item.id)} />
+              <span className={styles.previewWrap}>
+                <Preview item={item} file={queue.file(item.id)} />
+                {isFinished(item) && <Badge status={item.status} />}
+              </span>
               <span className={styles.fileText}>
                 <span className={styles.fileName}>{item.name}</span>
                 <span className={cx(styles.fileStatus, item.status === 'failed' && styles.fileFailed)}>
@@ -121,17 +137,65 @@ export function UploadPanel({ queue, items }: { queue: UploadQueue; items: Uploa
  * has the asset, the local file before that, a neutral square when neither can be shown (RAW, video).
  */
 function Preview({ item, file }: { item: UploadItem; file: File | undefined }) {
-  const [broken, setBroken] = useState(false);
-  const remote = item.assetId && !item.inTrash ? immich.assetThumbnailUrl(item.assetId) : undefined;
   const local = useMemo(
-    () => (!remote && file?.type.startsWith('image/') ? URL.createObjectURL(file) : undefined),
-    [remote, file],
+    () => (file?.type.startsWith('image/') ? URL.createObjectURL(file) : undefined),
+    [file],
   );
   useEffect(() => () => (local ? URL.revokeObjectURL(local) : undefined), [local]);
-  const src = remote ?? local;
+  const remote = item.assetId && !item.inTrash ? immich.assetThumbnailUrl(item.assetId) : undefined;
+  // Immich makes thumbnails in the background: a file just sent has none yet. Retry it a few times.
+  const [attempt, setAttempt] = useState(0);
+  const [failedAt, setFailedAt] = useState<number>();
+  useEffect(() => {
+    if (failedAt === undefined || failedAt >= 5) return;
+    const timer = setTimeout(() => setAttempt(failedAt + 1), 1000 * 2 ** failedAt);
+    return () => clearTimeout(timer);
+  }, [failedAt]);
+  const [localBroken, setLocalBroken] = useState(false);
+  // The local file shows at once (it is what was picked); Immich's thumbnail covers RAW and videos.
+  const src =
+    local && !localBroken
+      ? local
+      : remote && (failedAt === undefined || attempt > failedAt)
+        ? `${remote}${attempt ? `&retry=${attempt}` : ''}`
+        : undefined;
   return (
     <span className={styles.preview} aria-hidden>
-      {src && !broken ? <img src={src} alt="" onError={() => setBroken(true)} /> : <ImageOff />}
+      {src ? (
+        <img
+          key={src}
+          src={src}
+          alt=""
+          onError={() => (src === local ? setLocalBroken(true) : setFailedAt(attempt))}
+        />
+      ) : (
+        <ImageOff />
+      )}
     </span>
   );
+}
+
+const ORDER: Record<UploadItem['status'], number> = {
+  failed: 0,
+  unsupported: 1,
+  duplicate: 2,
+  done: 3,
+  uploading: 4,
+  hashing: 5,
+  waiting: 6,
+};
+
+/** Outcome at a glance: white check sent, grey "copy" already there, red for problems. */
+function Badge({ status }: { status: UploadItem['status'] }) {
+  const icon =
+    status === 'done' ? (
+      <Check />
+    ) : status === 'duplicate' ? (
+      <CopyCheck />
+    ) : status === 'unsupported' ? (
+      <Ban />
+    ) : (
+      <X />
+    );
+  return <span className={cx(styles.badge, styles[`badge-${status}`])}>{icon}</span>;
 }

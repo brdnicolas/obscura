@@ -207,8 +207,8 @@
     "status": {
       "waiting": "En attente",
       "checking": "Vérification",
-      "duplicate": "Déjà dans la bibliothèque, non envoyée",
-      "inTrash": "Dans la corbeille, non envoyée",
+      "duplicate": "Déjà dans la bibliothèque",
+      "inTrash": "Déjà dans la corbeille",
       "unsupported": "Format non pris en charge",
       "failed": "Échec",
       "done": "Importée",

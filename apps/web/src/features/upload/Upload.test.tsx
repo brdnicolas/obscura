@@ -39,8 +39,9 @@ describe('import', () => {
     await waitFor(() => expect(within(region).getByText('Import terminé')).toBeInTheDocument(), {
       timeout: 4000,
     });
-    expect(within(region).getByText('2 importées · 1 déjà présente')).toBeInTheDocument();
-    expect(within(region).getByText('Déjà dans la bibliothèque, non envoyée')).toBeInTheDocument();
+    expect(within(region).getByLabelText('2 importées')).toHaveTextContent('2');
+    expect(within(region).getByLabelText('1 déjà présente')).toHaveTextContent('1');
+    expect(within(region).getByText('Déjà dans la bibliothèque')).toBeInTheDocument();
     expect(within(region).getAllByText('Importée')).toHaveLength(2);
     // The text file is not a photo: never sent.
     expect(within(region).queryByText('notes.txt')).not.toBeInTheDocument();
