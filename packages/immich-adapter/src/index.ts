@@ -16,6 +16,8 @@ export type {
   TimelineAsset,
   TimelineFilter,
   TimelineMonth,
+  NewSharedLink,
+  SharedLink,
   UploadCheck,
   UploadResult,
 } from './types.js';

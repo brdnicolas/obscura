@@ -159,7 +159,7 @@ describe('owner proxy', () => {
 });
 
 describe('guest zone and static files', () => {
-  it('answers 404 on the guest API until milestone 7', async () => {
+  it('answers 404 on guest paths that are not a link key', async () => {
     expect((await setup().app.request('/guest-api/shared-links/me')).status).toBe(404);
   });
 

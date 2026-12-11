@@ -78,6 +78,12 @@ sur l'Immich local et une CI verte.
 - PWA installable, hors ligne, zones sûres iOS ; Playwright + MSW sur les six fonctionnalités
 - README, ARCHITECTURE, CONTRIBUTING complets ; repo passé public
 - **Fait quand** : un invité voit uniquement son album ; installation sur iPhone et Android.
+- [x] Liens partagés : créer (mot de passe, expiration, téléchargement), copier, révoquer (ADR 0012)
+- [x] Zone invité `/guest-api/:clé` en liste blanche, cookie scopé, limite d'essais, vérifiée sur l'Immich local
+- [x] Page invité `/s/:clé` : mot de passe, grille et visionneuse en lecture seule
+- [ ] PWA installable, hors ligne, zones sûres iOS
+- [ ] Playwright sur les parcours principaux
+- [ ] README, ARCHITECTURE, CONTRIBUTING complets ; repo passé public
 
 ## Points ouverts
 

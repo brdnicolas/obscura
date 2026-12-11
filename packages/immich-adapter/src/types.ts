@@ -60,6 +60,26 @@ export interface TimelineFilter {
   kind?: AssetKind;
 }
 
+/** A shared link to an album, as the owner sees it (its password is never read back). */
+export interface SharedLink {
+  id: string;
+  /** Goes in the guest URL: /s/<key>. */
+  key: string;
+  albumId: string | null;
+  hasPassword: boolean;
+  allowDownload: boolean;
+  /** ISO date, or null for a link that never expires. */
+  expiresAt: string | null;
+  createdAt: string;
+}
+
+export interface NewSharedLink {
+  albumId: string;
+  password: string;
+  allowDownload: boolean;
+  expiresAt: string | null;
+}
+
 /** What Immich says about a file before it is sent, from its SHA-1. */
 export interface UploadCheck {
   /** The caller's identifier for the file, echoed back. */

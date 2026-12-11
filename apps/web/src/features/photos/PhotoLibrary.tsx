@@ -25,6 +25,7 @@ import { SelectionBar } from './SelectionBar';
 import { Timeline } from './Timeline';
 
 const Viewer = lazy(() => import('./viewer/Viewer'));
+import type { GuestAccess } from './viewer/Viewer';
 
 const GRID_KEY = 'obscura.grid';
 
@@ -75,6 +76,8 @@ export interface PhotoLibraryProps {
   before?: ReactNode;
   /** Shown instead of the default text when there is no photo. */
   empty?: ReactNode;
+  /** A guest on a shared link: no selection, import, search or account buttons. */
+  guest?: GuestAccess;
 }
 
 /**
@@ -88,6 +91,7 @@ export function PhotoLibrary({
   actions,
   before,
   empty,
+  guest,
 }: PhotoLibraryProps) {
   const { t } = useTranslation();
   const months = useQuery(monthsQuery(filter));
@@ -147,8 +151,8 @@ export function PhotoLibrary({
   };
 
   const onTileClick = (event: MouseEvent, asset: TimelineAsset) => {
-    if (event.shiftKey && (selecting || anchor.current)) return selectRange(asset.id);
-    if (selecting || event.metaKey || event.ctrlKey) return toggle(asset.id);
+    if (!guest && event.shiftKey && (selecting || anchor.current)) return selectRange(asset.id);
+    if (!guest && (selecting || event.metaKey || event.ctrlKey)) return toggle(asset.id);
     openedHere.current = true;
     void navigate({ to: '.', search: (prev) => ({ ...prev, asset: asset.id }) });
   };
@@ -194,14 +198,18 @@ export function PhotoLibrary({
               onClick={toggleFit}
             />
           )}
-          {total > 0 && (
+          {!guest && total > 0 && (
             <Button size="sm" variant="secondary" onClick={() => (selecting ? clear() : setSelecting(true))}>
               {selecting ? t('photos.done') : t('photos.select')}
             </Button>
           )}
-          <UploadButton />
-          <SearchButton />
-          <AccountButton />
+          {!guest && (
+            <>
+              <UploadButton />
+              <SearchButton />
+              <AccountButton />
+            </>
+          )}
         </div>
       </header>
 
@@ -221,7 +229,8 @@ export function PhotoLibrary({
           onVisibleMonth={setVisibleMonth}
           isSelected={(id) => (selecting ? selected.has(id) : undefined)}
           onTileClick={onTileClick}
-          onTileLongPress={(asset) => toggle(asset.id)}
+          onTileLongPress={(asset) => !guest && toggle(asset.id)}
+          hideFavorites={Boolean(guest)}
         />
       )}
 
@@ -244,6 +253,7 @@ export function PhotoLibrary({
             assetId={openAsset}
             months={months.data}
             filter={filter}
+            {...(guest ? { guest } : {})}
             onClose={closeViewer}
             onNavigate={(id) =>
               void navigate({ to: '.', search: (prev) => ({ ...prev, asset: id }), replace: true })

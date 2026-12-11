@@ -78,6 +78,8 @@ interface BffOptions {
   albumAssets?: Record<string, string[]>;
   /** Records mutation bodies: PUT/DELETE /api/assets, 'POST /albums', 'PATCH /albums/<id>'. */
   onMutation?: (method: string, body: unknown) => void;
+  /** A shared link a guest can open at /s/<key>: its whole library is the shared album. */
+  guestLink?: { key: string; password?: string; allowDownload?: boolean; title?: string };
   /** SHA-1s (hex) of files Immich already has: the upload check calls them duplicates. */
   existingChecksums?: string[];
   /** Simulates a session that expired on the BFF while the front still thinks it is valid. */
@@ -123,6 +125,7 @@ export function bffHandlers({
   albumAssets = { a2: ['p3', 'p1'], a1: ['m1'] },
   onMutation,
   existingChecksums = [],
+  guestLink,
   people = DEFAULT_PEOPLE,
   memories = [{ id: 'mem1', year: 2021, assets: ['p3', 'p1'] }],
 }: BffOptions = {}) {
@@ -132,6 +135,15 @@ export function bffHandlers({
   const guard = (body: () => Response) =>
     session && !sessionExpired ? body() : HttpResponse.json({ message: 'Unauthorized' }, { status: 401 });
   const all = Object.values(library).flat();
+  const sharedLinks: {
+    id: string;
+    key: string;
+    album: { id: string };
+    password: string;
+    allowDownload: boolean;
+    expiresAt: string | null;
+    createdAt: string;
+  }[] = [];
 
   /** Metadata and smart search, like Immich 3.4: the v3.2 `filter` syntax, a word match for text. */
   function search(body: SearchBody) {
@@ -162,7 +174,76 @@ export function bffHandlers({
       }),
     );
   }
+  // The guest zone: like the BFF, only a few reads, scoped to the link, behind its password.
+  let guestOpen = guestLink ? !guestLink.password : false;
+  const guestInfo = () => ({
+    title: guestLink?.title ?? 'Japon',
+    description: null,
+    albumId: 'shared-album',
+    assetCount: all.length,
+    allowDownload: guestLink?.allowDownload ?? false,
+    showMetadata: true,
+    expiresAt: null,
+  });
+  const guestGuard = (params: Record<string, unknown>, answer: () => Response) => {
+    if (!guestLink || params.key !== guestLink.key)
+      return HttpResponse.json({ message: 'Not found' }, { status: 404 });
+    if (!guestOpen) return HttpResponse.json({ message: 'Password required' }, { status: 401 });
+    return answer();
+  };
+  const guest = guestLink
+    ? [
+        http.get('*/guest-api/:key/link', ({ params }) =>
+          guestGuard(params, () => HttpResponse.json(guestInfo())),
+        ),
+        http.post('*/guest-api/:key/login', async ({ params, request }) => {
+          if (params.key !== guestLink.key)
+            return HttpResponse.json({ message: 'Not found' }, { status: 404 });
+          const { password } = (await request.json()) as { password: string };
+          if (password !== guestLink.password)
+            return HttpResponse.json({ message: 'Invalid password' }, { status: 401 });
+          guestOpen = true;
+          onMutation?.('POST guest login', undefined);
+          return HttpResponse.json(guestInfo());
+        }),
+        http.get('*/guest-api/:key/timeline/buckets', ({ params, request }) =>
+          guestGuard(params, () => {
+            onMutation?.('GET guest buckets', Object.fromEntries(new URL(request.url).searchParams));
+            return HttpResponse.json(
+              Object.entries(library).map(([month, assets]) => ({ timeBucket: month, count: assets.length })),
+            );
+          }),
+        ),
+        http.get('*/guest-api/:key/timeline/bucket', ({ params, request }) =>
+          guestGuard(params, () =>
+            HttpResponse.json(
+              bucketDto(library[new URL(request.url).searchParams.get('timeBucket') ?? ''] ?? []),
+            ),
+          ),
+        ),
+        http.get('*/guest-api/:key/assets/:id', ({ params }) =>
+          guestGuard(params, () => {
+            const found = all.find((a) => a.id === params.id);
+            if (!found) return HttpResponse.json({ message: 'Not found' }, { status: 404 });
+            return HttpResponse.json({
+              id: found.id,
+              type: found.isImage === false ? 'VIDEO' : 'IMAGE',
+              localDateTime: `${found.takenAt}.000Z`,
+              originalFileName: `${found.id}.jpg`,
+              originalMimeType: 'image/jpeg',
+              width: 4000,
+              height: 3000,
+              isFavorite: false,
+              thumbhash: null,
+              people: [],
+              exifInfo: {},
+            });
+          }),
+        ),
+      ]
+    : [];
   return [
+    ...guest,
     http.get('*/auth/session', () => HttpResponse.json({ authenticated: session })),
     http.post('*/auth/login', async ({ request }) => {
       const { password } = (await request.json()) as { password: string };
@@ -259,6 +340,38 @@ export function bffHandlers({
       const body = await request.json();
       onMutation?.(`PUT /albums/${String(params.id)}/assets`, body);
       return guard(() => HttpResponse.json([]));
+    }),
+    http.get('*/api/shared-links', ({ request }) => {
+      const albumId = new URL(request.url).searchParams.get('albumId');
+      return guard(() => HttpResponse.json(sharedLinks.filter((l) => l.album.id === albumId)));
+    }),
+    http.post('*/api/shared-links', async ({ request }) => {
+      const body = (await request.json()) as {
+        albumId: string;
+        password: string;
+        allowDownload: boolean;
+        expiresAt?: string;
+      };
+      onMutation?.('POST /shared-links', body);
+      const link = {
+        id: `link-${sharedLinks.length + 1}`,
+        key: `Key_${sharedLinks.length + 1}_abcdefghijkl`,
+        album: { id: body.albumId },
+        password: body.password,
+        allowDownload: body.allowDownload,
+        expiresAt: body.expiresAt ?? null,
+        createdAt: new Date(2026, 0, sharedLinks.length + 1).toISOString(),
+      };
+      sharedLinks.push(link);
+      return guard(() => HttpResponse.json(link, { status: 201 }));
+    }),
+    http.delete('*/api/shared-links/:id', ({ params }) => {
+      onMutation?.(`DELETE /shared-links/${String(params.id)}`, undefined);
+      sharedLinks.splice(
+        sharedLinks.findIndex((l) => l.id === params.id),
+        1,
+      );
+      return guard(() => new HttpResponse(null, { status: 204 }));
     }),
     http.get('*/api/albums', () => guard(() => HttpResponse.json(albumList))),
     http.post('*/api/albums', async ({ request }) => {

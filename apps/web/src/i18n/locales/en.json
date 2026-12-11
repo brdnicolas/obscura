@@ -218,5 +218,54 @@
     "imported_other": "{{count}} imported",
     "alreadyThere_one": "{{count}} already there",
     "alreadyThere_other": "{{count}} already there"
+  },
+  "guest": {
+    "loading": "Opening the link…",
+    "missingTitle": "Link not found",
+    "missing": "This link does not exist or has expired.",
+    "untitled": "Shared album",
+    "sharedWithYou": "Shared with you",
+    "passwordTitle": "Protected album",
+    "passwordHint": "Enter the password you were given.",
+    "password": "Password",
+    "open": "Open",
+    "opening": "Opening…",
+    "errors": {
+      "invalidPassword": "Wrong password.",
+      "tooManyAttempts": "Too many attempts. Try again in a few minutes.",
+      "unknown": "Could not open the link. Try again."
+    }
+  },
+  "share": {
+    "menu": "Share…",
+    "title": "Share “{{name}}”",
+    "description": "Guests see this album’s photos and cannot change anything.",
+    "descriptionWithSub": "Guests see this album’s photos and cannot change anything. Sub-albums are not included.",
+    "password": "Password",
+    "passwordHint": "Send it separately, by message or in person.",
+    "expiry": "Expiry",
+    "expiries": {
+      "1": "1 day",
+      "7": "7 days",
+      "30": "30 days",
+      "never": "Never"
+    },
+    "allowDownload": "Allow downloading originals",
+    "create": "Create and copy link",
+    "creating": "Creating…",
+    "failed": "The link could not be created. Try again.",
+    "active": "Active links",
+    "loading": "Loading links",
+    "none": "No link for this album.",
+    "expires": "Expires {{date}}",
+    "noExpiry": "No expiry",
+    "withPassword": "Password",
+    "noPassword": "No password",
+    "downloadAllowed": "Download allowed",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "revokeLink": "Revoke link",
+    "revoke": "Revoke",
+    "keep": "Keep"
   }
 }

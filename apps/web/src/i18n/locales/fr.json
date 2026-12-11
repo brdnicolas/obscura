@@ -218,5 +218,54 @@
     "imported_other": "{{count}} importées",
     "alreadyThere_one": "{{count}} déjà présente",
     "alreadyThere_other": "{{count}} déjà présentes"
+  },
+  "guest": {
+    "loading": "Ouverture du lien…",
+    "missingTitle": "Lien introuvable",
+    "missing": "Ce lien n’existe pas ou a expiré.",
+    "untitled": "Album partagé",
+    "sharedWithYou": "Partagé avec vous",
+    "passwordTitle": "Album protégé",
+    "passwordHint": "Saisissez le mot de passe qu’on vous a donné.",
+    "password": "Mot de passe",
+    "open": "Ouvrir",
+    "opening": "Ouverture…",
+    "errors": {
+      "invalidPassword": "Mot de passe incorrect.",
+      "tooManyAttempts": "Trop d’essais. Réessayez dans quelques minutes.",
+      "unknown": "Impossible d’ouvrir le lien. Réessayez."
+    }
+  },
+  "share": {
+    "menu": "Partager…",
+    "title": "Partager « {{name}} »",
+    "description": "Les invités voient les photos de cet album, sans pouvoir rien modifier.",
+    "descriptionWithSub": "Les invités voient les photos de cet album, sans pouvoir rien modifier. Les sous-albums ne sont pas inclus.",
+    "password": "Mot de passe",
+    "passwordHint": "À transmettre à part, par message ou de vive voix.",
+    "expiry": "Expiration",
+    "expiries": {
+      "1": "1 jour",
+      "7": "7 jours",
+      "30": "30 jours",
+      "never": "Jamais"
+    },
+    "allowDownload": "Autoriser le téléchargement des originaux",
+    "create": "Créer et copier le lien",
+    "creating": "Création…",
+    "failed": "Le lien n’a pas pu être créé. Réessayez.",
+    "active": "Liens actifs",
+    "loading": "Chargement des liens",
+    "none": "Aucun lien pour cet album.",
+    "expires": "Expire le {{date}}",
+    "noExpiry": "Sans expiration",
+    "withPassword": "Mot de passe",
+    "noPassword": "Sans mot de passe",
+    "downloadAllowed": "Téléchargement autorisé",
+    "copy": "Copier le lien",
+    "copied": "Lien copié",
+    "revokeLink": "Révoquer le lien",
+    "revoke": "Révoquer",
+    "keep": "Garder"
   }
 }

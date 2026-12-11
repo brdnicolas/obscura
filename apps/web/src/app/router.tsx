@@ -70,6 +70,16 @@ const peopleRoute = createRoute({
 });
 
 /** Design-system docs. Open in development; owner-only in production. */
+/** A shared link, for guests: no session, its own data through /guest-api (ADR 0012). */
+const guestRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/s/$key',
+  validateSearch: (search: Record<string, unknown>): { asset?: string } => ({
+    ...(typeof search.asset === 'string' && search.asset ? { asset: search.asset } : {}),
+  }),
+  component: lazyRouteComponent(() => import('../features/guest/GuestPage'), 'GuestPage'),
+});
+
 const designRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/design',
@@ -98,6 +108,7 @@ const designDocRoute = createRoute({
 });
 
 export const routeTree = rootRoute.addChildren([
+  guestRoute,
   loginRoute,
   designRoute.addChildren([designCoverRoute, designDocRoute]),
   ownerRoute.addChildren([photosRoute, albumsRoute, peopleRoute]),

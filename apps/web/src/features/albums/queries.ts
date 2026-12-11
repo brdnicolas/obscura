@@ -1,4 +1,4 @@
-import type { Album } from '@obscura/immich-adapter';
+import type { Album, NewSharedLink } from '@obscura/immich-adapter';
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { immich } from '../../lib/immich';
@@ -45,5 +45,24 @@ export function useDeleteAlbums() {
       for (const id of ids) await immich.deleteAlbum(id);
     },
     onSettled: () => client.invalidateQueries({ queryKey: ['albums'] }),
+  });
+}
+
+export const sharedLinksQuery = (albumId: string) =>
+  queryOptions({ queryKey: ['shared-links', albumId], queryFn: () => immich.listSharedLinks(albumId) });
+
+export function useCreateSharedLink(albumId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (link: Omit<NewSharedLink, 'albumId'>) => immich.createSharedLink({ ...link, albumId }),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['shared-links', albumId] }),
+  });
+}
+
+export function useRemoveSharedLink(albumId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => immich.removeSharedLink(id),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['shared-links', albumId] }),
   });
 }

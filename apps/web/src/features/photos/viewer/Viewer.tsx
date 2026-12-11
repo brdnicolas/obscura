@@ -39,6 +39,12 @@ interface ViewerProps {
   filter?: TimelineFilter;
   onClose: () => void;
   onNavigate: (assetId: string) => void;
+  /** A guest on a shared link: no favourite or trash, download only if the link allows it. */
+  guest?: GuestAccess;
+}
+
+export interface GuestAccess {
+  allowDownload: boolean;
 }
 
 /** Full-screen viewer over the grid: the photo, and around it only glass. */
@@ -51,6 +57,7 @@ export default function Viewer({
   filter = NO_FILTER,
   onClose,
   onNavigate,
+  guest,
 }: ViewerProps) {
   const { t, i18n } = useTranslation();
   const client = useQueryClient();
@@ -114,8 +121,8 @@ export default function Viewer({
       if (e.key === 'ArrowLeft') go(previous);
       else if (e.key === 'ArrowRight') go(next);
       else if (e.key === 'i') setInfo((v) => !v);
-      else if (e.key === 'f') toggleFavorite();
-      else if (e.key === 'Delete' || e.key === 'Backspace') setConfirming(true);
+      else if (e.key === 'f' && !guest) toggleFavorite();
+      else if ((e.key === 'Delete' || e.key === 'Backspace') && !guest) setConfirming(true);
       else return;
       e.preventDefault();
     };
@@ -126,7 +133,19 @@ export default function Viewer({
   const takenAt = details.data?.takenAt ?? current?.takenAt;
   const place = current ? placeOf(current) : (details.data?.city ?? details.data?.country ?? null);
 
-  const actions = (
+  const actions = guest ? (
+    <>
+      <IconButton
+        label={info ? t('viewer.hideInfo') : t('viewer.info')}
+        icon={<Info />}
+        pressed={info}
+        onClick={() => setInfo((v) => !v)}
+      />
+      {guest.allowDownload && (
+        <IconButton label={t('viewer.download')} icon={<Download />} onClick={download} />
+      )}
+    </>
+  ) : (
     <>
       <IconButton
         label={isFavorite ? t('viewer.unfavorite') : t('viewer.favorite')}

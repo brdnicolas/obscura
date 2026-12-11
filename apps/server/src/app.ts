@@ -5,6 +5,7 @@ import { createRateLimiter } from './auth/rate-limit.js';
 import { createSessions } from './auth/session.js';
 import type { Config } from './config.js';
 import { authRoutes } from './routes/auth.js';
+import { guestRoutes } from './routes/guest.js';
 import { ownerProxy } from './routes/owner-proxy.js';
 
 export interface AppDeps {
@@ -17,6 +18,8 @@ export interface AppDeps {
 export function createApp({ config, verifyPassword, fetch = globalThis.fetch }: AppDeps) {
   const sessions = createSessions(config);
   const limiter = createRateLimiter({ max: 10, windowMs: 15 * 60_000 });
+  // Guests get their own budget: a guest guessing a link password never locks the owner out.
+  const guestLimiter = createRateLimiter({ max: 10, windowMs: 15 * 60_000 });
 
   const app = new Hono();
   app.use(secureHeaders({ crossOriginResourcePolicy: 'same-origin' }));
@@ -28,8 +31,17 @@ export function createApp({ config, verifyPassword, fetch = globalThis.fetch }: 
   app.use('/api/*', sessions.require());
   app.all('/api/*', ownerProxy({ immichUrl: config.immichUrl, apiKey: config.immichApiKey, fetch }));
 
-  // Guest zone (/s/:key, /guest-api/*) arrives with milestone 7. Until then: nothing.
-  app.all('/guest-api/*', (c) => c.json({ message: 'Not found' }, 404));
+  // Guest zone: no session, never the API key; the page /s/:key is the SPA below.
+  app.route(
+    '/guest-api',
+    guestRoutes({
+      immichUrl: config.immichUrl,
+      fetch,
+      limiter: guestLimiter,
+      trustProxy: config.trustProxy,
+      secureCookies: config.secureCookies,
+    }),
+  );
 
   if (config.staticDir) {
     const root = config.staticDir;

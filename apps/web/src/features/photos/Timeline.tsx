@@ -28,6 +28,8 @@ export interface TileHandlers {
   isSelected: (id: string) => boolean | undefined;
   onTileClick: (event: MouseEvent, asset: TimelineAsset) => void;
   onTileLongPress: (asset: TimelineAsset) => void;
+  /** Guests: the owner's favourites are none of their business. */
+  hideFavorites?: boolean;
 }
 
 interface TimelineProps extends TileHandlers {
@@ -141,6 +143,7 @@ function Tile({
   isSelected,
   onTileClick,
   onTileLongPress,
+  hideFavorites,
 }: { asset: TimelineAsset; fit: boolean } & TileHandlers) {
   const { t, i18n } = useTranslation();
   const timer = useRef<number | undefined>(undefined);
@@ -164,7 +167,7 @@ function Tile({
     <Thumbnail
       src={immich.assetThumbnailUrl(asset.id)}
       alt={t(asset.kind === 'video' ? 'photos.altVideo' : 'photos.altPhoto', { details })}
-      favorite={asset.isFavorite}
+      favorite={!hideFavorites && asset.isFavorite}
       data-asset-id={asset.id}
       className={styles.tile}
       {...(hash ? { placeholder: hash } : {})}

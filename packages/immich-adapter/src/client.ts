@@ -8,6 +8,10 @@ import {
   getAllAlbums,
   addAssetsToAlbum,
   checkBulkUpload,
+  createSharedLink,
+  getAllSharedLinks,
+  removeSharedLink,
+  SharedLinkType,
   getAllPeople,
   getAllTags,
   getAssetInfo,
@@ -39,6 +43,8 @@ import type {
   TimelineAsset,
   TimelineFilter,
   TimelineMonth,
+  NewSharedLink,
+  SharedLink,
   UploadCheck,
   UploadResult,
 } from './types.js';
@@ -361,6 +367,38 @@ export function createImmichClient(options: ImmichClientOptions) {
       recent.clear();
     },
 
+    /** Active links of an album, newest first. */
+    async listSharedLinks(albumId: string): Promise<SharedLink[]> {
+      const links = await call(() => getAllSharedLinks({ albumId }, requestOpts()));
+      return links.map(toSharedLink).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    },
+
+    /** A read-only link: guests never upload (Immich allows it by default), metadata stays hidden. */
+    async createSharedLink(link: NewSharedLink): Promise<SharedLink> {
+      return toSharedLink(
+        await call(() =>
+          createSharedLink(
+            {
+              sharedLinkCreateDto: {
+                type: SharedLinkType.Album,
+                albumId: link.albumId,
+                password: link.password,
+                allowDownload: link.allowDownload,
+                allowUpload: false,
+                showMetadata: false,
+                ...(link.expiresAt ? { expiresAt: link.expiresAt } : {}),
+              },
+            },
+            requestOpts(),
+          ),
+        ),
+      );
+    },
+
+    async removeSharedLink(id: string): Promise<void> {
+      await call(() => removeSharedLink({ id }, requestOpts()));
+    },
+
     /** Face thumbnail of a recognised person. */
     personThumbnailUrl(personId: string): string {
       return `${baseUrl}/people/${encodeURIComponent(personId)}/thumbnail`;
@@ -375,6 +413,26 @@ export function createImmichClient(options: ImmichClientOptions) {
     assetVideoUrl(assetId: string): string {
       return `${baseUrl}/assets/${encodeURIComponent(assetId)}/video/playback`;
     },
+  };
+}
+
+function toSharedLink(dto: {
+  id: string;
+  key: string;
+  album?: { id: string } | null;
+  password?: string | null;
+  allowDownload: boolean;
+  expiresAt?: string | null;
+  createdAt: string;
+}): SharedLink {
+  return {
+    id: dto.id,
+    key: dto.key,
+    albumId: dto.album?.id ?? null,
+    hasPassword: Boolean(dto.password),
+    allowDownload: dto.allowDownload,
+    expiresAt: dto.expiresAt ?? null,
+    createdAt: dto.createdAt,
   };
 }
 

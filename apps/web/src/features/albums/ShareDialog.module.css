@@ -1,0 +1,61 @@
+.body {
+  display: grid;
+  gap: var(--space-6);
+}
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
+.field {
+  display: grid;
+  gap: var(--space-2);
+}
+.create {
+  justify-self: start;
+}
+.links {
+  display: grid;
+  gap: var(--space-3);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--surface-2);
+}
+.linksTitle {
+  font-size: var(--text-callout);
+}
+.list {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0 calc(-1 * var(--space-2));
+  list-style: none;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-control);
+}
+.row:hover {
+  background: var(--fill-hover);
+}
+.rowText {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+.url,
+.details {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.url {
+  font-size: var(--text-footnote);
+  font-variant-numeric: tabular-nums;
+}
+.confirm {
+  display: flex;
+  gap: var(--space-2);
+}

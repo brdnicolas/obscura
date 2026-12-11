@@ -3,7 +3,7 @@ import type { Album, TimelineFilter } from '@obscura/immich-adapter';
 import { Button, IconButton, Menu, MenuContent, MenuItem, MenuTrigger, Spinner, Text } from '@obscura/ui';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate, useSearch } from '@tanstack/react-router';
-import { FolderPlus, MoreHorizontal, Pencil, Plus } from 'lucide-react';
+import { FolderPlus, MoreHorizontal, Pencil, Plus, Share } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AccountButton } from '../auth/AccountButton';
@@ -16,6 +16,7 @@ import { RenameDialog } from './AlbumDialogs';
 import styles from './AlbumsPage.module.css';
 import { Breadcrumb } from './Breadcrumb';
 import { albumsQuery } from './queries';
+import { ShareDialog } from './ShareDialog';
 
 export interface AlbumsSearch {
   /** Folder shown, "Voyages/Japon"; absent for the top level. */
@@ -126,6 +127,7 @@ function AlbumFolder({ albums, segments }: { albums: Album[]; segments: string[]
   const node = findNode(tree, segments);
   const [renaming, setRenaming] = useState(false);
   const [creating, setCreating] = useState(false);
+  const [sharing, setSharing] = useState(false);
   /** The menu must not take focus back from the new tile's field. */
   const keepFocus = useRef(false);
 
@@ -145,6 +147,7 @@ function AlbumFolder({ albums, segments }: { albums: Album[]; segments: string[]
     );
 
   const here = joinPath(node.path);
+  const own = node.albums.length === 1 ? node.albums[0] : undefined;
   return (
     <>
       <PhotoLibrary
@@ -176,6 +179,12 @@ function AlbumFolder({ albums, segments }: { albums: Album[]; segments: string[]
               <MenuItem icon={<Pencil />} onSelect={() => setRenaming(true)}>
                 {t('albums.rename')}
               </MenuItem>
+              {/* A link shares one Immich album: only a folder that is an album itself. */}
+              {own && (
+                <MenuItem icon={<Share />} onSelect={() => setSharing(true)}>
+                  {t('share.menu')}
+                </MenuItem>
+              )}
             </MenuContent>
           </Menu>
         }
@@ -200,6 +209,15 @@ function AlbumFolder({ albums, segments }: { albums: Album[]; segments: string[]
         }
         empty={node.children.length === 0 && <Text tone="secondary">{t('albums.emptyNode')}</Text>}
       />
+      {own && (
+        <ShareDialog
+          albumId={own.id}
+          name={node.name}
+          hasSubAlbums={node.children.length > 0}
+          open={sharing}
+          onOpenChange={setSharing}
+        />
+      )}
       <RenameDialog
         key={`rename-${here}`}
         albums={albums}
