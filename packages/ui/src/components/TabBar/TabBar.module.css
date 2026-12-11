@@ -68,3 +68,16 @@
   line-height: 1;
   white-space: nowrap;
 }
+/* Icon alone: a 48px cell, so the pill under it is 48 × 36. */
+.iconOnly {
+  width: 48px;
+  padding: 0;
+}
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

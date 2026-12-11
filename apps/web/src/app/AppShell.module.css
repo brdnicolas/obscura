@@ -68,17 +68,46 @@
   .edge {
     display: none;
   }
-  /* The capsule, centred above the bottom edge. */
+  /* The bottom bar: tab icons at the left, search filling the rest, 16px from the edges. */
   .dock {
     position: fixed;
     z-index: var(--z-sticky);
-    right: 0;
+    right: max(var(--space-4), env(safe-area-inset-right));
     bottom: max(var(--space-4), env(safe-area-inset-bottom));
-    left: 0;
+    left: max(var(--space-4), env(safe-area-inset-left));
     display: flex;
-    justify-content: center;
-    gap: var(--float-gap);
+    gap: var(--space-2);
     pointer-events: none;
+  }
+  /* Same capsule as the tab bar: 44px of glass, the icon 12px in from the rounded end. */
+  .searchBar {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    height: var(--tabbar-height);
+    padding: 0 var(--space-4) 0 var(--space-3);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: var(--glass-regular-bg);
+    backdrop-filter: blur(var(--glass-regular-blur)) saturate(var(--glass-saturate));
+    box-shadow: var(--glass-rim), var(--shadow-3);
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: var(--text-callout);
+    text-align: left;
+    cursor: pointer;
+  }
+  .searchBar :global(svg) {
+    flex: none;
+    width: 20px;
+    height: 20px;
+  }
+  .searchBar span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .dock > * {
     pointer-events: auto;

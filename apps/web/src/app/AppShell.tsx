@@ -10,7 +10,16 @@ import {
   Text,
 } from '@obscura/ui';
 import { Link, Outlet, useNavigate, useRouterState } from '@tanstack/react-router';
-import { Folder, Image, LogOut, PanelLeftClose, PanelLeftOpen, Search, Users } from 'lucide-react';
+import {
+  Folder,
+  Image,
+  ImageSparkles,
+  LogOut,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Search,
+  Users,
+} from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { SearchContext } from '../features/search/context';
 import { SearchOverlay } from '../features/search/SearchOverlay';
@@ -107,11 +116,12 @@ export function AppShell() {
   const items = [
     { to: '/', icon: <Image />, label: t('nav.photos') },
     { to: '/albums', icon: <Folder />, label: t('nav.albums') },
+    { to: '/memories', icon: <ImageSparkles />, label: t('nav.memories') },
     { to: '/people', icon: <Users />, label: t('nav.people') },
   ] as const;
-  /** Phone: Photos and Albums in the capsule; search is at the top right of every screen, and
-   * people are one tap away from the search. */
-  const tabs = items.filter((item) => item.to === '/' || item.to === '/albums');
+  /** Phone: icons for Photos, Albums and Memories at the bottom left, search filling the rest of the
+   * bar (thumb reach); people are one tap away from the search. */
+  const tabs = items.filter((item) => item.to !== '/people');
   const online = useOnline();
   const signOut = () => logout.mutate(undefined, { onSuccess: () => navigate({ to: '/login' }) });
 
@@ -172,11 +182,21 @@ export function AppShell() {
           <div className={styles.dock}>
             <TabBar className={styles.tabBar} aria-label={t('nav.main')}>
               {tabs.map((item) => (
-                <TabBarItem key={item.to} icon={item.icon} label={item.label} active={pathname === item.to}>
+                <TabBarItem
+                  key={item.to}
+                  icon={item.icon}
+                  label={item.label}
+                  active={pathname === item.to}
+                  iconOnly
+                >
                   <Link to={item.to} />
                 </TabBarItem>
               ))}
             </TabBar>
+            <button type="button" className={styles.searchBar} onClick={openSearch}>
+              <Search aria-hidden />
+              <span>{t('nav.search')}</span>
+            </button>
           </div>
           <SearchOverlay open={searchOpen} onOpenChange={setSearchOpen} />
         </div>

@@ -50,20 +50,23 @@ export interface TabBarItemProps {
   icon: ReactNode;
   label: string;
   active?: boolean;
+  /** Icon alone, the label kept for screen readers and the tooltip: for a bar shared with search. */
+  iconOnly?: boolean;
   /** The link element, without children. */
   children: ReactElement;
 }
 
-export function TabBarItem({ icon, label, active, children }: TabBarItemProps) {
+export function TabBarItem({ icon, label, active, iconOnly, children }: TabBarItemProps) {
   return (
     <li className={styles.cell}>
       <Slot.Root
-        className={cx(styles.item, active && styles.active)}
+        className={cx(styles.item, iconOnly && styles.iconOnly, active && styles.active)}
+        title={iconOnly ? label : undefined}
         aria-current={active ? 'page' : undefined}
       >
         <Slot.Slottable>{children}</Slot.Slottable>
         {icon}
-        <span className={styles.label}>{label}</span>
+        <span className={cx(styles.label, iconOnly && styles.hidden)}>{label}</span>
       </Slot.Root>
     </li>
   );

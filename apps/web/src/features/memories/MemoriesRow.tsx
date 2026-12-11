@@ -1,3 +1,4 @@
+import type { Memory } from '@obscura/immich-adapter';
 import { Text } from '@obscura/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -16,26 +17,40 @@ export function MemoriesRow({ onOpen }: { onOpen: (id: string) => void }) {
         {t('memories.title')}
       </Text>
       <ul className={styles.cards}>
-        {memories.data.map((memory) => {
-          const cover = memory.assets[0];
-          return (
-            <li key={memory.id}>
-              <button
-                type="button"
-                className={styles.card}
-                data-seen={memory.seen || undefined}
-                onClick={() => onOpen(memory.id)}
-              >
-                {cover && <img src={immich.assetThumbnailUrl(cover.id, 'preview')} alt="" loading="lazy" />}
-                <span className={styles.caption}>
-                  <span className={styles.ago}>{t('memories.yearsAgo', { count: yearsAgo(memory) })}</span>
-                  <span className={styles.year}>{memory.year}</span>
-                </span>
-              </button>
-            </li>
-          );
-        })}
+        {memories.data.map((memory) => (
+          <li key={memory.id}>
+            <MemoryCard memory={memory} onOpen={onOpen} />
+          </li>
+        ))}
       </ul>
     </section>
+  );
+}
+
+/** A memory as a portrait story card: cover, "N years ago", the year. */
+export function MemoryCard({
+  memory,
+  onOpen,
+  className,
+}: {
+  memory: Memory;
+  onOpen: (id: string) => void;
+  className?: string | undefined;
+}) {
+  const { t } = useTranslation();
+  const cover = memory.assets[0];
+  return (
+    <button
+      type="button"
+      className={className ? `${styles.card} ${className}` : styles.card}
+      data-seen={memory.seen || undefined}
+      onClick={() => onOpen(memory.id)}
+    >
+      {cover && <img src={immich.assetThumbnailUrl(cover.id, 'preview')} alt="" loading="lazy" />}
+      <span className={styles.caption}>
+        <span className={styles.ago}>{t('memories.yearsAgo', { count: yearsAgo(memory) })}</span>
+        <span className={styles.year}>{memory.year}</span>
+      </span>
+    </button>
   );
 }

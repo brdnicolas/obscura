@@ -42,7 +42,9 @@ pnpm workspaces + Turborepo, TypeScript 6 strict. See `docs/ARCHITECTURE.md` and
   photos through `TimelineFilter.albumIds` (adapter: `/search/metadata`, v3.4 `filter` syntax). Rename = preview from
   `planRename`, then one `PATCH /albums/:id` per album.
   Album tiles are immersive (cover fills the tile, name inside); create/rename happen in place on a tile.
-- Memories (`src/features/memories/`): a row above the timeline, played as stories with `/?memory=<id>`.
+- Memories (`src/features/memories/`): a row above the timeline and their own page `/memories`, played as
+  stories with `?memory=<id>`. On phones the bottom bar is icon tabs (Photos, Albums, Souvenirs) at the left
+  and a search capsule filling the rest; the header search button is hidden there.
 - Search (`src/features/search/`): a liquid-glass overlay over the current screen (ui `DialogPalette`), opened
   by ⌘K, the search button at the top right of every header, or the sidebar (`useOpenSearch`). Text →
   Immich smart search (CLIP), shown by relevance (the viewer takes a `sequence`); filters alone →

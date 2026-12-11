@@ -71,7 +71,8 @@
     "pin": "Épingler la barre latérale",
     "unpin": "Masquer la barre latérale",
     "people": "Personnes",
-    "search": "Rechercher"
+    "search": "Rechercher",
+    "memories": "Souvenirs"
   },
   "photos": {
     "title": "Photos",
@@ -129,7 +130,10 @@
     "progress": "Progression du souvenir",
     "play": "Lecture",
     "pause": "Pause",
-    "close": "Fermer"
+    "close": "Fermer",
+    "empty": "Pas de souvenir aujourd’hui. Revenez demain.",
+    "loading": "Chargement des souvenirs",
+    "failed": "Impossible de charger les souvenirs."
   },
   "people": {
     "title": "Personnes",

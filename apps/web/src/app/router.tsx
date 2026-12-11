@@ -58,6 +58,16 @@ const albumsRoute = createRoute({
   component: lazyRouteComponent(() => import('../features/albums/AlbumsPage'), 'AlbumsPage'),
 });
 
+const memoriesRoute = createRoute({
+  getParentRoute: () => ownerRoute,
+  path: '/memories',
+  /** `?memory=<id>` plays a memory as stories; Back closes it. */
+  validateSearch: (search: Record<string, unknown>): { memory?: string } => ({
+    ...(typeof search.memory === 'string' && search.memory ? { memory: search.memory } : {}),
+  }),
+  component: lazyRouteComponent(() => import('../features/memories/MemoriesPage'), 'MemoriesPage'),
+});
+
 const peopleRoute = createRoute({
   getParentRoute: () => ownerRoute,
   path: '/people',
@@ -111,7 +121,7 @@ export const routeTree = rootRoute.addChildren([
   guestRoute,
   loginRoute,
   designRoute.addChildren([designCoverRoute, designDocRoute]),
-  ownerRoute.addChildren([photosRoute, albumsRoute, peopleRoute]),
+  ownerRoute.addChildren([photosRoute, albumsRoute, memoriesRoute, peopleRoute]),
 ]);
 
 export function createAppRouter(queryClient: QueryClient) {

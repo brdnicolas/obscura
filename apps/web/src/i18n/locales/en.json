@@ -71,7 +71,8 @@
     "pin": "Pin the sidebar",
     "unpin": "Hide the sidebar",
     "people": "People",
-    "search": "Search"
+    "search": "Search",
+    "memories": "Memories"
   },
   "photos": {
     "title": "Photos",
@@ -129,7 +130,10 @@
     "progress": "Memory progress",
     "play": "Play",
     "pause": "Pause",
-    "close": "Close"
+    "close": "Close",
+    "empty": "No memories today. Come back tomorrow.",
+    "loading": "Loading memories",
+    "failed": "Could not load memories."
   },
   "people": {
     "title": "People",

@@ -236,3 +236,11 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+/* Phones search from the bottom bar (AppShell); the header button is for computers. Guests have
+   neither: their page never renders it. */
+@media (max-width: 767px) {
+  .headerButton {
+    display: none;
+  }
+}

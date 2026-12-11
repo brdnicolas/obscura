@@ -184,3 +184,19 @@
   display: flex;
   gap: var(--space-1);
 }
+
+/* The Souvenirs page: the same cards, filling a grid (2 columns on phones). */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+  gap: var(--space-3);
+  list-style: none;
+}
+.gridCard {
+  width: 100%;
+}
+@media (max-width: 767px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

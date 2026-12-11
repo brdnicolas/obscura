@@ -62,4 +62,33 @@ describe('memories', () => {
     await screen.findByRole('button', { name: 'Photo, 12 avril 2024, Kyoto' });
     expect(screen.queryByRole('region', { name: 'Souvenirs' })).not.toBeInTheDocument();
   });
+
+  it('lists memories on their own page, reached from the bottom bar, and plays one there', async () => {
+    const user = userEvent.setup();
+    signedIn();
+    const { router } = renderApp('/');
+    const bar = await screen.findAllByRole('navigation', { name: 'Navigation principale' });
+    const tab = within(bar[bar.length - 1]!).getByRole('link', { name: 'Souvenirs' });
+    await user.click(tab);
+    await waitFor(() => expect(router.state.location.pathname).toBe('/memories'));
+    const grid = await screen.findByRole('list', { name: 'Souvenirs' });
+    await user.click(within(grid).getAllByRole('button', { name: /Il y a \d+ ans/ })[0]!);
+    await screen.findByRole('dialog', { name: 'Souvenir' });
+    expect(router.state.location.search).toMatchObject({ memory: 'mem1' });
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Souvenir' })).not.toBeInTheDocument());
+    expect(router.state.location.pathname).toBe('/memories');
+  });
+
+  it('opens search from the bottom bar', async () => {
+    const user = userEvent.setup();
+    signedIn();
+    renderApp('/memories');
+    await screen.findByRole('list', { name: 'Souvenirs' });
+    const bottom = screen
+      .getAllByRole('button', { name: 'Rechercher' })
+      .find((b) => b.tagName === 'BUTTON' && b.textContent === 'Rechercher');
+    await user.click(bottom!);
+    expect(await screen.findByRole('dialog', { name: /Rechercher/ })).toBeInTheDocument();
+  });
 });
