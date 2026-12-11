@@ -30,8 +30,11 @@ pnpm workspaces + Turborepo, TypeScript 6 strict. See `docs/ARCHITECTURE.md` and
 - `/design` (apps/web `src/features/design/`) is the design-system docs site: cover, Fondations,
   Composants, Motifs, ⌘K search. Add a page in `registry.ts` + `pages/<section>/`; build pages from
   `doc/Doc.tsx` (DocPage, DocSection, Demo with code, PropsTable, DoDont…). New ui component → new page.
-- Photos (`src/features/photos/`): `/` is the timeline. `layout.ts` lays out the square grid from month
-  counts only (pure, tested); `Timeline.tsx` virtualises it on the window. The viewer opens over the
+- Photos (`src/features/photos/`): `/` is the timeline. `layout.ts` lays out one continuous square grid
+  from month counts only (months flow into each other, a row holds segments of several months, 4
+  columns on phones; pure, tested); `Timeline.tsx` virtualises it on the window with a sticky month
+  pill. The scrubber shows on hover (desktop) or while scrolling (phone); years sit at their 1 January
+  (`yearMarks`). Sign-out on phones is `features/auth/AccountButton` in page headers. The viewer opens over the
   grid via `?asset=<id>` (lazy `viewer/Viewer.tsx`, ui `DialogFullscreen`); `/albums` lists albums.
 - Later: `packages/album-tree` (M4).
 
