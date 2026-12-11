@@ -69,3 +69,16 @@ textarea {
 .hide-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/*
+ * iOS zooms the page in when a field under 16px gets focus, and the zoom stays after.
+ * On touch screens and phone widths (the simulator has a mouse) every text field is 16px;
+ * the important beats the components' own sizes.
+ */
+@media (pointer: coarse), (max-width: 767px) {
+  input:not([type='checkbox'], [type='radio'], [type='file'], [type='range']),
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}

@@ -127,3 +127,7 @@ pnpm workspaces + Turborepo, TypeScript 6 strict. See `docs/ARCHITECTURE.md` and
   Measure with getBoundingClientRect before showing UI (see ADR 0009).
 - Design direction (owner): Apple/macOS + Trade Republic. Black base, neutral Apple greys, white
   capsule primary button, monochrome (white) accent. Rejected: warm/amber (V1), system blue (V2).
+- iOS Safari zooms the page when a text field under 16px gets focus, and the zoom stays: the page
+  then looks wider than the screen and header buttons slide off. `base.css` forces 16px fields on
+  touch screens and phone widths; keep it. Test iOS in the Simulator on `http://127.0.0.1` (Safari
+  refuses Secure cookies on localhost), and use a new port to skip an old service worker.
