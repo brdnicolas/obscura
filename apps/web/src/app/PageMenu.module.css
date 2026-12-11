@@ -8,4 +8,9 @@
   .desktopOnly {
     display: none;
   }
+  /* Top left of the header, like Photos on iOS; the page's own button stays on the right. */
+  .phoneOnly {
+    order: -1;
+    margin-right: auto;
+  }
 }

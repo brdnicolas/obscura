@@ -34,7 +34,7 @@ pnpm workspaces + Turborepo, TypeScript 6 strict. See `docs/ARCHITECTURE.md` and
   from month counts only (months flow into each other, a row holds segments of several months, 4
   columns on phones; pure, tested); `Timeline.tsx` virtualises it on the window with a sticky month
   pill. The scrubber shows on hover (desktop) or while scrolling (phone); years sit at their 1 January
-  (`yearMarks`). On phones a header holds two 40px buttons: the page's own action and a "…" (`app/PageMenu.tsx`) with the page's items (layout, folder actions), Import and Sign out; computer-only buttons take `desktopOnly` (`app/responsive.ts`). The bottom dock stays tabs + search. The viewer opens over the
+  (`yearMarks`). On phones a header holds two 40px buttons: a "…" at the top left (`app/PageMenu.tsx`) with the page's items (layout, folder actions), Import and Sign out, and the page's own action at the right; computer-only buttons take `desktopOnly` (`app/responsive.ts`). The bottom dock stays tabs + search, 56px tall on phones (`--tabbar-height`). The viewer opens over the
   grid via `?asset=<id>` (lazy `viewer/Viewer.tsx`, ui `DialogFullscreen`). `PhotoLibrary` is the grid +
   header + selection + viewer for any `TimelineFilter` (Photos passes none, album folders pass `albumIds`).
 - Albums (`src/features/albums/`): `/albums?path=Voyages/Japon`. `packages/album-tree` (pure,

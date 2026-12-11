@@ -85,9 +85,9 @@
     min-width: 0;
     display: flex;
     align-items: center;
-    gap: var(--space-2);
+    gap: var(--space-3);
     height: var(--tabbar-height);
-    padding: 0 var(--space-4) 0 var(--space-3);
+    padding: 0 var(--space-5) 0 var(--space-4); /* 24px icon: 16px from the edge all round */
     border: 0;
     border-radius: var(--radius-pill);
     background: var(--glass-regular-bg);
@@ -95,14 +95,14 @@
     box-shadow: var(--glass-rim), var(--shadow-3);
     color: var(--text-secondary);
     font: inherit;
-    font-size: var(--text-callout);
+    font-size: var(--text-body);
     text-align: left;
     cursor: pointer;
   }
   .searchBar :global(svg) {
     flex: none;
-    width: 20px;
-    height: 20px;
+    width: 24px;
+    height: 24px;
   }
   .searchBar span {
     overflow: hidden;

@@ -138,3 +138,10 @@
     --duration-slow: 0ms;
   }
 }
+
+/* Phones: a thumb-sized bottom bar (48px items + 4px inset). */
+@media (max-width: 767px) {
+  :root {
+    --tabbar-height: 56px;
+  }
+}
