@@ -8,9 +8,42 @@
   flex: none;
   align-items: center;
   gap: var(--space-3);
-  height: 60px;
-  padding: 0 var(--space-4);
+  min-height: 60px;
+  padding: var(--space-3) var(--space-4);
   border-bottom: 1px solid rgb(255 255 255 / 0.08);
+}
+/* Tokens and the field share one wrapping line, like Photos on iPhone. */
+.tokens {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.token {
+  max-width: 100%;
+  padding-right: var(--space-1);
+}
+.tokenRemove {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-left: var(--space-1);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.tokenRemove:hover {
+  background: rgb(0 0 0 / 0.1);
+}
+.tokenRemove svg {
+  width: 14px;
+  height: 14px;
 }
 .fieldIcon {
   flex: none;
@@ -20,7 +53,8 @@
 }
 .field {
   flex: 1;
-  min-width: 0;
+  min-width: 120px;
+  height: 36px;
   border: 0;
   outline: none;
   background: none;
@@ -69,6 +103,48 @@
   overflow-y: auto;
   padding: var(--space-4);
   overscroll-behavior: contain;
+}
+/* Suggestions: one line each, icon, value, and what it is (Apple's search list). The rows bleed to
+   the panel edge on hover; their content stays on the 16px line. */
+.suggestions {
+  display: grid;
+  margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) 0;
+  list-style: none;
+}
+.suggestion {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: 40px;
+  padding: 0 var(--space-2);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.activeSuggestion {
+  background: var(--fill-hover);
+}
+.suggestionIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  /* Same 20px column as the field's magnifier: icons and text line up with it. */
+  width: 20px;
+  color: var(--text-secondary);
+}
+.suggestionIcon svg {
+  width: 20px;
+  height: 20px;
+}
+.suggestionLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.suggestionDetail {
+  flex: none;
+  margin-left: auto;
+  color: var(--text-tertiary);
+  font-size: var(--text-footnote);
 }
 .chips {
   display: flex;

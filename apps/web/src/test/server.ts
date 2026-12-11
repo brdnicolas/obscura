@@ -252,9 +252,17 @@ export function bffHandlers({
     }),
     http.post('*/api/search/metadata', async ({ request }) => search((await request.json()) as SearchBody)),
     http.post('*/api/search/smart', async ({ request }) => search((await request.json()) as SearchBody)),
-    http.get('*/api/search/suggestions', () =>
-      guard(() => HttpResponse.json([...new Set(all.flatMap((a) => (a.city ? [a.city] : [])))])),
+    // Only cities are known in the fake library: other fields (country, camera…) have no values.
+    http.get('*/api/search/suggestions', ({ request }) =>
+      guard(() =>
+        HttpResponse.json(
+          new URL(request.url).searchParams.get('type') === 'city'
+            ? [...new Set(all.flatMap((a) => (a.city ? [a.city] : [])))]
+            : [],
+        ),
+      ),
     ),
+    http.get('*/api/tags', () => guard(() => HttpResponse.json([]))),
     http.get('*/api/people', () =>
       guard(() =>
         HttpResponse.json({ people: peopleList, total: peopleList.length, hidden: 0, hasNextPage: false }),

@@ -84,6 +84,55 @@ describe('search', () => {
 });
 
 describe('places', () => {
+  it('turns every field into the v3.4 filter syntax', async () => {
+    const { fetch, bodies } = searchFetch([[]]);
+    const immich = createImmichClient({ baseUrl: 'http://bff/api', fetch });
+    await immich.findAssets({
+      state: 'Savoie',
+      country: 'France',
+      make: 'Apple',
+      model: 'iPhone 15 Pro',
+      lensModel: '24mm',
+      tagIds: ['t1'],
+      takenAfter: '2024-06-01T00:00:00.000Z',
+      takenBefore: '2024-07-01T00:00:00.000Z',
+      isMotion: true,
+      text: 'menu',
+      fileName: 'IMG_12',
+    });
+    expect(bodies[0]!.filter).toMatchObject({
+      state: { eq: 'Savoie' },
+      country: { eq: 'France' },
+      make: { eq: 'Apple' },
+      model: { eq: 'iPhone 15 Pro' },
+      lensModel: { eq: '24mm' },
+      tagIds: { all: ['t1'] },
+      takenAt: { gte: '2024-06-01T00:00:00.000Z', lt: '2024-07-01T00:00:00.000Z' },
+      isMotion: { eq: true },
+      ocr: { matches: 'menu' },
+      originalFileName: { like: '%IMG_12%' },
+    });
+  });
+
+  it('lists the values of a field and the tags', async () => {
+    const fake = fakeFetch({
+      'GET /api/search/suggestions': { body: ['Sony', 'Apple', '', 'Apple'] },
+      'GET /api/tags': {
+        body: [
+          { id: 't2', name: 'Été', value: 'Voyage/Été', createdAt: '', updatedAt: '' },
+          { id: 't1', name: 'Amis', value: 'Amis', createdAt: '', updatedAt: '' },
+        ],
+      },
+    });
+    const immich = createImmichClient({ baseUrl: 'http://bff/api', fetch: fake.fetch });
+    expect(await immich.listValues('make')).toEqual(['Apple', 'Sony']);
+    expect(new URL(fake.calls[0]!.url).searchParams.get('type')).toBe('camera-make');
+    expect(await immich.listTags()).toEqual([
+      { id: 't1', name: 'Amis' },
+      { id: 't2', name: 'Voyage/Été' },
+    ]);
+  });
+
   it('lists the library’s cities, sorted', async () => {
     const fake = fakeFetch({ 'GET /api/search/suggestions': { body: ['Saint-Malo', 'Kyoto', '', 'Évian'] } });
     const immich = createImmichClient({ baseUrl: 'http://bff/api', fetch: fake.fetch });

@@ -46,7 +46,9 @@ pnpm workspaces + Turborepo, TypeScript 6 strict. See `docs/ARCHITECTURE.md` and
 - Search (`src/features/search/`): a liquid-glass overlay over the current screen (ui `DialogPalette`), opened
   by ⌘K, the search button at the top right of every header, or the sidebar (`useOpenSearch`). Text →
   Immich smart search (CLIP), shown by relevance (the viewer takes a `sequence`); filters alone →
-  metadata search, newest first. No route: the overlay keeps its own state. People
+  metadata search, newest first. No route: the overlay keeps its own state. Typing suggests every field
+  Immich can search (people, places, albums, dates, cameras, tags, types, OCR text, file name; pure
+  `criteria.ts`); a picked suggestion becomes a token (`Criterion`) mapped to `TimelineFilter`. People
   (`src/features/people/`): `/people`, `?id=` = their photos (timeline `personId`), the title names the face.
 
 ## Commands

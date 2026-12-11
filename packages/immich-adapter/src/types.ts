@@ -41,7 +41,32 @@ export interface TimelineFilter {
   /** Natural-language (CLIP) search: the most relevant results, shown by date. */
   query?: string;
   city?: string;
+  state?: string;
+  country?: string;
+  /** Camera maker, model and lens, as Immich reads them from EXIF. */
+  make?: string;
+  model?: string;
+  lensModel?: string;
+  tagIds?: string[];
+  /** Taken in [takenAfter, takenBefore): ISO timestamps. */
+  takenAfter?: string;
+  takenBefore?: string;
+  /** Live Photos and other motion photos. */
+  isMotion?: boolean;
+  /** Text Immich read in the photo (OCR). */
+  text?: string;
+  /** Part of the original file name. */
+  fileName?: string;
   kind?: AssetKind;
+}
+
+/** Values Immich knows for a field, to suggest while typing. */
+export type SearchField = 'country' | 'state' | 'city' | 'make' | 'model' | 'lensModel';
+
+export interface Tag {
+  id: string;
+  /** Full path, "Voyage/Été". */
+  name: string;
 }
 
 /** A face Immich recognised. `name` is empty until someone names it. */

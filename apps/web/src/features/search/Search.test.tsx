@@ -17,7 +17,7 @@ describe('search overlay', () => {
     await screen.findByRole('list', { name: 'Albums' }, { timeout: 4000 });
     await user.keyboard('{Meta>}k{/Meta}');
     expect(await palette()).toBeInTheDocument();
-    expect(screen.getByRole('searchbox', { name: 'Rechercher dans vos photos' })).toHaveFocus();
+    expect(screen.getByRole('combobox', { name: 'Rechercher dans vos photos' })).toHaveFocus();
     expect(router.state.location.pathname).toBe('/albums');
     await user.keyboard('{Escape}');
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
@@ -39,7 +39,7 @@ describe('search overlay', () => {
     await screen.findByRole('heading', { name: 'Photos', level: 1 });
     await user.keyboard('{Meta>}k{/Meta}');
     await palette();
-    await user.type(screen.getByRole('searchbox'), 'temple{Enter}');
+    await user.type(screen.getByRole('combobox'), 'temple{Enter}');
     await waitFor(() => expect(tiles()).toHaveLength(2));
     expect(screen.getByText('Meilleurs résultats')).toBeInTheDocument();
     await user.click(tiles()[0]!);
@@ -82,7 +82,29 @@ describe('search overlay', () => {
     expect(screen.getByText('Aucun lieu')).toBeInTheDocument();
     await user.clear(field);
     await user.keyboard('par{Enter}');
-    expect(await screen.findByRole('button', { name: 'Paris' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Retirer Paris' })).toBeInTheDocument();
     await waitFor(() => expect(tiles()).toHaveLength(1));
+  });
+
+  it('suggests a place while typing and turns it into a token', async () => {
+    const user = userEvent.setup();
+    signedIn();
+    renderApp('/');
+    await screen.findByRole('heading', { name: 'Photos', level: 1 });
+    await user.keyboard('{Meta>}k{/Meta}');
+    await palette();
+    await user.type(screen.getByRole('combobox'), 'tok');
+    const list = await screen.findByRole('listbox', { name: 'Suggestions' });
+    const options = within(list).getAllByRole('option');
+    expect(options[0]).toHaveTextContent('Tokyo');
+    // The words are always offered as text inside the photos and as a file name.
+    expect(within(list).getAllByRole('option', { name: /« tok »/ })).toHaveLength(2);
+    await user.keyboard('{ArrowDown}{Enter}');
+    expect(await screen.findByRole('button', { name: 'Retirer Tokyo' })).toBeInTheDocument();
+    expect(screen.getByRole('combobox')).toHaveValue('');
+    await waitFor(() => expect(tiles()).toHaveLength(1));
+    // Backspace in the empty field removes the last token.
+    await user.keyboard('{Backspace}');
+    expect(screen.queryByRole('button', { name: 'Retirer Tokyo' })).not.toBeInTheDocument();
   });
 });

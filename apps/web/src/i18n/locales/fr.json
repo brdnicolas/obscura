@@ -145,13 +145,10 @@
     "title": "Rechercher",
     "placeholder": "Rechercher dans vos photos",
     "filters": "Filtres",
-    "photos": "Photos",
-    "videos": "Vidéos",
-    "favorites": "Favoris",
     "place": "Lieu",
     "people": "Personnes",
     "allPeople": "Tout voir",
-    "hint": "Décrivez ce que vous cherchez, en langage naturel : « coucher de soleil sur la plage », « chien dans la neige ». Ajoutez des personnes, un lieu ou un type pour affiner.",
+    "hint": "Décrivez ce que vous cherchez en langage naturel (« coucher de soleil sur la plage »), ou tapez un nom, un lieu, un album, une date, un appareil : les suggestions s’affichent au fil de la frappe.",
     "noResult": "Aucune photo ne correspond.",
     "searching": "Recherche en cours",
     "failed": "La recherche a échoué.",
@@ -164,6 +161,29 @@
     "close": "Fermer la recherche",
     "cancel": "Annuler",
     "findPlace": "Chercher un lieu",
-    "noPlace": "Aucun lieu"
+    "noPlace": "Aucun lieu",
+    "suggestions": "Suggestions",
+    "remove": "Retirer {{name}}",
+    "type": {
+      "image": "Photos",
+      "video": "Vidéos",
+      "motion": "Live Photos",
+      "favorite": "Favoris"
+    },
+    "kind": {
+      "person": "Personne",
+      "city": "Ville",
+      "state": "Région",
+      "country": "Pays",
+      "make": "Marque",
+      "model": "Appareil",
+      "lensModel": "Objectif",
+      "album": "Album",
+      "tag": "Mot-clé",
+      "date": "Date",
+      "type": "Type",
+      "text": "Texte dans les photos",
+      "file": "Nom de fichier"
+    }
   }
 }

@@ -8,6 +8,8 @@ export type {
   AssetKind,
   Memory,
   Person,
+  SearchField,
+  Tag,
   PersonRef,
   ServerVersion,
   ThumbnailSize,

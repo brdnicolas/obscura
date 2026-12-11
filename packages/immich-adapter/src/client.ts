@@ -7,6 +7,7 @@ import {
   deleteAssets,
   getAllAlbums,
   getAllPeople,
+  getAllTags,
   getAssetInfo,
   getSearchSuggestions,
   getServerVersion,
@@ -29,7 +30,9 @@ import type {
   AssetDetails,
   Memory,
   Person,
+  SearchField,
   ServerVersion,
+  Tag,
   ThumbnailSize,
   TimelineAsset,
   TimelineFilter,
@@ -59,6 +62,15 @@ const SEARCH_CACHE_MS = 30_000;
  * Creates a client bound to one Immich endpoint. Options are passed on every call instead of
  * mutating the SDK's global defaults, so several clients can coexist (owner, guest, tests).
  */
+const SUGGESTION: Record<SearchField, SearchSuggestionType> = {
+  country: SearchSuggestionType.Country,
+  state: SearchSuggestionType.State,
+  city: SearchSuggestionType.City,
+  make: SearchSuggestionType.CameraMake,
+  model: SearchSuggestionType.CameraModel,
+  lensModel: SearchSuggestionType.CameraLensModel,
+};
+
 export function createImmichClient(options: ImmichClientOptions) {
   const baseUrl = options.baseUrl.replace(/\/+$/, '');
   const now = options.now ?? Date.now;
@@ -84,6 +96,23 @@ export function createImmichClient(options: ImmichClientOptions) {
       ...(filter.personIds?.length ? { personIds: { all: filter.personIds } } : {}),
       ...(filter.personId ? { personIds: { all: [filter.personId] } } : {}),
       ...(filter.city ? { city: { eq: filter.city } } : {}),
+      ...(filter.state ? { state: { eq: filter.state } } : {}),
+      ...(filter.country ? { country: { eq: filter.country } } : {}),
+      ...(filter.make ? { make: { eq: filter.make } } : {}),
+      ...(filter.model ? { model: { eq: filter.model } } : {}),
+      ...(filter.lensModel ? { lensModel: { eq: filter.lensModel } } : {}),
+      ...(filter.tagIds?.length ? { tagIds: { all: filter.tagIds } } : {}),
+      ...(filter.takenAfter || filter.takenBefore
+        ? {
+            takenAt: {
+              ...(filter.takenAfter ? { gte: filter.takenAfter } : {}),
+              ...(filter.takenBefore ? { lt: filter.takenBefore } : {}),
+            },
+          }
+        : {}),
+      ...(filter.isMotion ? { isMotion: { eq: true } } : {}),
+      ...(filter.text ? { ocr: { matches: filter.text } } : {}),
+      ...(filter.fileName ? { originalFileName: { like: `%${filter.fileName}%` } } : {}),
       ...(filter.kind
         ? { type: { eq: filter.kind === 'video' ? AssetTypeEnum.Video : AssetTypeEnum.Image } }
         : {}),
@@ -93,7 +122,9 @@ export function createImmichClient(options: ImmichClientOptions) {
 
   /** Filters the timeline buckets cannot answer: read through search instead. */
   function needsSearch(filter: TimelineFilter): boolean {
-    return Boolean(filter.albumIds || filter.personIds?.length || filter.query || filter.city || filter.kind);
+    // Favourite, album and person are bucket parameters; anything else needs search.
+    const bucketFields = new Set(['isFavorite', 'albumId', 'personId']);
+    return Object.entries(filter).some(([key, value]) => !bucketFields.has(key) && value !== undefined);
   }
 
   /**
@@ -188,10 +219,20 @@ export function createImmichClient(options: ImmichClientOptions) {
 
     /** Cities that appear in the library, for the place filter. */
     async listCities(): Promise<string[]> {
-      const cities = await call(() =>
-        getSearchSuggestions({ $type: SearchSuggestionType.City }, requestOpts()),
-      );
-      return cities.filter(Boolean).sort((a, b) => a.localeCompare(b, 'fr'));
+      return this.listValues('city');
+    },
+
+    /** Every value Immich knows for a field (places, cameras, lenses), sorted. */
+    async listValues(field: SearchField): Promise<string[]> {
+      const values = await call(() => getSearchSuggestions({ $type: SUGGESTION[field] }, requestOpts()));
+      return [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr'));
+    },
+
+    async listTags(): Promise<Tag[]> {
+      const tags = await call(() => getAllTags(requestOpts()));
+      return tags
+        .map((t) => ({ id: t.id, name: t.value || t.name }))
+        .sort((a, b) => a.name.localeCompare(b.name, 'fr'));
     },
 
     /**

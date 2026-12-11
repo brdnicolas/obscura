@@ -145,13 +145,10 @@
     "title": "Search",
     "placeholder": "Search your photos",
     "filters": "Filters",
-    "photos": "Photos",
-    "videos": "Videos",
-    "favorites": "Favourites",
     "place": "Place",
     "people": "People",
     "allPeople": "See all",
-    "hint": "Describe what you are looking for, in plain words: “sunset on the beach”, “dog in the snow”. Add people, a place or a type to narrow it down.",
+    "hint": "Describe what you are looking for in plain words (\"sunset on the beach\"), or type a name, place, album, date or camera: suggestions show as you type.",
     "noResult": "No photo matches.",
     "searching": "Searching",
     "failed": "Search failed.",
@@ -164,6 +161,29 @@
     "close": "Close search",
     "cancel": "Cancel",
     "findPlace": "Find a place",
-    "noPlace": "No place"
+    "noPlace": "No place",
+    "suggestions": "Suggestions",
+    "remove": "Remove {{name}}",
+    "type": {
+      "image": "Photos",
+      "video": "Videos",
+      "motion": "Live Photos",
+      "favorite": "Favourites"
+    },
+    "kind": {
+      "person": "Person",
+      "city": "City",
+      "state": "Region",
+      "country": "Country",
+      "make": "Make",
+      "model": "Camera",
+      "lensModel": "Lens",
+      "album": "Album",
+      "tag": "Tag",
+      "date": "Date",
+      "type": "Type",
+      "text": "Text in photos",
+      "file": "File name"
+    }
   }
 }
