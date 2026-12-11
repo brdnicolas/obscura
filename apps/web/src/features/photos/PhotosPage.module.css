@@ -61,6 +61,19 @@
   .actions {
     justify-content: flex-end;
   }
+  /* Thumb-sized: 40px buttons on phones (32px on a computer). */
+  .actions > button {
+    height: 40px;
+    min-width: 40px;
+  }
+  .actions > button:not([aria-label]) {
+    padding: 0 var(--space-4);
+    font-size: var(--text-body);
+  }
+  .actions > button :global(svg) {
+    width: 20px;
+    height: 20px;
+  }
   .title {
     font-size: var(--text-title);
   }

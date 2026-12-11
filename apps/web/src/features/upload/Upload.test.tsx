@@ -28,7 +28,10 @@ describe('import', () => {
     const mutations = setup([sha1('already here')]);
     renderApp('/');
     await screen.findByRole('heading', { name: 'Photos', level: 1 });
-    await user.click(screen.getByRole('button', { name: 'Importer des photos' }));
+    // One in the header (computer), one in the dock (phone): both open the picker.
+    const [header, dock] = screen.getAllByRole('button', { name: 'Importer des photos' });
+    expect(dock).toBeDefined();
+    await user.click(header!);
     await user.upload(screen.getByTestId('upload-input'), [
       photo('a.jpg'),
       photo('b.jpg'),

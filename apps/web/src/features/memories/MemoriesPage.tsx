@@ -3,7 +3,6 @@ import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useRouter, useSearch } from '@tanstack/react-router';
 import { Suspense, lazy, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AccountButton } from '../auth/AccountButton';
 import page from '../photos/PhotosPage.module.css';
 import { SearchButton } from '../search/SearchButton';
 import { MemoryCard } from './MemoriesRow';
@@ -42,7 +41,6 @@ export function MemoriesPage() {
         </div>
         <div className={page.actions}>
           <SearchButton />
-          <AccountButton />
         </div>
       </header>
       {memories.isPending ? (

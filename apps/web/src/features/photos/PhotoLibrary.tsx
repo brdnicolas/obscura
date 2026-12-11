@@ -18,7 +18,6 @@ import { useTranslation } from 'react-i18next';
 import styles from './PhotosPage.module.css';
 import { monthLabel, monthPlaces } from './format';
 import { loadedAssets, monthQuery, monthsQuery, useSetFavorite, useTrash } from './queries';
-import { AccountButton } from '../auth/AccountButton';
 import { SearchButton } from '../search/SearchButton';
 import { UploadButton } from '../upload/UploadButton';
 import { SelectionBar } from './SelectionBar';
@@ -207,7 +206,6 @@ export function PhotoLibrary({
             <>
               <UploadButton />
               <SearchButton />
-              <AccountButton />
             </>
           )}
         </div>

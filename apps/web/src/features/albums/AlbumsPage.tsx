@@ -6,7 +6,6 @@ import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import { FolderPlus, MoreHorizontal, Pencil, Plus, Share } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AccountButton } from '../auth/AccountButton';
 import { SearchButton } from '../search/SearchButton';
 import { UploadButton } from '../upload/UploadButton';
 import { PhotoLibrary } from '../photos/PhotoLibrary';
@@ -78,7 +77,6 @@ function Shell({
           {actions}
           <UploadButton />
           <SearchButton />
-          <AccountButton />
         </div>
       </header>
       {children}

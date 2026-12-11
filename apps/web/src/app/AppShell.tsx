@@ -27,6 +27,7 @@ import { UploadProvider } from '../features/upload/UploadProvider';
 import { useTranslation } from 'react-i18next';
 import { useLogout } from '../features/auth/queries';
 import { useOnline } from '../lib/pwa';
+import { DockUploadButton } from '../features/upload/UploadButton';
 import styles from './AppShell.module.css';
 
 const SIDEBAR_KEY = 'obscura.sidebar';
@@ -197,6 +198,7 @@ export function AppShell() {
               <Search aria-hidden />
               <span>{t('nav.search')}</span>
             </button>
+            <DockUploadButton className={styles.dockButton} />
           </div>
           <SearchOverlay open={searchOpen} onOpenChange={setSearchOpen} />
         </div>
