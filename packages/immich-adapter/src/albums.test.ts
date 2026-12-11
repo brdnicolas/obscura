@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createImmichClient } from './client.js';
-import { fakeFetch } from './test-utils.js';
+import { asset, fakeFetch, searchFetch } from './test-utils.js';
 
 const album = {
   id: 'a1',
@@ -12,42 +12,6 @@ const album = {
   shared: false,
   hasSharedLink: false,
 };
-
-const asset = (id: string, localDateTime: string, extra: Record<string, unknown> = {}) => ({
-  id,
-  type: 'IMAGE',
-  localDateTime,
-  thumbhash: null,
-  width: 4000,
-  height: 3000,
-  isFavorite: false,
-  duration: null,
-  livePhotoVideoId: null,
-  ...extra,
-});
-
-/** Answers search pages in order, recording each request body. */
-function searchFetch(pages: unknown[][]) {
-  const bodies: Record<string, unknown>[] = [];
-  const fetch = (async (input: string | URL | Request, init?: RequestInit) => {
-    const request = new Request(input, init);
-    bodies.push((await request.json()) as Record<string, unknown>);
-    const index = bodies.length - 1;
-    const items = pages[index] ?? [];
-    return Response.json({
-      albums: { count: 0, items: [], facets: [], total: 0, nextPage: null },
-      assets: {
-        count: items.length,
-        items,
-        facets: [],
-        total: 0,
-        nextPage: null,
-        nextCursor: index < pages.length - 1 ? `c${index + 1}` : null,
-      },
-    });
-  }) as typeof globalThis.fetch;
-  return { fetch, bodies };
-}
 
 describe('albums', () => {
   it('creates and renames albums by name', async () => {

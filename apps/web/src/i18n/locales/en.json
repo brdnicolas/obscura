@@ -68,7 +68,9 @@
     "main": "Main navigation",
     "photos": "Photos",
     "pin": "Pin the sidebar",
-    "unpin": "Hide the sidebar"
+    "unpin": "Hide the sidebar",
+    "people": "People",
+    "search": "Search"
   },
   "photos": {
     "title": "Photos",
@@ -115,5 +117,48 @@
     "unnamed": "Unnamed",
     "loading": "Loading…",
     "error": "Couldn’t load the details."
+  },
+  "memories": {
+    "title": "Memories",
+    "player": "Memory",
+    "yearsAgo_one": "{{count}} year ago",
+    "yearsAgo_other": "{{count}} years ago",
+    "previous": "Previous",
+    "next": "Next",
+    "progress": "Memory progress",
+    "play": "Play",
+    "pause": "Pause",
+    "close": "Close"
+  },
+  "people": {
+    "title": "People",
+    "loading": "Loading people",
+    "failed": "Could not load people.",
+    "empty": "No faces recognised yet. Immich detects them after photos are imported.",
+    "unnamed": "Unnamed",
+    "addName": "Add a name",
+    "rename": "Rename",
+    "nameLabel": "Person’s name",
+    "namePlaceholder": "Name"
+  },
+  "search": {
+    "title": "Search",
+    "placeholder": "Search your photos",
+    "filters": "Filters",
+    "photos": "Photos",
+    "videos": "Videos",
+    "favorites": "Favourites",
+    "place": "Place",
+    "people": "People",
+    "allPeople": "See all",
+    "hint": "Describe what you are looking for, in plain words: “sunset on the beach”, “dog in the snow”. Add people, a place or a type to narrow it down.",
+    "noResult": "No photo matches.",
+    "searching": "Searching",
+    "failed": "Search failed.",
+    "count_one": "{{count}} result",
+    "count_other": "{{count}} results",
+    "results": "Results",
+    "more": "Show more",
+    "best": "Best matches"
   }
 }

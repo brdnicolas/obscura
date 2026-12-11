@@ -39,9 +39,11 @@ const ownerRoute = createRoute({
 const photosRoute = createRoute({
   getParentRoute: () => ownerRoute,
   path: '/',
-  /** `?asset=<id>` opens the viewer over the grid, so Back closes it and links can be shared. */
-  validateSearch: (search: Record<string, unknown>): { asset?: string } =>
-    typeof search.asset === 'string' ? { asset: search.asset } : {},
+  /** `?asset=<id>` opens the viewer over the grid, `?memory=<id>` plays a memory: Back closes both. */
+  validateSearch: (search: Record<string, unknown>): { asset?: string; memory?: string } => ({
+    ...(typeof search.asset === 'string' ? { asset: search.asset } : {}),
+    ...(typeof search.memory === 'string' ? { memory: search.memory } : {}),
+  }),
   component: lazyRouteComponent(() => import('../features/photos/PhotosPage'), 'PhotosPage'),
 });
 
@@ -54,6 +56,45 @@ const albumsRoute = createRoute({
     ...(typeof search.asset === 'string' ? { asset: search.asset } : {}),
   }),
   component: lazyRouteComponent(() => import('../features/albums/AlbumsPage'), 'AlbumsPage'),
+});
+
+const peopleRoute = createRoute({
+  getParentRoute: () => ownerRoute,
+  path: '/people',
+  /** `?id=<person>` opens one person's photos. */
+  validateSearch: (search: Record<string, unknown>): { id?: string; asset?: string } => ({
+    ...(typeof search.id === 'string' && search.id ? { id: search.id } : {}),
+    ...(typeof search.asset === 'string' ? { asset: search.asset } : {}),
+  }),
+  component: lazyRouteComponent(() => import('../features/people/PeoplePage'), 'PeoplePage'),
+});
+
+const text = (value: unknown) => (typeof value === 'string' && value ? value : undefined);
+
+const searchRoute = createRoute({
+  getParentRoute: () => ownerRoute,
+  path: '/search',
+  /** Every criterion lives in the URL: a search can be bookmarked, and Back undoes it. */
+  validateSearch: (search: Record<string, unknown>) => {
+    const kind = search.kind === 'image' || search.kind === 'video' ? search.kind : undefined;
+    const values = {
+      q: text(search.q),
+      people: text(search.people),
+      city: text(search.city),
+      kind,
+      fav: search.fav === true || search.fav === 'true' ? true : undefined,
+      asset: text(search.asset),
+    };
+    return Object.fromEntries(Object.entries(values).filter(([, v]) => v !== undefined)) as {
+      q?: string;
+      people?: string;
+      city?: string;
+      kind?: 'image' | 'video';
+      fav?: boolean;
+      asset?: string;
+    };
+  },
+  component: lazyRouteComponent(() => import('../features/search/SearchPage'), 'SearchPage'),
 });
 
 /** Design-system docs. Open in development; owner-only in production. */
@@ -87,7 +128,7 @@ const designDocRoute = createRoute({
 export const routeTree = rootRoute.addChildren([
   loginRoute,
   designRoute.addChildren([designCoverRoute, designDocRoute]),
-  ownerRoute.addChildren([photosRoute, albumsRoute]),
+  ownerRoute.addChildren([photosRoute, albumsRoute, peopleRoute, searchRoute]),
 ]);
 
 export function createAppRouter(queryClient: QueryClient) {

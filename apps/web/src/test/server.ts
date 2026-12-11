@@ -6,16 +6,29 @@ export const PASSWORD = 'secret-password';
 /** Mocks the BFF (and, through it, Immich) for component and route tests. */
 const DEFAULT_ALBUMS = [album('a2', 'Voyages/Japon/Tokyo', 12, 'cover-2'), album('a1', 'Famille', 1, null)];
 
+/** People Immich recognised in the fake library: Léa is named, the other face is not yet. */
+export const LEA = '11111111-1111-4111-8111-111111111111';
+export const SAM = '22222222-2222-4222-8222-222222222222';
+const DEFAULT_PEOPLE = [
+  { id: LEA, name: 'Léa', isFavorite: false, isHidden: false, thumbnailPath: '', updatedAt: '' },
+  { id: SAM, name: '', isFavorite: false, isHidden: false, thumbnailPath: '', updatedAt: '' },
+];
+
 /** Two months of fake library, newest first: April 2024 (3 assets, one video) and March 2024 (2). */
 export const LIBRARY = {
   '2024-04-01': [
-    asset('p3', '2024-04-12T10:42:00', { city: 'Kyoto', isFavorite: true }),
-    asset('v2', '2024-04-11T08:00:00', { city: 'Kyoto', isImage: false, duration: 12_000 }),
-    asset('p1', '2024-04-03T09:00:00', { city: 'Tokyo' }),
+    asset('p3', '2024-04-12T10:42:00', { city: 'Kyoto', isFavorite: true, people: [LEA], caption: 'temple' }),
+    asset('v2', '2024-04-11T08:00:00', {
+      city: 'Kyoto',
+      isImage: false,
+      duration: 12_000,
+      caption: 'temple',
+    }),
+    asset('p1', '2024-04-03T09:00:00', { city: 'Tokyo', people: [LEA, SAM] }),
   ],
   '2024-03-01': [
     asset('m2', '2024-03-20T18:00:00', {}),
-    asset('m1', '2024-03-02T12:00:00', { city: 'Paris' }),
+    asset('m1', '2024-03-02T12:00:00', { city: 'Paris', caption: 'neige' }),
   ],
 } as const;
 
@@ -26,6 +39,9 @@ interface FakeAsset {
   isFavorite?: boolean;
   isImage?: boolean;
   duration?: number;
+  people?: string[];
+  /** Words a natural-language search finds this asset with. */
+  caption?: string;
 }
 
 function asset(id: string, takenAt: string, extra: Omit<FakeAsset, 'id' | 'takenAt'>): FakeAsset {
@@ -64,6 +80,37 @@ interface BffOptions {
   onMutation?: (method: string, body: unknown) => void;
   /** Simulates a session that expired on the BFF while the front still thinks it is valid. */
   sessionExpired?: boolean;
+  people?: typeof DEFAULT_PEOPLE;
+  /** Today's memories: year and asset ids. */
+  memories?: { id: string; year: number; assets: string[]; seen?: boolean }[];
+}
+
+interface SearchBody {
+  query?: string;
+  filter?: {
+    albumIds?: { any?: string[] };
+    personIds?: { all?: string[] };
+    city?: { eq?: string };
+    type?: { eq?: string };
+    isFavorite?: { eq?: boolean };
+  };
+  visibility?: unknown;
+  order?: unknown;
+}
+
+function assetDto(a: FakeAsset) {
+  return {
+    id: a.id,
+    type: a.isImage === false ? 'VIDEO' : 'IMAGE',
+    localDateTime: `${a.takenAt}.000Z`,
+    width: 3000,
+    height: 2000,
+    thumbhash: null,
+    isFavorite: a.isFavorite ?? false,
+    duration: a.duration ?? null,
+    livePhotoVideoId: null,
+    exifInfo: { city: a.city ?? null, country: a.city ? 'Japan' : null },
+  };
 }
 
 export function bffHandlers({
@@ -73,12 +120,45 @@ export function bffHandlers({
   library = LIBRARY,
   albumAssets = { a2: ['p3', 'p1'], a1: ['m1'] },
   onMutation,
+  people = DEFAULT_PEOPLE,
+  memories = [{ id: 'mem1', year: 2021, assets: ['p3', 'p1'] }],
 }: BffOptions = {}) {
+  const peopleList = people.map((p) => ({ ...p }));
   const albumList = (albums as ReturnType<typeof album>[]).map((a) => ({ ...a }));
   let session = authenticated;
   const guard = (body: () => Response) =>
     session && !sessionExpired ? body() : HttpResponse.json({ message: 'Unauthorized' }, { status: 401 });
   const all = Object.values(library).flat();
+
+  /** Metadata and smart search, like Immich 3.4: the v3.2 `filter` syntax, a word match for text. */
+  function search(body: SearchBody) {
+    // The deprecated top-level fields cannot be combined with `filter`.
+    if (body.filter && (body.visibility !== undefined || body.order !== undefined))
+      return HttpResponse.json({ message: 'Validation failed' }, { status: 400 });
+    const f = body.filter ?? {};
+    const inAlbums = f.albumIds?.any && new Set(f.albumIds.any.flatMap((id) => albumAssets[id] ?? []));
+    const items = all
+      .filter((a) => !inAlbums || inAlbums.has(a.id))
+      .filter((a) => (f.personIds?.all ?? []).every((id) => a.people?.includes(id)))
+      .filter((a) => !f.city?.eq || a.city === f.city.eq)
+      .filter((a) => !f.type?.eq || (f.type.eq === 'VIDEO') === (a.isImage === false))
+      .filter((a) => f.isFavorite?.eq === undefined || (a.isFavorite ?? false) === f.isFavorite.eq)
+      .filter((a) => !body.query || (a.caption ?? '').includes(body.query.toLowerCase()))
+      .map(assetDto);
+    return guard(() =>
+      HttpResponse.json({
+        albums: { count: 0, items: [], facets: [], total: 0, nextPage: null },
+        assets: {
+          count: items.length,
+          items,
+          facets: [],
+          total: items.length,
+          nextPage: null,
+          nextCursor: null,
+        },
+      }),
+    );
+  }
   return [
     http.get('*/auth/session', () => HttpResponse.json({ authenticated: session })),
     http.post('*/auth/login', async ({ request }) => {
@@ -91,17 +171,27 @@ export function bffHandlers({
       session = false;
       return HttpResponse.json({ authenticated: false });
     }),
-    http.get('*/api/timeline/buckets', () =>
-      guard(() =>
-        HttpResponse.json(
-          Object.entries(library).map(([month, assets]) => ({ timeBucket: month, count: assets.length })),
-        ),
-      ),
+    http.get('*/api/timeline/buckets', ({ request }) =>
+      guard(() => {
+        const person = new URL(request.url).searchParams.get('personId');
+        return HttpResponse.json(
+          Object.entries(library)
+            .map(([month, assets]) => ({
+              timeBucket: month,
+              count: assets.filter((a) => !person || a.people?.includes(person)).length,
+            }))
+            .filter((b) => b.count > 0),
+        );
+      }),
     ),
     http.get('*/api/timeline/bucket', ({ request }) =>
       guard(() => {
-        const month = new URL(request.url).searchParams.get('timeBucket') ?? '';
-        return HttpResponse.json(bucketDto(library[month] ?? []));
+        const params = new URL(request.url).searchParams;
+        const person = params.get('personId');
+        const assets = (library[params.get('timeBucket') ?? ''] ?? []).filter(
+          (a) => !person || a.people?.includes(person),
+        );
+        return HttpResponse.json(bucketDto(assets));
       }),
     ),
     http.get('*/api/assets/:id', ({ params }) =>
@@ -160,43 +250,48 @@ export function bffHandlers({
       if (index >= 0) albumList.splice(index, 1);
       return new HttpResponse(null, { status: 204 });
     }),
-    http.post('*/api/search/metadata', async ({ request }) => {
-      const body = (await request.json()) as {
-        filter?: { albumIds?: { any?: string[] } };
-        visibility?: unknown;
-        order?: unknown;
-      };
-      // Like Immich 3.4: the deprecated top-level fields cannot be combined with `filter`.
-      if (body.filter && (body.visibility !== undefined || body.order !== undefined))
-        return HttpResponse.json({ message: 'Validation failed' }, { status: 400 });
-      const ids = new Set((body.filter?.albumIds?.any ?? []).flatMap((id) => albumAssets[id] ?? []));
-      const items = all
-        .filter((a) => ids.has(a.id))
-        .map((a) => ({
-          id: a.id,
-          type: a.isImage === false ? 'VIDEO' : 'IMAGE',
-          localDateTime: `${a.takenAt}.000Z`,
-          width: 3000,
-          height: 2000,
-          thumbhash: null,
-          isFavorite: a.isFavorite ?? false,
-          duration: a.duration ?? null,
-          livePhotoVideoId: null,
-          exifInfo: { city: a.city ?? null, country: a.city ? 'Japan' : null },
-        }));
-      return guard(() =>
-        HttpResponse.json({
-          albums: { count: 0, items: [], facets: [], total: 0, nextPage: null },
-          assets: {
-            count: items.length,
-            items,
-            facets: [],
-            total: items.length,
-            nextPage: null,
-            nextCursor: null,
-          },
-        }),
-      );
+    http.post('*/api/search/metadata', async ({ request }) => search((await request.json()) as SearchBody)),
+    http.post('*/api/search/smart', async ({ request }) => search((await request.json()) as SearchBody)),
+    http.get('*/api/search/suggestions', () =>
+      guard(() => HttpResponse.json([...new Set(all.flatMap((a) => (a.city ? [a.city] : [])))])),
+    ),
+    http.get('*/api/people', () =>
+      guard(() =>
+        HttpResponse.json({ people: peopleList, total: peopleList.length, hidden: 0, hasNextPage: false }),
+      ),
+    ),
+    http.put('*/api/people/:id', async ({ params, request }) => {
+      const body = (await request.json()) as { name: string };
+      onMutation?.(`PUT /people/${String(params.id)}`, body);
+      const person = peopleList.find((p) => p.id === params.id);
+      if (person) person.name = body.name;
+      return guard(() => HttpResponse.json(person));
+    }),
+    http.get('*/api/memories', ({ request }) =>
+      guard(() => {
+        // Like Immich: `for` must be a calendar date, a full timestamp is refused.
+        const day = new URL(request.url).searchParams.get('for');
+        if (day !== null && !/^\d{4}-\d{2}-\d{2}$/.test(day))
+          return HttpResponse.json({ message: 'Validation failed' }, { status: 400 });
+        return HttpResponse.json(
+          memories.map((m) => ({
+            id: m.id,
+            type: 'on_this_day',
+            data: { year: m.year },
+            assets: m.assets.flatMap((id) => all.filter((a) => a.id === id)).map(assetDto),
+            seenAt: m.seen ? '2026-12-11T08:00:00.000Z' : null,
+            isSaved: false,
+            memoryAt: '2026-12-11T00:00:00.000Z',
+            createdAt: '',
+            updatedAt: '',
+            ownerId: 'owner',
+          })),
+        );
+      }),
+    ),
+    http.put('*/api/memories/:id', async ({ params, request }) => {
+      onMutation?.(`PUT /memories/${String(params.id)}`, await request.json());
+      return guard(() => HttpResponse.json({}));
     }),
   ];
 }

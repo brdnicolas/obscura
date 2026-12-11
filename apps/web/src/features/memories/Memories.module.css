@@ -1,0 +1,183 @@
+.row {
+  margin-bottom: var(--space-8);
+}
+.heading {
+  margin-bottom: var(--space-3);
+}
+/* One line of portrait cards, scrolling sideways; the page's own inset stays on both ends. */
+.cards {
+  display: flex;
+  gap: var(--space-3);
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.cards::-webkit-scrollbar {
+  display: none;
+}
+.cards li {
+  flex: none;
+  scroll-snap-align: start;
+}
+.card {
+  position: relative;
+  display: block;
+  width: 144px;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  isolation: isolate;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--surface-2);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+.card img {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--duration-slow) var(--ease-standard);
+}
+.card:hover img {
+  transform: scale(1.04);
+}
+.card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(to top, rgb(0 0 0 / 0.7), rgb(0 0 0 / 0) 60%);
+}
+/* Seen memories step back a little; new ones stay bright. */
+.card[data-seen] img {
+  filter: saturate(0.7) brightness(0.85);
+}
+/* 12px in on every side, like the album tiles. */
+.caption {
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-3);
+  left: var(--space-3);
+  display: grid;
+  gap: 2px;
+}
+.ago {
+  font-size: var(--text-callout);
+  font-weight: var(--weight-semibold);
+  line-height: 1.2;
+}
+.year {
+  color: rgb(255 255 255 / 0.72);
+  font-size: var(--text-footnote);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 767px) {
+  .card {
+    width: 120px;
+  }
+}
+
+/* ---------------------------------------------------------------- Story player */
+.player {
+  overflow: hidden;
+  color: var(--text-primary);
+  user-select: none;
+}
+.media {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.media img,
+.media video {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  animation: settle 6s var(--ease-standard) both;
+}
+/* A slow push-in, Ken Burns style; still when motion is reduced. */
+@keyframes settle {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.05);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .media img,
+  .media video {
+    animation: none;
+  }
+}
+/* Left third goes back, the rest goes forward, like stories on a phone. */
+.zones {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+}
+.zones button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.chrome {
+  position: absolute;
+  /* 16px from the top and both sides, the same inset all round. */
+  top: max(var(--space-4), env(safe-area-inset-top));
+  right: var(--space-4);
+  left: var(--space-4);
+  display: grid;
+  gap: var(--space-3);
+  pointer-events: none;
+}
+.chrome > * {
+  pointer-events: auto;
+}
+.bars {
+  display: flex;
+  gap: var(--space-1);
+}
+.bar {
+  flex: 1;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.3);
+}
+.fill {
+  height: 100%;
+  background: var(--text-primary);
+  transform-origin: left;
+}
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.title {
+  display: grid;
+  gap: 2px;
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.5);
+}
+.title strong {
+  font-size: var(--text-headline);
+}
+.title span {
+  color: rgb(255 255 255 / 0.8);
+  font-size: var(--text-footnote);
+}
+.tools {
+  display: flex;
+  gap: var(--space-1);
+}

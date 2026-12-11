@@ -6,6 +6,8 @@ export type {
   Album,
   AssetDetails,
   AssetKind,
+  Memory,
+  Person,
   PersonRef,
   ServerVersion,
   ThumbnailSize,

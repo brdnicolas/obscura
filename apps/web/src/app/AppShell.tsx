@@ -1,6 +1,6 @@
 import { IconButton, Sidebar, cx, SidebarItem, SidebarSection, TabBar, TabBarItem, Text } from '@obscura/ui';
 import { Link, Outlet, useNavigate, useRouterState } from '@tanstack/react-router';
-import { Folder, Image, LogOut, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { Folder, Image, LogOut, PanelLeftClose, PanelLeftOpen, Search, Users } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLogout } from '../features/auth/queries';
@@ -76,10 +76,28 @@ export function AppShell() {
     return () => window.removeEventListener('keydown', onKey);
   });
 
+  // ⌘K (Ctrl+K elsewhere) opens the search from anywhere; the search page handles it itself.
+  useEffect(() => {
+    if (pathname === '/search') return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key.toLowerCase() === 'k' && (event.metaKey || event.ctrlKey)) {
+        event.preventDefault();
+        void navigate({ to: '/search' });
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [pathname, navigate]);
+
   const items = [
     { to: '/', icon: <Image />, label: t('nav.photos') },
     { to: '/albums', icon: <Folder />, label: t('nav.albums') },
+    { to: '/people', icon: <Users />, label: t('nav.people') },
+    { to: '/search', icon: <Search />, label: t('nav.search') },
   ] as const;
+  /** Phone: Photos and Albums in the capsule, search in its own round button beside it (as on
+   * iOS); people are one tap away from the search page. */
+  const tabs = items.filter((item) => item.to === '/' || item.to === '/albums');
   const signOut = () => logout.mutate(undefined, { onSuccess: () => navigate({ to: '/login' }) });
 
   return (
@@ -121,13 +139,23 @@ export function AppShell() {
         <Outlet />
       </main>
 
-      <TabBar className={styles.tabBar} aria-label={t('nav.main')}>
-        {items.map((item) => (
-          <TabBarItem key={item.to} icon={item.icon} label={item.label} active={pathname === item.to}>
-            <Link to={item.to} />
-          </TabBarItem>
-        ))}
-      </TabBar>
+      <div className={styles.dock}>
+        <TabBar className={styles.tabBar} aria-label={t('nav.main')}>
+          {tabs.map((item) => (
+            <TabBarItem key={item.to} icon={item.icon} label={item.label} active={pathname === item.to}>
+              <Link to={item.to} />
+            </TabBarItem>
+          ))}
+        </TabBar>
+        <Link
+          to="/search"
+          className={styles.searchButton}
+          aria-label={t('nav.search')}
+          aria-current={pathname === '/search' ? 'page' : undefined}
+        >
+          <Search aria-hidden />
+        </Link>
+      </div>
     </div>
   );
 }

@@ -42,6 +42,11 @@ pnpm workspaces + Turborepo, TypeScript 6 strict. See `docs/ARCHITECTURE.md` and
   photos through `TimelineFilter.albumIds` (adapter: `/search/metadata`, v3.4 `filter` syntax). Rename = preview from
   `planRename`, then one `PATCH /albums/:id` per album.
   Album tiles are immersive (cover fills the tile, name inside); create/rename happen in place on a tile.
+- Memories (`src/features/memories/`): a row above the timeline, played as stories with `/?memory=<id>`.
+- Search (`src/features/search/`): `/search?q=&people=a,b&city=&kind=&fav=true`, ⌘K from anywhere. Text →
+  Immich smart search (CLIP), shown by relevance in its own grid (the viewer takes a `sequence`); filters
+  alone → metadata search, newest first. People (`src/features/people/`): `/people`, `?id=` = their photos
+  (timeline `personId`), the title names the face. Phone: Photos/Albums capsule + round search button.
 
 ## Commands
 
@@ -60,6 +65,10 @@ pnpm workspaces + Turborepo, TypeScript 6 strict. See `docs/ARCHITECTURE.md` and
 
 - `/search/metadata` in v3.4 refuses the deprecated top-level `visibility`/`order` next to `filter`:
   put them in `filter.visibility` and `orderBy` (the mock BFF enforces it).
+- `/memories?for=` takes a calendar date (`YYYY-MM-DD`), not a timestamp (400 otherwise).
+- Smart search always returns its nearest neighbours (no score threshold): never re-sort or count its
+  results as if they were matches; keep Immich's order. Adapter search results are cached 30s and dropped
+  on any change made through the adapter.
 - Immich is pinned to **v3.4.2** (`dev/immich/.env.example`, README). Check endpoints
   against that version's OpenAPI spec, not docs for `main`.
 - The owner API key never reaches the browser: only the BFF owner zone holds it.

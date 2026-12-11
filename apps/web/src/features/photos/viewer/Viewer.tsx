@@ -31,7 +31,10 @@ const NO_FILTER: TimelineFilter = {};
 
 interface ViewerProps {
   assetId: string;
-  months: TimelineMonth[];
+  /** The timeline the arrows walk through, month by month… */
+  months?: TimelineMonth[];
+  /** …or a plain list in its own order (search results, best match first). */
+  sequence?: TimelineAsset[];
   /** The set of photos browsed with the arrows (the library or an album). */
   filter?: TimelineFilter;
   onClose: () => void;
@@ -39,7 +42,16 @@ interface ViewerProps {
 }
 
 /** Full-screen viewer over the grid: the photo, and around it only glass. */
-export default function Viewer({ assetId, months, filter = NO_FILTER, onClose, onNavigate }: ViewerProps) {
+const NO_MONTHS: TimelineMonth[] = [];
+
+export default function Viewer({
+  assetId,
+  months = NO_MONTHS,
+  sequence,
+  filter = NO_FILTER,
+  onClose,
+  onNavigate,
+}: ViewerProps) {
   const { t, i18n } = useTranslation();
   const client = useQueryClient();
   const details = useQuery(assetQuery(assetId));
@@ -61,9 +73,9 @@ export default function Viewer({ assetId, months, filter = NO_FILTER, onClose, o
   }, [months, client, assetId, details.data, filter]);
 
   // Previous, current and next month, so arrows keep working across month boundaries.
-  const around = monthIndex < 0 ? [] : months.slice(Math.max(0, monthIndex - 1), monthIndex + 2);
+  const around = sequence || monthIndex < 0 ? [] : months.slice(Math.max(0, monthIndex - 1), monthIndex + 2);
   const monthData = useQueries({ queries: around.map((m) => monthQuery(m.month, filter)) });
-  const ordered = monthData.flatMap((q) => q.data ?? []);
+  const ordered = sequence ?? monthData.flatMap((q) => q.data ?? []);
   const position = ordered.findIndex((a) => a.id === assetId);
   const current: TimelineAsset | undefined = ordered[position];
   const previous = position > 0 ? ordered[position - 1] : undefined;

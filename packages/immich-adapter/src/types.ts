@@ -36,6 +36,28 @@ export interface TimelineFilter {
    */
   albumIds?: string[];
   personId?: string;
+  /** Assets showing all of these people. */
+  personIds?: string[];
+  /** Natural-language (CLIP) search: the most relevant results, shown by date. */
+  query?: string;
+  city?: string;
+  kind?: AssetKind;
+}
+
+/** A face Immich recognised. `name` is empty until someone names it. */
+export interface Person {
+  id: string;
+  name: string;
+  isFavorite: boolean;
+}
+
+/** A "this day N years ago" memory, played as a story. */
+export interface Memory {
+  id: string;
+  /** Year the photos were taken. */
+  year: number;
+  assets: TimelineAsset[];
+  seen: boolean;
 }
 
 /** One month of the timeline, newest first. `month` is the first day, `YYYY-MM-01`. */

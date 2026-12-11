@@ -1,4 +1,7 @@
 .content {
+  /* A long list (e.g. places) scrolls instead of running off the screen. */
+  max-height: min(360px, var(--radix-dropdown-menu-content-available-height, 360px));
+  overflow-y: auto;
   z-index: var(--z-menu);
   min-width: 220px;
   padding: var(--space-1);

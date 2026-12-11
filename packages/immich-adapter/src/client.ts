@@ -1,23 +1,34 @@
 import {
   AssetOrder,
+  AssetTypeEnum,
   AssetVisibility,
   createAlbum,
   deleteAlbum,
   deleteAssets,
   getAllAlbums,
+  getAllPeople,
   getAssetInfo,
+  getSearchSuggestions,
   getServerVersion,
   getTimeBucket,
   getTimeBuckets,
   searchAssets,
+  searchMemories,
+  searchSmart,
+  SearchSuggestionType,
   updateAlbumInfo,
   updateAssets,
+  updateMemory,
+  updatePerson,
+  type SearchFilter,
 } from '@immich/sdk';
 import { toImmichError } from './errors.js';
 import { toAlbum, toAssetDetails, toTimelineAsset, toTimelineAssets } from './mappers.js';
 import type {
   Album,
   AssetDetails,
+  Memory,
+  Person,
   ServerVersion,
   ThumbnailSize,
   TimelineAsset,
@@ -35,7 +46,14 @@ export interface ImmichClientOptions {
   apiKey?: string;
   /** Injected for tests or custom transports. Defaults to the global fetch. */
   fetch?: typeof fetch;
+  /** Clock, injectable for tests. */
+  now?: () => number;
 }
+
+/** A text search shows this many of the most relevant photos. */
+const SMART_RESULTS = 100;
+/** How long one search result serves the grid's list and month requests. */
+const SEARCH_CACHE_MS = 30_000;
 
 /**
  * Creates a client bound to one Immich endpoint. Options are passed on every call instead of
@@ -43,6 +61,7 @@ export interface ImmichClientOptions {
  */
 export function createImmichClient(options: ImmichClientOptions) {
   const baseUrl = options.baseUrl.replace(/\/+$/, '');
+  const now = options.now ?? Date.now;
   const requestOpts = () => ({
     baseUrl,
     ...(options.fetch ? { fetch: options.fetch } : {}),
@@ -57,32 +76,92 @@ export function createImmichClient(options: ImmichClientOptions) {
     }
   }
 
-  /** Every asset in any of the albums, newest first, each once. Pages through search by cursor. */
-  async function albumsAssets(albumIds: string[]): Promise<TimelineAsset[]> {
-    if (albumIds.length === 0) return [];
+  /** Search-filter terms for a timeline filter (v3.2+ syntax: no deprecated top-level fields). */
+  function searchFilter(filter: TimelineFilter): SearchFilter {
+    return {
+      visibility: { eq: AssetVisibility.Timeline },
+      ...(filter.albumIds?.length ? { albumIds: { any: filter.albumIds } } : {}),
+      ...(filter.personIds?.length ? { personIds: { all: filter.personIds } } : {}),
+      ...(filter.personId ? { personIds: { all: [filter.personId] } } : {}),
+      ...(filter.city ? { city: { eq: filter.city } } : {}),
+      ...(filter.kind
+        ? { type: { eq: filter.kind === 'video' ? AssetTypeEnum.Video : AssetTypeEnum.Image } }
+        : {}),
+      ...(filter.isFavorite !== undefined ? { isFavorite: { eq: filter.isFavorite } } : {}),
+    };
+  }
+
+  /** Filters the timeline buckets cannot answer: read through search instead. */
+  function needsSearch(filter: TimelineFilter): boolean {
+    return Boolean(filter.albumIds || filter.personIds?.length || filter.query || filter.city || filter.kind);
+  }
+
+  /**
+   * Every matching asset, newest first; for a text query, the most relevant ones, best first (CLIP
+   * always returns its nearest neighbours, so relevance is the only meaningful order).
+   */
+  async function searchedAssets(filter: TimelineFilter): Promise<TimelineAsset[]> {
+    if (filter.albumIds && filter.albumIds.length === 0) return [];
     const assets: TimelineAsset[] = [];
-    let cursor: string | undefined;
-    do {
+    const query = filter.query;
+    if (query) {
       const page = await call(() =>
-        searchAssets(
+        searchSmart(
           {
-            metadataSearchDto: {
-              // v3.2+ filter syntax: the old top-level visibility/order fields are refused with it.
-              filter: { albumIds: { any: albumIds }, visibility: { eq: AssetVisibility.Timeline } },
-              orderBy: { direction: AssetOrder.Desc },
-              size: 1000,
+            smartSearchDto: {
+              query,
+              filter: searchFilter(filter),
+              size: SMART_RESULTS,
               withExif: true,
-              ...(cursor ? { cursor } : {}),
             },
           },
           requestOpts(),
         ),
       );
       assets.push(...page.assets.items.map(toTimelineAsset));
-      cursor = page.assets.nextCursor ?? undefined;
-    } while (cursor);
-    // Immich orders by its UTC date; the grid groups by local wall-clock time.
-    return assets.sort((a, b) => b.takenAt.localeCompare(a.takenAt));
+    } else {
+      let cursor: string | undefined;
+      do {
+        const page = await call(() =>
+          searchAssets(
+            {
+              metadataSearchDto: {
+                filter: searchFilter(filter),
+                orderBy: { direction: AssetOrder.Desc },
+                size: 1000,
+                withExif: true,
+                ...(cursor ? { cursor } : {}),
+              },
+            },
+            requestOpts(),
+          ),
+        );
+        assets.push(...page.assets.items.map(toTimelineAsset));
+        cursor = page.assets.nextCursor ?? undefined;
+      } while (cursor);
+    }
+    return query ? assets : byDate(assets);
+  }
+
+  /** A change to assets, albums or people: cached searches may be stale, drop them. */
+  async function change<T>(run: () => Promise<T>): Promise<T> {
+    try {
+      return await call(run);
+    } finally {
+      recent.clear();
+    }
+  }
+
+  // The grid asks for the list, then each month: one search serves them all for a short while.
+  const recent = new Map<string, { at: number; assets: Promise<TimelineAsset[]> }>();
+  function cachedSearch(filter: TimelineFilter): Promise<TimelineAsset[]> {
+    const key = JSON.stringify(filter);
+    const hit = recent.get(key);
+    if (hit && now() - hit.at < SEARCH_CACHE_MS) return hit.assets;
+    const assets = searchedAssets(filter);
+    assets.catch(() => recent.delete(key));
+    recent.set(key, { at: now(), assets });
+    return assets;
   }
 
   return {
@@ -99,32 +178,79 @@ export function createImmichClient(options: ImmichClientOptions) {
     },
 
     async createAlbum(name: string): Promise<Album> {
-      return toAlbum(await call(() => createAlbum({ createAlbumDto: { albumName: name } }, requestOpts())));
+      return toAlbum(await change(() => createAlbum({ createAlbumDto: { albumName: name } }, requestOpts())));
     },
 
     /** Deletes the album only: its photos stay in the library. */
     async deleteAlbum(id: string): Promise<void> {
-      await call(() => deleteAlbum({ id }, requestOpts()));
+      await change(() => deleteAlbum({ id }, requestOpts()));
+    },
+
+    /** Cities that appear in the library, for the place filter. */
+    async listCities(): Promise<string[]> {
+      const cities = await call(() =>
+        getSearchSuggestions({ $type: SearchSuggestionType.City }, requestOpts()),
+      );
+      return cities.filter(Boolean).sort((a, b) => a.localeCompare(b, 'fr'));
+    },
+
+    /**
+     * Search results as one list: by relevance for a text query (the best match first), newest first
+     * otherwise.
+     */
+    async findAssets(filter: TimelineFilter): Promise<TimelineAsset[]> {
+      return cachedSearch(filter);
+    },
+
+    async listPeople(): Promise<Person[]> {
+      const { people } = await call(() => getAllPeople({ size: 1000, withHidden: false }, requestOpts()));
+      return people.map((p) => ({ id: p.id, name: p.name, isFavorite: p.isFavorite ?? false }));
+    },
+
+    async renamePerson(id: string, name: string): Promise<Person> {
+      const p = await change(() => updatePerson({ id, personUpdateDto: { name } }, requestOpts()));
+      return { id: p.id, name: p.name, isFavorite: p.isFavorite ?? false };
+    },
+
+    /** Today's "this day N years ago" memories, oldest year first. */
+    async listMemories(): Promise<Memory[]> {
+      const memories = await call(() =>
+        // `for` is a calendar date (YYYY-MM-DD, local), not a timestamp: Immich refuses one.
+        searchMemories({ $for: localDate(new Date(now())) }, requestOpts()),
+      );
+      return memories
+        .flatMap(({ id, data, assets, seenAt }) =>
+          assets.length > 0 && data.year !== undefined
+            ? [{ id, year: data.year, assets: assets.map(toTimelineAsset), seen: Boolean(seenAt) }]
+            : [],
+        )
+        .sort((a, b) => a.year - b.year);
+    },
+
+    async markMemorySeen(id: string): Promise<void> {
+      await call(() =>
+        updateMemory({ id, memoryUpdateDto: { seenAt: new Date(now()).toISOString() } }, requestOpts()),
+      );
     },
 
     async renameAlbum(id: string, name: string): Promise<Album> {
       return toAlbum(
-        await call(() => updateAlbumInfo({ id, updateAlbumDto: { albumName: name } }, requestOpts())),
+        await change(() => updateAlbumInfo({ id, updateAlbumDto: { albumName: name } }, requestOpts())),
       );
     },
 
     /** Months that hold at least one asset, newest first. */
     async listTimelineMonths(filter: TimelineFilter = {}): Promise<TimelineMonth[]> {
-      if (filter.albumIds) return monthsOf(await albumsAssets(filter.albumIds));
+      if (needsSearch(filter)) return monthsOf(byDate(await cachedSearch(filter)));
       const buckets = await call(() => getTimeBuckets(timelineQuery(filter), requestOpts()));
       return buckets.map((b) => ({ month: b.timeBucket.slice(0, 10), count: b.count }));
     },
 
     /** Assets of one month (`YYYY-MM-01`), newest first. */
     async getTimelineMonth(month: string, filter: TimelineFilter = {}): Promise<TimelineAsset[]> {
-      if (filter.albumIds) {
+      if (needsSearch(filter)) {
         const prefix = month.slice(0, 7);
-        return (await albumsAssets(filter.albumIds)).filter((a) => a.takenAt.startsWith(prefix));
+        return byDate(await cachedSearch(filter)).filter((a) => a.takenAt.startsWith(prefix));
       }
       const bucket = await call(() =>
         getTimeBucket({ ...timelineQuery(filter), timeBucket: month }, requestOpts()),
@@ -137,12 +263,12 @@ export function createImmichClient(options: ImmichClientOptions) {
     },
 
     async setFavorite(ids: string[], isFavorite: boolean): Promise<void> {
-      await call(() => updateAssets({ assetBulkUpdateDto: { ids, isFavorite } }, requestOpts()));
+      await change(() => updateAssets({ assetBulkUpdateDto: { ids, isFavorite } }, requestOpts()));
     },
 
     /** Moves assets to Immich's trash (recoverable for 30 days), never a hard delete. */
     async trashAssets(ids: string[]): Promise<void> {
-      await call(() => deleteAssets({ assetBulkDeleteDto: { ids, force: false } }, requestOpts()));
+      await change(() => deleteAssets({ assetBulkDeleteDto: { ids, force: false } }, requestOpts()));
     },
 
     /** URL of an asset image, served through the same base URL (the BFF proxy in the browser). */
@@ -165,6 +291,17 @@ export function createImmichClient(options: ImmichClientOptions) {
       return `${baseUrl}/assets/${encodeURIComponent(assetId)}/video/playback`;
     },
   };
+}
+
+/** Newest first by local wall-clock time (Immich orders by its UTC date). Returns a new array. */
+function byDate(assets: TimelineAsset[]): TimelineAsset[] {
+  return [...assets].sort((a, b) => b.takenAt.localeCompare(a.takenAt));
+}
+
+/** The local calendar day, `YYYY-MM-DD`. */
+function localDate(date: Date): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
 function monthsOf(assets: TimelineAsset[]): TimelineMonth[] {

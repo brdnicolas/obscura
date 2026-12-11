@@ -15,7 +15,7 @@ describe('photos timeline', () => {
     // Under the title, the period on screen: the newest month and its places.
     expect(await screen.findByText('Avril 2024 · Kyoto, Tokyo')).toBeInTheDocument();
     // One continuous grid: no month headings, the floating pill names the month while scrolling.
-    expect(screen.queryAllByRole('heading', { level: 2 })).toEqual([]);
+    expect(screen.queryAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['Souvenirs']);
     expect(await screen.findByRole('button', { name: 'Photo, 12 avril 2024, Kyoto' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Vidéo, 11 avril 2024, Kyoto/ })).toHaveTextContent('0:12');
     expect(screen.getByRole('slider', { name: 'Barre temporelle' })).toBeInTheDocument();

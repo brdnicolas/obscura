@@ -1,0 +1,92 @@
+.loading {
+  display: grid;
+  place-items: center;
+  min-height: 40vh;
+}
+.empty {
+  max-width: 48ch;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: var(--space-6) var(--space-4);
+  list-style: none;
+}
+.person {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--radius-card);
+}
+.avatar {
+  width: 96px;
+  height: 96px;
+  transition: transform var(--duration-base) var(--ease-spring);
+}
+.person:hover .avatar {
+  transform: scale(1.04);
+}
+.name {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--text-callout);
+  font-weight: var(--weight-medium);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.unnamed {
+  color: var(--text-tertiary);
+}
+.back {
+  color: var(--text-secondary);
+  font-size: var(--text-callout);
+  text-decoration: none;
+}
+.back:hover {
+  color: var(--text-primary);
+}
+.personTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+/* The name is a button that looks exactly like the title it is. */
+.title,
+.titleInput {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+.title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: text;
+}
+.titleInput {
+  width: 12em;
+  caret-color: var(--text-primary);
+}
+.titleInput::placeholder {
+  color: var(--text-tertiary);
+}
+
+@media (max-width: 767px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-5) var(--space-3);
+  }
+  .avatar {
+    width: 80px;
+    height: 80px;
+  }
+}

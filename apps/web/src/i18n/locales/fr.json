@@ -68,7 +68,9 @@
     "main": "Navigation principale",
     "photos": "Photos",
     "pin": "Épingler la barre latérale",
-    "unpin": "Masquer la barre latérale"
+    "unpin": "Masquer la barre latérale",
+    "people": "Personnes",
+    "search": "Rechercher"
   },
   "photos": {
     "title": "Photos",
@@ -115,5 +117,48 @@
     "unnamed": "Sans nom",
     "loading": "Chargement…",
     "error": "Impossible de charger les informations."
+  },
+  "memories": {
+    "title": "Souvenirs",
+    "player": "Souvenir",
+    "yearsAgo_one": "Il y a {{count}} an",
+    "yearsAgo_other": "Il y a {{count}} ans",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "progress": "Progression du souvenir",
+    "play": "Lecture",
+    "pause": "Pause",
+    "close": "Fermer"
+  },
+  "people": {
+    "title": "Personnes",
+    "loading": "Chargement des personnes",
+    "failed": "Impossible de charger les personnes.",
+    "empty": "Aucun visage reconnu pour le moment. Immich les détecte après l’import des photos.",
+    "unnamed": "Sans nom",
+    "addName": "Ajouter un nom",
+    "rename": "Renommer",
+    "nameLabel": "Nom de la personne",
+    "namePlaceholder": "Nom"
+  },
+  "search": {
+    "title": "Rechercher",
+    "placeholder": "Rechercher dans vos photos",
+    "filters": "Filtres",
+    "photos": "Photos",
+    "videos": "Vidéos",
+    "favorites": "Favoris",
+    "place": "Lieu",
+    "people": "Personnes",
+    "allPeople": "Tout voir",
+    "hint": "Décrivez ce que vous cherchez, en langage naturel : « coucher de soleil sur la plage », « chien dans la neige ». Ajoutez des personnes, un lieu ou un type pour affiner.",
+    "noResult": "Aucune photo ne correspond.",
+    "searching": "Recherche en cours",
+    "failed": "La recherche a échoué.",
+    "count_one": "{{count}} résultat",
+    "count_other": "{{count}} résultats",
+    "results": "Résultats",
+    "more": "Afficher plus",
+    "best": "Meilleurs résultats"
   }
 }

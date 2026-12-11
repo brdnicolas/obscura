@@ -42,3 +42,10 @@
   font: var(--weight-medium) var(--text-footnote) var(--font-sans);
   letter-spacing: 0.04em;
 }
+
+/* No keyboard shortcut to show on a touch screen. */
+@media (hover: none) {
+  .kbd {
+    display: none;
+  }
+}
