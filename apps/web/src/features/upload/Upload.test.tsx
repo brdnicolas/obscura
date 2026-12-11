@@ -23,15 +23,23 @@ function setup(existing: string[] = []) {
 const panel = () => screen.findByRole('region', { name: 'Import' });
 
 describe('import', () => {
+  it('is in the phone page menu with the layout and sign-out', async () => {
+    const user = userEvent.setup();
+    setup([]);
+    renderApp('/');
+    await screen.findByRole('heading', { name: 'Photos', level: 1 });
+    await user.click(screen.getByRole('button', { name: 'Plus d’options' }));
+    expect(await screen.findByRole('menuitem', { name: 'Importer des photos' })).toBeInTheDocument();
+    expect(screen.getByRole('menuitem', { name: 'Se déconnecter' })).toBeInTheDocument();
+    expect(screen.getByRole('menuitem', { name: /photos entières|Remplir les cases/ })).toBeInTheDocument();
+  });
+
   it('sends picked files, skips duplicates and reports both', async () => {
     const user = userEvent.setup();
     const mutations = setup([sha1('already here')]);
     renderApp('/');
     await screen.findByRole('heading', { name: 'Photos', level: 1 });
-    // One in the header (computer), one in the dock (phone): both open the picker.
-    const [header, dock] = screen.getAllByRole('button', { name: 'Importer des photos' });
-    expect(dock).toBeDefined();
-    await user.click(header!);
+    await user.click(screen.getByRole('button', { name: 'Importer des photos' }));
     await user.upload(screen.getByTestId('upload-input'), [
       photo('a.jpg'),
       photo('b.jpg'),

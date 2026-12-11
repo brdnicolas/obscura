@@ -16,3 +16,10 @@
     transform: translateY(-2px);
   }
 }
+
+/* Touch screens have no hover: a tooltip would only pop up after a tap, or stay after a menu. */
+@media (hover: none) {
+  .content {
+    display: none;
+  }
+}

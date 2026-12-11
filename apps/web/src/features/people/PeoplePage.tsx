@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link, useSearch } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { immich } from '../../lib/immich';
-import { AccountButton } from '../auth/AccountButton';
+import { PageMenu } from '../../app/PageMenu';
 import { SearchButton } from '../search/SearchButton';
 import { PhotoLibrary } from '../photos/PhotoLibrary';
 import page from '../photos/PhotosPage.module.css';
@@ -56,7 +56,7 @@ export function PeoplePage() {
         </div>
         <div className={page.actions}>
           <SearchButton />
-          <AccountButton />
+          <PageMenu />
         </div>
       </header>
       {people.data.length === 0 ? (

@@ -1,7 +1,8 @@
 {
   "app": {
     "name": "Obscura",
-    "offline": "Hors ligne · photos déjà vues"
+    "offline": "Hors ligne · photos déjà vues",
+    "more": "Plus d’options"
   },
   "auth": {
     "title": "Connexion",
@@ -87,7 +88,8 @@
     "altPhoto": "Photo, {{details}}",
     "altVideo": "Vidéo, {{details}}",
     "fillTiles": "Remplir les cases",
-    "fitTiles": "Afficher les photos entières"
+    "fitTiles": "Afficher les photos entières",
+    "selectShort": "Sélect."
   },
   "selection": {
     "toolbar": "Actions sur la sélection",

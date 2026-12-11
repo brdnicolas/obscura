@@ -99,26 +99,6 @@
     text-align: left;
     cursor: pointer;
   }
-  /* Round import button closing the dock: same height and glass as the search capsule. */
-  .dockButton {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: var(--tabbar-height);
-    height: var(--tabbar-height);
-    padding: 0;
-    border: 0;
-    border-radius: var(--radius-pill);
-    background: var(--glass-regular-bg);
-    backdrop-filter: blur(var(--glass-regular-blur)) saturate(var(--glass-saturate));
-    box-shadow: var(--glass-rim), var(--shadow-3);
-    color: var(--text-primary);
-    cursor: pointer;
-  }
-  .dockButton :global(svg) {
-    width: 20px;
-    height: 20px;
-  }
   .searchBar :global(svg) {
     flex: none;
     width: 20px;

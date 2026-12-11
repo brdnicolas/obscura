@@ -1,5 +1,5 @@
 import type { TimelineAsset, TimelineFilter } from '@obscura/immich-adapter';
-import { Button, IconButton, Spinner, Text } from '@obscura/ui';
+import { Button, IconButton, MenuItem, Spinner, Text } from '@obscura/ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useRouter, useSearch } from '@tanstack/react-router';
 import {
@@ -18,6 +18,8 @@ import { useTranslation } from 'react-i18next';
 import styles from './PhotosPage.module.css';
 import { monthLabel, monthPlaces } from './format';
 import { loadedAssets, monthQuery, monthsQuery, useSetFavorite, useTrash } from './queries';
+import { PageMenu, type PageMenuProps } from '../../app/PageMenu';
+import { desktopOnly } from '../../app/responsive';
 import { SearchButton } from '../search/SearchButton';
 import { UploadButton } from '../upload/UploadButton';
 import { SelectionBar } from './SelectionBar';
@@ -69,8 +71,11 @@ export interface PhotoLibraryProps {
   title: ReactNode;
   /** Above the title (e.g. a breadcrumb). */
   eyebrow?: ReactNode;
-  /** Extra header buttons, before Sélectionner. */
+  /** Extra header buttons, before Sélectionner (computers; phones use `menuItems`). */
   actions?: ReactNode;
+  /** The page's own items in the phone "…" menu (the same actions as `actions`). */
+  menuItems?: ReactNode;
+  onMenuCloseAutoFocus?: PageMenuProps['onCloseAutoFocus'];
   /** Between the header and the grid (e.g. sub-album cards). */
   before?: ReactNode;
   /** Shown instead of the default text when there is no photo. */
@@ -88,6 +93,8 @@ export function PhotoLibrary({
   title,
   eyebrow,
   actions,
+  menuItems,
+  onMenuCloseAutoFocus,
   before,
   empty,
   guest,
@@ -187,9 +194,20 @@ export function PhotoLibrary({
           )}
         </div>
         <div className={styles.actions}>
-          {actions}
+          {actions && <span className={desktopOnly}>{actions}</span>}
+          {!guest && (
+            <PageMenu {...(onMenuCloseAutoFocus ? { onCloseAutoFocus: onMenuCloseAutoFocus } : {})}>
+              {menuItems}
+              {total > 0 && (
+                <MenuItem icon={fit ? <LayoutGrid /> : <RectangleHorizontal />} onSelect={toggleFit}>
+                  {fit ? t('photos.fillTiles') : t('photos.fitTiles')}
+                </MenuItem>
+              )}
+            </PageMenu>
+          )}
           {total > 0 && (
             <IconButton
+              className={guest ? undefined : desktopOnly}
               variant="filled"
               size="sm"
               label={fit ? t('photos.fillTiles') : t('photos.fitTiles')}
@@ -198,8 +216,13 @@ export function PhotoLibrary({
             />
           )}
           {!guest && total > 0 && (
-            <Button size="sm" variant="secondary" onClick={() => (selecting ? clear() : setSelecting(true))}>
-              {selecting ? t('photos.done') : t('photos.select')}
+            <Button
+              size="sm"
+              variant="secondary"
+              {...(selecting ? {} : { 'aria-label': t('photos.select') })}
+              onClick={() => (selecting ? clear() : setSelecting(true))}
+            >
+              {selecting ? t('photos.done') : t('photos.selectShort')}
             </Button>
           )}
           {!guest && (

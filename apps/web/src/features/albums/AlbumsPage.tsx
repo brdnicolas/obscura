@@ -8,6 +8,7 @@ import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SearchButton } from '../search/SearchButton';
 import { UploadButton } from '../upload/UploadButton';
+import { PageMenu } from '../../app/PageMenu';
 import { PhotoLibrary } from '../photos/PhotoLibrary';
 import page from '../photos/PhotosPage.module.css';
 import { AlbumGrid } from './AlbumCard';
@@ -77,6 +78,7 @@ function Shell({
           {actions}
           <UploadButton />
           <SearchButton />
+          <PageMenu />
         </div>
       </header>
       {children}
@@ -146,6 +148,33 @@ function AlbumFolder({ albums, segments }: { albums: Album[]; segments: string[]
 
   const here = joinPath(node.path);
   const own = node.albums.length === 1 ? node.albums[0] : undefined;
+  const folderItems = (
+    <>
+      <MenuItem
+        icon={<FolderPlus />}
+        onSelect={() => {
+          keepFocus.current = true;
+          setCreating(true);
+        }}
+      >
+        {t('albums.newSubAlbum')}
+      </MenuItem>
+      <MenuItem icon={<Pencil />} onSelect={() => setRenaming(true)}>
+        {t('albums.rename')}
+      </MenuItem>
+      {/* A link shares one Immich album: only a folder that is an album itself. */}
+      {own && (
+        <MenuItem icon={<Share />} onSelect={() => setSharing(true)}>
+          {t('share.menu')}
+        </MenuItem>
+      )}
+    </>
+  );
+  const closeFocus = (event: Event) => {
+    if (!keepFocus.current) return;
+    keepFocus.current = false;
+    event.preventDefault();
+  };
   return (
     <>
       <PhotoLibrary
@@ -153,37 +182,14 @@ function AlbumFolder({ albums, segments }: { albums: Album[]; segments: string[]
         filter={filter}
         title={node.name}
         eyebrow={<Breadcrumb path={node.path} />}
+        menuItems={folderItems}
+        onMenuCloseAutoFocus={closeFocus}
         actions={
           <Menu>
             <MenuTrigger asChild>
               <IconButton variant="filled" size="sm" label={t('albums.actions')} icon={<MoreHorizontal />} />
             </MenuTrigger>
-            <MenuContent
-              onCloseAutoFocus={(event) => {
-                if (!keepFocus.current) return;
-                keepFocus.current = false;
-                event.preventDefault();
-              }}
-            >
-              <MenuItem
-                icon={<FolderPlus />}
-                onSelect={() => {
-                  keepFocus.current = true;
-                  setCreating(true);
-                }}
-              >
-                {t('albums.newSubAlbum')}
-              </MenuItem>
-              <MenuItem icon={<Pencil />} onSelect={() => setRenaming(true)}>
-                {t('albums.rename')}
-              </MenuItem>
-              {/* A link shares one Immich album: only a folder that is an album itself. */}
-              {own && (
-                <MenuItem icon={<Share />} onSelect={() => setSharing(true)}>
-                  {t('share.menu')}
-                </MenuItem>
-              )}
-            </MenuContent>
+            <MenuContent onCloseAutoFocus={closeFocus}>{folderItems}</MenuContent>
           </Menu>
         }
         before={

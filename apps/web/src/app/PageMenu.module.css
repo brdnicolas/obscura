@@ -1,0 +1,11 @@
+/* Phones get one "…" menu; computers keep their separate header buttons. */
+@media (min-width: 768px) {
+  .phoneOnly {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  .desktopOnly {
+    display: none;
+  }
+}

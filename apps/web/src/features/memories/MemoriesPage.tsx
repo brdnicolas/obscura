@@ -7,6 +7,7 @@ import page from '../photos/PhotosPage.module.css';
 import { SearchButton } from '../search/SearchButton';
 import { MemoryCard } from './MemoriesRow';
 import styles from './Memories.module.css';
+import { PageMenu } from '../../app/PageMenu';
 import { memoriesQuery } from './queries';
 
 const StoryPlayer = lazy(() => import('./StoryPlayer'));
@@ -41,6 +42,7 @@ export function MemoriesPage() {
         </div>
         <div className={page.actions}>
           <SearchButton />
+          <PageMenu />
         </div>
       </header>
       {memories.isPending ? (
