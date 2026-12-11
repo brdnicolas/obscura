@@ -162,6 +162,8 @@
     "best": "Meilleurs résultats",
     "open": "Rechercher (⌘K)",
     "close": "Fermer la recherche",
-    "cancel": "Annuler"
+    "cancel": "Annuler",
+    "findPlace": "Chercher un lieu",
+    "noPlace": "Aucun lieu"
   }
 }

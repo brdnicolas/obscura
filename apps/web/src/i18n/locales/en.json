@@ -162,6 +162,8 @@
     "best": "Best matches",
     "open": "Search (⌘K)",
     "close": "Close search",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "findPlace": "Find a place",
+    "noPlace": "No place"
   }
 }

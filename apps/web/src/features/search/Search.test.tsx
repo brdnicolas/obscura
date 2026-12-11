@@ -67,4 +67,22 @@ describe('search overlay', () => {
     await user.click(screen.getByRole('button', { name: 'Vidéos' }));
     expect(await screen.findByText('Aucune photo ne correspond.')).toBeInTheDocument();
   });
+
+  it('finds a place by typing in the Lieu menu', async () => {
+    const user = userEvent.setup();
+    signedIn();
+    renderApp('/');
+    await screen.findByRole('heading', { name: 'Photos', level: 1 });
+    await user.keyboard('{Meta>}k{/Meta}');
+    await palette();
+    await user.click(await screen.findByRole('button', { name: 'Lieu' }));
+    const field = await screen.findByRole('textbox', { name: 'Chercher un lieu' });
+    await waitFor(() => expect(field).toHaveFocus());
+    await user.keyboard('zzz');
+    expect(screen.getByText('Aucun lieu')).toBeInTheDocument();
+    await user.clear(field);
+    await user.keyboard('par{Enter}');
+    expect(await screen.findByRole('button', { name: 'Paris' })).toBeInTheDocument();
+    await waitFor(() => expect(tiles()).toHaveLength(1));
+  });
 });

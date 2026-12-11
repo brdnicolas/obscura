@@ -7,6 +7,8 @@ import {
   Menu,
   MenuContent,
   MenuItem,
+  MenuNote,
+  MenuSearch,
   MenuTrigger,
   Text,
 } from '@obscura/ui';
@@ -29,6 +31,8 @@ const citiesQuery = queryOptions({
 });
 /** Typing settles for this long before the search runs. */
 const TYPING_MS = 350;
+/** Case- and accent-insensitive form, to filter places as they are typed ("sao" finds São Paulo). */
+const fold = (value: string) => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
 interface SearchOverlayProps {
   open: boolean;
@@ -64,6 +68,13 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
   const [kind, setKind] = useState<AssetKind | undefined>();
   const [favorites, setFavorites] = useState(false);
   const [asset, setAsset] = useState<string | undefined>();
+  const [placeOpen, setPlaceOpen] = useState(false);
+  const [placeText, setPlaceText] = useState('');
+  const places = (cities.data ?? []).filter((c) => fold(c).includes(fold(placeText.trim())));
+  const pickPlace = (place: string) => {
+    setCity(place);
+    setPlaceOpen(false);
+  };
 
   // The query follows the field once typing settles.
   useEffect(() => {
@@ -131,18 +142,31 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
             </Chip>
           ) : (
             (cities.data?.length ?? 0) > 0 && (
-              <Menu>
+              <Menu
+                open={placeOpen}
+                onOpenChange={(open) => {
+                  setPlaceOpen(open);
+                  if (open) setPlaceText('');
+                }}
+              >
                 <MenuTrigger asChild>
                   <Chip icon={<MapPin />} onClick={() => undefined}>
                     {t('search.place')}
                   </Chip>
                 </MenuTrigger>
-                <MenuContent>
-                  {cities.data?.map((c) => (
-                    <MenuItem key={c} onSelect={() => setCity(c)}>
+                <MenuContent align="start">
+                  <MenuSearch
+                    label={t('search.findPlace')}
+                    value={placeText}
+                    onChange={setPlaceText}
+                    onEnter={() => places[0] && pickPlace(places[0])}
+                  />
+                  {places.map((c) => (
+                    <MenuItem key={c} onSelect={() => pickPlace(c)}>
                       {c}
                     </MenuItem>
                   ))}
+                  {places.length === 0 && <MenuNote>{t('search.noPlace')}</MenuNote>}
                 </MenuContent>
               </Menu>
             )
