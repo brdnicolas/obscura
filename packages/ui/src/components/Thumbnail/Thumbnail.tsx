@@ -1,5 +1,5 @@
 import { Check, Heart, Play } from 'lucide-react';
-import { type ButtonHTMLAttributes, type CSSProperties, type Ref, useState } from 'react';
+import { type ButtonHTMLAttributes, type CSSProperties, type Ref, useEffect, useState } from 'react';
 import { cx } from '../../lib/cx';
 import styles from './Thumbnail.module.css';
 
@@ -33,6 +33,8 @@ function frameSize(fit: boolean, ratio: number | undefined): CSSProperties {
 }
 
 /** A photo tile: lazy image with a soft placeholder, slightly rounded corners, selection ring. */
+const RETRIES = 5;
+
 export function Thumbnail({
   src,
   alt,
@@ -46,6 +48,16 @@ export function Thumbnail({
   ...props
 }: ThumbnailProps) {
   const [loaded, setLoaded] = useState(false);
+  // A photo just imported has no thumbnail yet (Immich makes it in the background): retry a few
+  // times, 1 s then 2 s then 4 s…, with a cache-busting parameter, instead of staying grey.
+  const [attempt, setAttempt] = useState(0);
+  const [failedAt, setFailedAt] = useState<number>();
+  useEffect(() => {
+    if (failedAt === undefined || failedAt >= RETRIES) return;
+    const timer = setTimeout(() => setAttempt(failedAt + 1), 1000 * 2 ** failedAt);
+    return () => clearTimeout(timer);
+  }, [failedAt]);
+  const source = attempt === 0 ? src : `${src}${src.includes('?') ? '&' : '?'}retry=${attempt}`;
   const selecting = selected !== undefined;
   return (
     <button
@@ -62,13 +74,14 @@ export function Thumbnail({
         }}
       >
         <img
-          src={src}
+          src={source}
           alt={alt}
           loading="lazy"
           decoding="async"
           draggable={false}
           className={cx(styles.image, loaded && styles.loaded)}
           onLoad={() => setLoaded(true)}
+          onError={() => setFailedAt(attempt)}
         />
         {duration && (
           <span className={styles.badge}>

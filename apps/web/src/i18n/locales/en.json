@@ -193,8 +193,6 @@
     "title": "Import",
     "finished": "Import finished",
     "progress": "{{done}} of {{total}}",
-    "duplicates_one": "{{count}} duplicate skipped",
-    "duplicates_other": "{{count}} duplicates skipped",
     "unsupportedCount_one": "{{count}} format refused",
     "unsupportedCount_other": "{{count}} formats refused",
     "failedCount_one": "{{count}} failed",
@@ -209,11 +207,16 @@
     "status": {
       "waiting": "Waiting",
       "checking": "Checking",
-      "duplicate": "Already there",
-      "inTrash": "In the trash",
+      "duplicate": "Already in the library, not sent",
+      "inTrash": "In the trash, not sent",
       "unsupported": "Unsupported format",
       "failed": "Failed",
-      "done": "Imported"
-    }
+      "done": "Imported",
+      "sending": "Sending · {{percent}}%"
+    },
+    "imported_one": "{{count}} imported",
+    "imported_other": "{{count}} imported",
+    "alreadyThere_one": "{{count}} already there",
+    "alreadyThere_other": "{{count}} already there"
   }
 }

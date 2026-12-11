@@ -1,6 +1,7 @@
 import { IconButton, ProgressBar, Text, cx } from '@obscura/ui';
-import { Check, ChevronDown, ChevronUp, RotateCw, X } from 'lucide-react';
-import { useState } from 'react';
+import { ChevronDown, ChevronUp, ImageOff, RotateCw, X } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { immich } from '../../lib/immich';
 import { useTranslation } from 'react-i18next';
 import { isFinished, type UploadItem, type UploadQueue } from './queue';
 import styles from './Upload.module.css';
@@ -21,12 +22,21 @@ export function UploadPanel({ queue, items }: { queue: UploadQueue; items: Uploa
   const total = items.reduce((sum, i) => sum + i.size, 0) || 1;
   const sent = items.reduce((sum, i) => sum + i.size * (isFinished(i) ? 1 : i.progress), 0);
 
-  const summary = [
-    t('upload.progress', { done: finished, total: items.length }),
-    duplicates ? t('upload.duplicates', { count: duplicates }) : '',
-    unsupported ? t('upload.unsupportedCount', { count: unsupported }) : '',
-    failed ? t('upload.failedCount', { count: failed }) : '',
-  ]
+  // While sending: how far along. Once done: what happened to the files, outcome by outcome.
+  const summary = (
+    done
+      ? [
+          count('done') ? t('upload.imported', { count: count('done') }) : '',
+          duplicates ? t('upload.alreadyThere', { count: duplicates }) : '',
+          unsupported ? t('upload.unsupportedCount', { count: unsupported }) : '',
+          failed ? t('upload.failedCount', { count: failed }) : '',
+        ]
+      : [
+          t('upload.progress', { done: finished, total: items.length }),
+          duplicates ? t('upload.alreadyThere', { count: duplicates }) : '',
+          failed ? t('upload.failedCount', { count: failed }) : '',
+        ]
+  )
     .filter(Boolean)
     .join(' · ');
 
@@ -37,7 +47,7 @@ export function UploadPanel({ queue, items }: { queue: UploadQueue; items: Uploa
       case 'hashing':
         return t('upload.status.checking');
       case 'uploading':
-        return `${Math.round(item.progress * 100)} %`;
+        return t('upload.status.sending', { percent: Math.round(item.progress * 100) });
       case 'duplicate':
         return item.inTrash ? t('upload.status.inTrash') : t('upload.status.duplicate');
       case 'unsupported':
@@ -45,7 +55,7 @@ export function UploadPanel({ queue, items }: { queue: UploadQueue; items: Uploa
       case 'failed':
         return t('upload.status.failed');
       case 'done':
-        return '';
+        return t('upload.status.done');
     }
   };
 
@@ -82,10 +92,13 @@ export function UploadPanel({ queue, items }: { queue: UploadQueue; items: Uploa
       {open && (
         <ul className={styles.files} aria-label={t('upload.files')}>
           {items.map((item) => (
-            <li key={item.id} className={styles.file}>
-              <span className={styles.fileName}>{item.name}</span>
-              <span className={cx(styles.fileStatus, item.status === 'failed' && styles.fileFailed)}>
-                {item.status === 'done' ? <Check aria-label={t('upload.status.done')} /> : status(item)}
+            <li key={item.id} className={cx(styles.file, item.status === 'duplicate' && styles.fileSkipped)}>
+              <Preview item={item} file={queue.file(item.id)} />
+              <span className={styles.fileText}>
+                <span className={styles.fileName}>{item.name}</span>
+                <span className={cx(styles.fileStatus, item.status === 'failed' && styles.fileFailed)}>
+                  {status(item)}
+                </span>
               </span>
               {item.status === 'failed' && (
                 <IconButton
@@ -100,5 +113,25 @@ export function UploadPanel({ queue, items }: { queue: UploadQueue; items: Uploa
         </ul>
       )}
     </section>
+  );
+}
+
+/**
+ * The photo itself, so a duplicate shows which picture is already there: Immich's thumbnail once it
+ * has the asset, the local file before that, a neutral square when neither can be shown (RAW, video).
+ */
+function Preview({ item, file }: { item: UploadItem; file: File | undefined }) {
+  const [broken, setBroken] = useState(false);
+  const remote = item.assetId && !item.inTrash ? immich.assetThumbnailUrl(item.assetId) : undefined;
+  const local = useMemo(
+    () => (!remote && file?.type.startsWith('image/') ? URL.createObjectURL(file) : undefined),
+    [remote, file],
+  );
+  useEffect(() => () => (local ? URL.revokeObjectURL(local) : undefined), [local]);
+  const src = remote ?? local;
+  return (
+    <span className={styles.preview} aria-hidden>
+      {src && !broken ? <img src={src} alt="" onError={() => setBroken(true)} /> : <ImageOff />}
+    </span>
   );
 }

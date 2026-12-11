@@ -193,8 +193,6 @@
     "title": "Import",
     "finished": "Import terminé",
     "progress": "{{done}} sur {{total}}",
-    "duplicates_one": "{{count}} doublon ignoré",
-    "duplicates_other": "{{count}} doublons ignorés",
     "unsupportedCount_one": "{{count}} format refusé",
     "unsupportedCount_other": "{{count}} formats refusés",
     "failedCount_one": "{{count}} échec",
@@ -209,11 +207,16 @@
     "status": {
       "waiting": "En attente",
       "checking": "Vérification",
-      "duplicate": "Déjà présente",
-      "inTrash": "Dans la corbeille",
+      "duplicate": "Déjà dans la bibliothèque, non envoyée",
+      "inTrash": "Dans la corbeille, non envoyée",
       "unsupported": "Format non pris en charge",
       "failed": "Échec",
-      "done": "Importée"
-    }
+      "done": "Importée",
+      "sending": "Envoi · {{percent}} %"
+    },
+    "imported_one": "{{count}} importée",
+    "imported_other": "{{count}} importées",
+    "alreadyThere_one": "{{count}} déjà présente",
+    "alreadyThere_other": "{{count}} déjà présentes"
   }
 }

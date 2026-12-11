@@ -154,6 +154,8 @@ export function createUploadQueue(deps: UploadDeps) {
       return () => listeners.delete(listener);
     },
     getSnapshot: () => items,
+    /** The picked file, for a local preview before Immich has it. */
+    file: (id: string) => files.get(id),
 
     add(newFiles: File[], albumId?: string) {
       const added = newFiles.map((file) => {
