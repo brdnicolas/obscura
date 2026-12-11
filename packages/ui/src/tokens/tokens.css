@@ -122,7 +122,7 @@
 
   /* Layout */
   --sidebar-width: 248px;
-  --tabbar-height: 64px;
+  --tabbar-height: 44px; /* compact capsule: 36px items + 4px inset, same as the viewer bar */
   --z-sticky: 10;
   --z-overlay: 100;
   --z-menu: 200;

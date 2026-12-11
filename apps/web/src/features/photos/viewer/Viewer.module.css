@@ -75,14 +75,13 @@
   justify-self: end;
   gap: var(--space-1);
 }
-/* Phone: a bottom bar for the actions, spread like Photos on iPhone. */
+/* Phone: the actions in a compact capsule at the bottom right, under the thumb. */
 .bottomBar {
   position: absolute;
-  left: var(--space-4);
   right: var(--space-4);
   bottom: max(var(--space-4), env(safe-area-inset-bottom));
   display: flex;
-  justify-content: space-around;
+  gap: var(--space-1);
   padding: var(--space-1);
 }
 .title {

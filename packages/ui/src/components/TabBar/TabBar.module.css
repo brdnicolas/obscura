@@ -1,10 +1,13 @@
+/* A compact floating capsule, sized to its tabs and centred: not a full-width dock. */
 .bar {
   position: fixed;
   z-index: var(--z-sticky);
-  left: var(--space-3);
-  right: var(--space-3);
-  bottom: max(var(--space-3), env(safe-area-inset-bottom));
-  border-radius: var(--radius-panel);
+  left: 0;
+  right: 0;
+  bottom: max(var(--space-4), env(safe-area-inset-bottom));
+  width: fit-content;
+  margin-inline: auto;
+  border-radius: var(--radius-pill);
   background: var(--glass-regular-bg);
   backdrop-filter: blur(var(--glass-regular-blur)) saturate(var(--glass-saturate));
   -webkit-backdrop-filter: blur(var(--glass-regular-blur)) saturate(var(--glass-saturate));
@@ -12,33 +15,52 @@
 }
 .list {
   display: flex;
+  gap: var(--space-1);
   height: var(--tabbar-height);
-  padding: 0 var(--space-2);
+  margin: 0;
+  padding: var(--space-1);
   list-style: none;
 }
-.cell {
-  flex: 1;
-}
+/* Inactive tabs show only their icon; the active one is a pill with icon and label. */
 .item {
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
+  gap: var(--space-2);
+  min-width: 36px;
   height: 100%;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
   color: var(--text-secondary);
-  font-size: 11px;
-  font-weight: var(--weight-medium);
+  font-size: var(--text-footnote);
+  font-weight: var(--weight-semibold);
   text-decoration: none;
-  transition: color var(--duration-fast) var(--ease-standard);
+  transition:
+    color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-base) var(--ease-standard);
+}
+.item:hover {
+  color: var(--text-primary);
 }
 .item :global(svg) {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
+  flex: none;
 }
 .active {
-  color: var(--accent-text);
+  background: var(--fill-hover);
+  color: var(--text-primary);
 }
 .label {
   line-height: 1;
+  white-space: nowrap;
+}
+/* Kept for screen readers on inactive tabs. */
+.item:not(.active) .label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

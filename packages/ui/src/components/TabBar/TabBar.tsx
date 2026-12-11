@@ -3,7 +3,7 @@ import type { HTMLAttributes, ReactElement, ReactNode } from 'react';
 import { cx } from '../../lib/cx';
 import styles from './TabBar.module.css';
 
-/** Mobile bottom navigation, floating glass, respects the iOS safe area. */
+/** Mobile bottom navigation: a compact floating glass capsule, centred, above the iOS safe area. */
 export function TabBar({ className, children, ...props }: HTMLAttributes<HTMLElement>) {
   return (
     <nav className={cx(styles.bar, className)} {...props}>
@@ -22,7 +22,7 @@ export interface TabBarItemProps {
 
 export function TabBarItem({ icon, label, active, children }: TabBarItemProps) {
   return (
-    <li className={styles.cell}>
+    <li>
       <Slot.Root
         className={cx(styles.item, active && styles.active)}
         aria-current={active ? 'page' : undefined}
