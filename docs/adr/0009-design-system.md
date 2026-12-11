@@ -58,4 +58,4 @@ smell. `/design` is the living reference and is open in development only.
 ### Float gap
 
 Whatever opens from a trigger (menu, tooltip, popover, a card above a toolbar) sits exactly `--float-gap`
-(8px) from it. In code: `floatGap` from `@obscura/ui` for Radix `sideOffset`, `var(--float-gap)` in CSS.
+(12px) from it. In code: `floatGap` from `@obscura/ui` for Radix `sideOffset`, `var(--float-gap)` in CSS.

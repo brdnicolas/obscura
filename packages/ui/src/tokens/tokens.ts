@@ -12,9 +12,9 @@ export const spring = {
 
 /**
  * Gap between a trigger and what opens from it (menu, tooltip, popover, a card above a bar):
- * always --float-gap (8px), the same everywhere.
+ * always --float-gap (12px), the same everywhere.
  */
-export const floatGap = 8;
+export const floatGap = 12;
 
 export const radius = { thumb: 8, control: 12, card: 16, panel: 22 } as const;
 
