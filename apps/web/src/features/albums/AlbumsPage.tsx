@@ -8,6 +8,7 @@ import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AccountButton } from '../auth/AccountButton';
 import { SearchButton } from '../search/SearchButton';
+import { UploadButton } from '../upload/UploadButton';
 import { PhotoLibrary } from '../photos/PhotoLibrary';
 import page from '../photos/PhotosPage.module.css';
 import { AlbumGrid } from './AlbumCard';
@@ -74,6 +75,7 @@ function Shell({
         </div>
         <div className={page.actions}>
           {actions}
+          <UploadButton />
           <SearchButton />
           <AccountButton />
         </div>

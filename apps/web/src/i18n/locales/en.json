@@ -185,5 +185,35 @@
       "text": "Text in photos",
       "file": "File name"
     }
+  },
+  "upload": {
+    "open": "Import photos",
+    "drop": "Drop to import",
+    "dropInto": "into the album {{name}}",
+    "title": "Import",
+    "finished": "Import finished",
+    "progress": "{{done}} of {{total}}",
+    "duplicates_one": "{{count}} duplicate skipped",
+    "duplicates_other": "{{count}} duplicates skipped",
+    "unsupportedCount_one": "{{count}} format refused",
+    "unsupportedCount_other": "{{count}} formats refused",
+    "failedCount_one": "{{count}} failed",
+    "failedCount_other": "{{count}} failed",
+    "collapse": "Collapse",
+    "expand": "Show files",
+    "close": "Close",
+    "cancel": "Cancel import",
+    "retryAll": "Retry failed",
+    "files": "Files",
+    "retry": "Retry {{name}}",
+    "status": {
+      "waiting": "Waiting",
+      "checking": "Checking",
+      "duplicate": "Already there",
+      "inTrash": "In the trash",
+      "unsupported": "Unsupported format",
+      "failed": "Failed",
+      "done": "Imported"
+    }
   }
 }

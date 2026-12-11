@@ -67,6 +67,10 @@ sur l'Immich local et une CI verte.
 
 - Glisser-déposer, 3 envois parallèles, progression, reprise, doublons par checksum, album cible
 - **Fait quand** : 100 photos partent avec progression, doublons signalés, photos visibles.
+- [x] File d'envoi (3 en parallèle, reprises automatiques puis manuelles), SHA-1 + bulk-upload-check (ADR 0011)
+- [x] Bouton Importer dans les en-têtes, dépôt n'importe où, album cible sur la page d'un album
+- [x] Panneau de progression (octets), doublons et formats refusés signalés
+- [ ] Envoyer 100 nouvelles photos d'un coup sur une vraie instance (testé : doublons réels, et 18 RAW importés)
 
 ## Jalon 7 — Partage, PWA et publication
 

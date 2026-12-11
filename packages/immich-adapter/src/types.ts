@@ -60,6 +60,23 @@ export interface TimelineFilter {
   kind?: AssetKind;
 }
 
+/** What Immich says about a file before it is sent, from its SHA-1. */
+export interface UploadCheck {
+  /** The caller's identifier for the file, echoed back. */
+  id: string;
+  status: 'new' | 'duplicate' | 'unsupported';
+  /** The asset already in the library, for a duplicate. */
+  assetId?: string;
+  /** The duplicate is in the trash. */
+  inTrash?: boolean;
+}
+
+/** Outcome of one upload. Immich also answers "duplicate" itself when the checksum matches. */
+export interface UploadResult {
+  assetId: string;
+  duplicate: boolean;
+}
+
 /** Values Immich knows for a field, to suggest while typing. */
 export type SearchField = 'country' | 'state' | 'city' | 'make' | 'model' | 'lensModel';
 

@@ -50,6 +50,9 @@ pnpm workspaces + Turborepo, TypeScript 6 strict. See `docs/ARCHITECTURE.md` and
   Immich can search (people, places, albums, dates, cameras, tags, types, OCR text, file name; pure
   `criteria.ts`); a picked suggestion becomes a token (`Criterion`) mapped to `TimelineFilter`. People
   (`src/features/people/`): `/people`, `?id=` = their photos (timeline `personId`), the title names the face.
+- Upload (`src/features/upload/`): `UploadProvider` in AppShell owns a framework-free queue (`queue.ts`,
+  pure, tested): SHA-1 → `/assets/bulk-upload-check` → XHR `POST /assets` (progress) → add to album.
+  Header button (`UploadButton`) or drop anywhere; on `/albums?path=X` files go into album X (ADR 0011).
 
 ## Commands
 
@@ -84,6 +87,7 @@ pnpm workspaces + Turborepo, TypeScript 6 strict. See `docs/ARCHITECTURE.md` and
 - Port 3000 is often taken on the owner's Mac (another project): dev BFF uses 3100, the
   image overlay maps 3300. Inside the image the BFF listens on 3000.
 - typescript-eslint requires TypeScript < 6.1: don't bump to TS 7 yet.
+- jsdom's `File` cannot be parsed by Node's `request.formData()` in MSW handlers: read multipart as text.
 - MSW 3: `server.listen({ onUnhandledFrame })` (not `onUnhandledRequest`); configure the mock
   BFF through `bffHandlers({...})` options rather than stacking overrides.
 - Front tests render the full router with `renderApp(url)` (src/test/render-app.tsx). The fake library

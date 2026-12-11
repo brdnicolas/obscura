@@ -1,0 +1,143 @@
+/* Drop anywhere: a light scrim and a glass card in the middle. */
+.dropScrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / 0.45);
+  pointer-events: none;
+  animation: fade var(--duration-base) var(--ease-out);
+}
+.dropCard {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  padding: var(--space-8) var(--space-10);
+  border-radius: var(--radius-panel);
+  background: var(--glass-thick-bg);
+  backdrop-filter: blur(var(--glass-thick-blur)) saturate(var(--glass-saturate));
+  box-shadow: var(--glass-rim), var(--shadow-3);
+  text-align: center;
+}
+.dropCard svg {
+  width: 40px;
+  height: 40px;
+  margin-bottom: var(--space-2);
+  color: var(--text-secondary);
+}
+.dropTitle {
+  font-size: var(--text-title-2);
+  font-weight: var(--weight-semibold);
+}
+.dropDetail {
+  color: var(--text-secondary);
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The imports: a glass card floating bottom right, 16px from the edges, 16px inside. */
+.panel {
+  position: fixed;
+  z-index: var(--z-sticky);
+  right: var(--space-4);
+  bottom: var(--space-4);
+  display: grid;
+  gap: var(--space-3);
+  width: 340px;
+  padding: var(--space-4);
+  border-radius: var(--radius-panel);
+  background: var(--glass-thick-bg);
+  backdrop-filter: blur(var(--glass-thick-blur)) saturate(var(--glass-saturate));
+  box-shadow: var(--glass-rim), var(--shadow-3);
+}
+.panelHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.panelHeading {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.panelTitle {
+  font-size: var(--text-callout);
+}
+.panelSummary {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.overall {
+  margin: 0;
+}
+.retryAll {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--text-footnote);
+  font-weight: var(--weight-semibold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.files {
+  display: grid;
+  max-height: 240px;
+  overflow-y: auto;
+  /* Rows are 32px tall for the retry button: pull the last one down by its inner space, so the
+     last file name sits 16px from the bottom like the title from the top. */
+  margin: 0 calc(-1 * var(--space-2)) calc(-1 * var(--space-2));
+  list-style: none;
+  overscroll-behavior: contain;
+}
+.file {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 32px;
+  padding: 0 var(--space-2);
+  font-size: var(--text-footnote);
+}
+.fileName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fileStatus {
+  display: inline-flex;
+  flex: none;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.fileStatus svg {
+  width: 16px;
+  height: 16px;
+  color: var(--text-primary);
+}
+.fileFailed {
+  color: var(--danger);
+}
+
+/* Phone: full width above the tab bar, 12px over it. */
+@media (max-width: 767px) {
+  .panel {
+    left: var(--space-4);
+    bottom: calc(max(var(--space-4), env(safe-area-inset-bottom)) + var(--tabbar-height) + var(--float-gap));
+    width: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dropScrim {
+    animation: none;
+  }
+}

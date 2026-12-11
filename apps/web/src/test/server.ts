@@ -78,6 +78,8 @@ interface BffOptions {
   albumAssets?: Record<string, string[]>;
   /** Records mutation bodies: PUT/DELETE /api/assets, 'POST /albums', 'PATCH /albums/<id>'. */
   onMutation?: (method: string, body: unknown) => void;
+  /** SHA-1s (hex) of files Immich already has: the upload check calls them duplicates. */
+  existingChecksums?: string[];
   /** Simulates a session that expired on the BFF while the front still thinks it is valid. */
   sessionExpired?: boolean;
   people?: typeof DEFAULT_PEOPLE;
@@ -120,6 +122,7 @@ export function bffHandlers({
   library = LIBRARY,
   albumAssets = { a2: ['p3', 'p1'], a1: ['m1'] },
   onMutation,
+  existingChecksums = [],
   people = DEFAULT_PEOPLE,
   memories = [{ id: 'mem1', year: 2021, assets: ['p3', 'p1'] }],
 }: BffOptions = {}) {
@@ -227,6 +230,35 @@ export function bffHandlers({
     http.delete('*/api/assets', async ({ request }) => {
       onMutation?.('DELETE', await request.json());
       return new HttpResponse(null, { status: 204 });
+    }),
+    http.post('*/api/assets/bulk-upload-check', async ({ request }) => {
+      const body = (await request.json()) as { assets: { id: string; checksum: string }[] };
+      return guard(() =>
+        HttpResponse.json({
+          results: body.assets.map((a) =>
+            existingChecksums.includes(a.checksum)
+              ? {
+                  id: a.id,
+                  action: 'reject',
+                  reason: 'duplicate',
+                  assetId: `existing-${a.checksum.slice(0, 6)}`,
+                }
+              : { id: a.id, action: 'accept' },
+          ),
+        }),
+      );
+    }),
+    http.post('*/api/assets', async ({ request }) => {
+      // Read as text: jsdom's File and Node's FormData parser do not get along.
+      const raw = await request.text();
+      const filename = /name="filename"\r\n\r\n([^\r]*)/.exec(raw)?.[1] ?? '';
+      onMutation?.('POST /assets', { filename, hasData: raw.includes('name="assetData"') });
+      return guard(() => HttpResponse.json({ id: `new-${filename}`, status: 'created' }, { status: 201 }));
+    }),
+    http.put('*/api/albums/:id/assets', async ({ params, request }) => {
+      const body = await request.json();
+      onMutation?.(`PUT /albums/${String(params.id)}/assets`, body);
+      return guard(() => HttpResponse.json([]));
     }),
     http.get('*/api/albums', () => guard(() => HttpResponse.json(albumList))),
     http.post('*/api/albums', async ({ request }) => {

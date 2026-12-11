@@ -4,6 +4,7 @@ import { Folder, Image, LogOut, PanelLeftClose, PanelLeftOpen, Search, Users } f
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { SearchContext } from '../features/search/context';
 import { SearchOverlay } from '../features/search/SearchOverlay';
+import { UploadProvider } from '../features/upload/UploadProvider';
 import { useTranslation } from 'react-i18next';
 import { useLogout } from '../features/auth/queries';
 import styles from './AppShell.module.css';
@@ -104,58 +105,65 @@ export function AppShell() {
 
   return (
     <SearchContext value={openSearch}>
-      <div className={styles.shell}>
-        {!pinned && <div className={styles.edge} aria-hidden onMouseEnter={() => setRevealed(true)} />}
-        <div
-          ref={panel}
-          className={cx(styles.sidebarWrap, !pinned && styles.floating, revealed && styles.revealed)}
-        >
-          <Sidebar glass={!pinned} className={styles.sidebar} aria-label={t('nav.main')}>
-            <div className={styles.brandRow}>
-              <Text variant="headline" as="span" className={styles.brand}>
-                {t('app.name')}
-              </Text>
-              <IconButton
-                size="sm"
-                label={pinned ? t('nav.unpin') : t('nav.pin')}
-                icon={pinned ? <PanelLeftClose /> : <PanelLeftOpen />}
-                onClick={() => {
-                  togglePinned();
-                  setRevealed(false);
-                }}
-              />
-            </div>
-            <SidebarSection title={t('nav.library')}>
-              {items.map((item) => (
-                <SidebarItem key={item.to} icon={item.icon} label={item.label} active={pathname === item.to}>
-                  <Link to={item.to} />
+      <UploadProvider>
+        <div className={styles.shell}>
+          {!pinned && <div className={styles.edge} aria-hidden onMouseEnter={() => setRevealed(true)} />}
+          <div
+            ref={panel}
+            className={cx(styles.sidebarWrap, !pinned && styles.floating, revealed && styles.revealed)}
+          >
+            <Sidebar glass={!pinned} className={styles.sidebar} aria-label={t('nav.main')}>
+              <div className={styles.brandRow}>
+                <Text variant="headline" as="span" className={styles.brand}>
+                  {t('app.name')}
+                </Text>
+                <IconButton
+                  size="sm"
+                  label={pinned ? t('nav.unpin') : t('nav.pin')}
+                  icon={pinned ? <PanelLeftClose /> : <PanelLeftOpen />}
+                  onClick={() => {
+                    togglePinned();
+                    setRevealed(false);
+                  }}
+                />
+              </div>
+              <SidebarSection title={t('nav.library')}>
+                {items.map((item) => (
+                  <SidebarItem
+                    key={item.to}
+                    icon={item.icon}
+                    label={item.label}
+                    active={pathname === item.to}
+                  >
+                    <Link to={item.to} />
+                  </SidebarItem>
+                ))}
+                <SidebarItem icon={<Search />} label={t('nav.search')}>
+                  <button type="button" onClick={openSearch} />
                 </SidebarItem>
+              </SidebarSection>
+              <div className={styles.sidebarFooter}>
+                <IconButton label={t('auth.logout')} icon={<LogOut />} onClick={signOut} />
+              </div>
+            </Sidebar>
+          </div>
+
+          <main className={styles.main}>
+            <Outlet />
+          </main>
+
+          <div className={styles.dock}>
+            <TabBar className={styles.tabBar} aria-label={t('nav.main')}>
+              {tabs.map((item) => (
+                <TabBarItem key={item.to} icon={item.icon} label={item.label} active={pathname === item.to}>
+                  <Link to={item.to} />
+                </TabBarItem>
               ))}
-              <SidebarItem icon={<Search />} label={t('nav.search')}>
-                <button type="button" onClick={openSearch} />
-              </SidebarItem>
-            </SidebarSection>
-            <div className={styles.sidebarFooter}>
-              <IconButton label={t('auth.logout')} icon={<LogOut />} onClick={signOut} />
-            </div>
-          </Sidebar>
+            </TabBar>
+          </div>
+          <SearchOverlay open={searchOpen} onOpenChange={setSearchOpen} />
         </div>
-
-        <main className={styles.main}>
-          <Outlet />
-        </main>
-
-        <div className={styles.dock}>
-          <TabBar className={styles.tabBar} aria-label={t('nav.main')}>
-            {tabs.map((item) => (
-              <TabBarItem key={item.to} icon={item.icon} label={item.label} active={pathname === item.to}>
-                <Link to={item.to} />
-              </TabBarItem>
-            ))}
-          </TabBar>
-        </div>
-        <SearchOverlay open={searchOpen} onOpenChange={setSearchOpen} />
-      </div>
+      </UploadProvider>
     </SearchContext>
   );
 }

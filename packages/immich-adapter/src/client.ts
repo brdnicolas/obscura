@@ -6,6 +6,8 @@ import {
   deleteAlbum,
   deleteAssets,
   getAllAlbums,
+  addAssetsToAlbum,
+  checkBulkUpload,
   getAllPeople,
   getAllTags,
   getAssetInfo,
@@ -37,6 +39,8 @@ import type {
   TimelineAsset,
   TimelineFilter,
   TimelineMonth,
+  UploadCheck,
+  UploadResult,
 } from './types.js';
 
 export interface ImmichClientOptions {
@@ -323,6 +327,40 @@ export function createImmichClient(options: ImmichClientOptions) {
       return `${baseUrl}/assets/${encodeURIComponent(assetId)}/thumbnail?size=${size}`;
     },
 
+    /** Asks Immich which files it already has (SHA-1, hex or base64), before sending them. */
+    async checkUploads(files: { id: string; checksum: string }[]): Promise<UploadCheck[]> {
+      if (files.length === 0) return [];
+      const { results } = await call(() =>
+        checkBulkUpload({ assetBulkUploadCheckDto: { assets: files } }, requestOpts()),
+      );
+      return results.map((r) => ({
+        id: r.id,
+        status:
+          r.action === 'accept' ? 'new' : r.reason === 'unsupported-format' ? 'unsupported' : 'duplicate',
+        ...(r.assetId ? { assetId: r.assetId } : {}),
+        ...(r.isTrashed ? { inTrash: true } : {}),
+      }));
+    },
+
+    /** Adds assets to an album; those already in it are left as they are. */
+    async addToAlbum(albumId: string, assetIds: string[]): Promise<void> {
+      if (assetIds.length === 0) return;
+      await change(() => addAssetsToAlbum({ id: albumId, bulkIdsDto: { ids: assetIds } }, requestOpts()));
+    },
+
+    /**
+     * Where to POST an upload (`uploadForm` builds the body). Uploads go through XMLHttpRequest for
+     * progress events, which fetch does not give; call `uploaded()` once a batch is done.
+     */
+    uploadUrl(): string {
+      return `${baseUrl}/assets`;
+    },
+
+    /** New assets arrived outside this client: forget cached searches. */
+    uploaded(): void {
+      recent.clear();
+    },
+
     /** Face thumbnail of a recognised person. */
     personThumbnailUrl(personId: string): string {
       return `${baseUrl}/people/${encodeURIComponent(personId)}/thumbnail`;
@@ -338,6 +376,24 @@ export function createImmichClient(options: ImmichClientOptions) {
       return `${baseUrl}/assets/${encodeURIComponent(assetId)}/video/playback`;
     },
   };
+}
+
+/** The multipart body of `POST /assets` for one file (Immich reads the date from EXIF when it can). */
+export function uploadForm(file: Blob & { name?: string; lastModified?: number }): FormData {
+  const modified = new Date(file.lastModified ?? Date.now()).toISOString();
+  const form = new FormData();
+  form.append('fileCreatedAt', modified);
+  form.append('fileModifiedAt', modified);
+  if (file.name) form.append('filename', file.name);
+  form.append('assetData', file, file.name ?? 'upload');
+  return form;
+}
+
+/** Reads Immich's answer to an upload. */
+export function readUploadResponse(body: unknown): UploadResult {
+  const { id, status } = (body ?? {}) as { id?: unknown; status?: unknown };
+  if (typeof id !== 'string') throw new Error('Unexpected upload response');
+  return { assetId: id, duplicate: status === 'duplicate' };
 }
 
 /** Newest first by local wall-clock time (Immich orders by its UTC date). Returns a new array. */

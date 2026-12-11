@@ -185,5 +185,35 @@
       "text": "Texte dans les photos",
       "file": "Nom de fichier"
     }
+  },
+  "upload": {
+    "open": "Importer des photos",
+    "drop": "Déposez pour importer",
+    "dropInto": "dans l’album {{name}}",
+    "title": "Import",
+    "finished": "Import terminé",
+    "progress": "{{done}} sur {{total}}",
+    "duplicates_one": "{{count}} doublon ignoré",
+    "duplicates_other": "{{count}} doublons ignorés",
+    "unsupportedCount_one": "{{count}} format refusé",
+    "unsupportedCount_other": "{{count}} formats refusés",
+    "failedCount_one": "{{count}} échec",
+    "failedCount_other": "{{count}} échecs",
+    "collapse": "Réduire",
+    "expand": "Afficher les fichiers",
+    "close": "Fermer",
+    "cancel": "Annuler l’import",
+    "retryAll": "Réessayer les échecs",
+    "files": "Fichiers",
+    "retry": "Réessayer {{name}}",
+    "status": {
+      "waiting": "En attente",
+      "checking": "Vérification",
+      "duplicate": "Déjà présente",
+      "inTrash": "Dans la corbeille",
+      "unsupported": "Format non pris en charge",
+      "failed": "Échec",
+      "done": "Importée"
+    }
   }
 }

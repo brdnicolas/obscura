@@ -1,4 +1,4 @@
-export { createImmichClient } from './client.js';
+export { createImmichClient, readUploadResponse, uploadForm } from './client.js';
 export type { ImmichClient, ImmichClientOptions } from './client.js';
 export { ImmichError } from './errors.js';
 export { SUPPORTED_IMMICH_VERSION, formatVersion, isSupportedVersion } from './version.js';
@@ -16,4 +16,6 @@ export type {
   TimelineAsset,
   TimelineFilter,
   TimelineMonth,
+  UploadCheck,
+  UploadResult,
 } from './types.js';

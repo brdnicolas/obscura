@@ -45,14 +45,21 @@
     --page-x: var(--space-3);
     padding-bottom: var(--space-8);
   }
+  /* iOS large-title bar: the buttons on their own row at the right, the title below with the full
+     width (five buttons and a title do not fit on one 375px line). */
   .top {
-    align-items: center;
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: var(--space-2);
     margin-bottom: var(--space-3);
     padding-top: max(var(--space-4), env(safe-area-inset-top));
     padding-bottom: var(--space-3);
   }
   .heading {
     gap: 2px;
+  }
+  .actions {
+    justify-content: flex-end;
   }
   .title {
     font-size: var(--text-title);

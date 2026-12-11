@@ -20,6 +20,7 @@ import { monthLabel, monthPlaces } from './format';
 import { loadedAssets, monthQuery, monthsQuery, useSetFavorite, useTrash } from './queries';
 import { AccountButton } from '../auth/AccountButton';
 import { SearchButton } from '../search/SearchButton';
+import { UploadButton } from '../upload/UploadButton';
 import { SelectionBar } from './SelectionBar';
 import { Timeline } from './Timeline';
 
@@ -198,6 +199,7 @@ export function PhotoLibrary({
               {selecting ? t('photos.done') : t('photos.select')}
             </Button>
           )}
+          <UploadButton />
           <SearchButton />
           <AccountButton />
         </div>
