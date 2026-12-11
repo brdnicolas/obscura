@@ -48,6 +48,11 @@ const photosRoute = createRoute({
 const albumsRoute = createRoute({
   getParentRoute: () => ownerRoute,
   path: '/albums',
+  /** `?path=Voyages/Japon` opens a folder of the tree, its sub-albums' photos merged. */
+  validateSearch: (search: Record<string, unknown>): { path?: string; asset?: string } => ({
+    ...(typeof search.path === 'string' && search.path ? { path: search.path } : {}),
+    ...(typeof search.asset === 'string' ? { asset: search.asset } : {}),
+  }),
   component: lazyRouteComponent(() => import('../features/albums/AlbumsPage'), 'AlbumsPage'),
 });
 

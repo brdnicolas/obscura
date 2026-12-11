@@ -15,6 +15,7 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
+    "@obscura/album-tree": "workspace:*",
     "@obscura/immich-adapter": "workspace:*",
     "@obscura/ui": "workspace:*",
     "@tanstack/react-query": "^5.108.7",

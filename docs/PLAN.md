@@ -50,8 +50,9 @@ sur l'Immich local et une CI verte.
 
 ## Jalon 4 — Albums imbriqués
 
-- `packages/album-tree` pur et testé (espaces, `/` doublés, casse, nœuds virtuels)
-- Vue nœud + fil d'Ariane, « Tout afficher », création de sous-album, renommage avec aperçu
+- [x] `packages/album-tree` pur et testé (espaces, `/` doublés, casse, nœuds virtuels) — ADR 0010
+- [x] Vue nœud + fil d'Ariane, sous-albums, photos des sous-albums toujours fusionnées (via la recherche)
+- [x] Création et renommage sur place dans la tuile, suppression avec confirmation (photos conservées), renommage en cascade avec aperçu et conflits
 - **Fait quand** : arbre affiché, fusion des descendants, renommage en cascade après aperçu.
 
 ## Jalon 5 — Souvenirs et recherche

@@ -58,7 +58,9 @@ interface BffOptions {
   albums?: unknown[];
   /** Assets per month; defaults to LIBRARY. */
   library?: Record<string, readonly FakeAsset[]>;
-  /** Records PUT/DELETE /api/assets bodies. */
+  /** Asset ids of each album (by album id), for album pages. */
+  albumAssets?: Record<string, string[]>;
+  /** Records mutation bodies: PUT/DELETE /api/assets, 'POST /albums', 'PATCH /albums/<id>'. */
   onMutation?: (method: string, body: unknown) => void;
   /** Simulates a session that expired on the BFF while the front still thinks it is valid. */
   sessionExpired?: boolean;
@@ -69,8 +71,10 @@ export function bffHandlers({
   albums = DEFAULT_ALBUMS,
   sessionExpired = false,
   library = LIBRARY,
+  albumAssets = { a2: ['p3', 'p1'], a1: ['m1'] },
   onMutation,
 }: BffOptions = {}) {
+  const albumList = (albums as ReturnType<typeof album>[]).map((a) => ({ ...a }));
   let session = authenticated;
   const guard = (body: () => Response) =>
     session && !sessionExpired ? body() : HttpResponse.json({ message: 'Unauthorized' }, { status: 401 });
@@ -134,15 +138,75 @@ export function bffHandlers({
       onMutation?.('DELETE', await request.json());
       return new HttpResponse(null, { status: 204 });
     }),
-    http.get('*/api/albums', () =>
-      session && !sessionExpired
-        ? HttpResponse.json(albums)
-        : HttpResponse.json({ message: 'Unauthorized' }, { status: 401 }),
-    ),
+    http.get('*/api/albums', () => guard(() => HttpResponse.json(albumList))),
+    http.post('*/api/albums', async ({ request }) => {
+      const body = (await request.json()) as { albumName: string };
+      onMutation?.('POST /albums', body);
+      const created = album(`new-${albumList.length}`, body.albumName, 0, null);
+      albumList.push(created);
+      return HttpResponse.json(created, { status: 201 });
+    }),
+    http.patch('*/api/albums/:id', async ({ request, params }) => {
+      const body = (await request.json()) as { albumName: string };
+      onMutation?.(`PATCH /albums/${String(params.id)}`, body);
+      const found = albumList.find((a) => a.id === params.id);
+      if (!found) return HttpResponse.json({ message: 'Not found' }, { status: 404 });
+      found.albumName = body.albumName;
+      return HttpResponse.json(found);
+    }),
+    http.delete('*/api/albums/:id', ({ params }) => {
+      onMutation?.(`DELETE /albums/${String(params.id)}`, undefined);
+      const index = albumList.findIndex((a) => a.id === params.id);
+      if (index >= 0) albumList.splice(index, 1);
+      return new HttpResponse(null, { status: 204 });
+    }),
+    http.post('*/api/search/metadata', async ({ request }) => {
+      const body = (await request.json()) as {
+        filter?: { albumIds?: { any?: string[] } };
+        visibility?: unknown;
+        order?: unknown;
+      };
+      // Like Immich 3.4: the deprecated top-level fields cannot be combined with `filter`.
+      if (body.filter && (body.visibility !== undefined || body.order !== undefined))
+        return HttpResponse.json({ message: 'Validation failed' }, { status: 400 });
+      const ids = new Set((body.filter?.albumIds?.any ?? []).flatMap((id) => albumAssets[id] ?? []));
+      const items = all
+        .filter((a) => ids.has(a.id))
+        .map((a) => ({
+          id: a.id,
+          type: a.isImage === false ? 'VIDEO' : 'IMAGE',
+          localDateTime: `${a.takenAt}.000Z`,
+          width: 3000,
+          height: 2000,
+          thumbhash: null,
+          isFavorite: a.isFavorite ?? false,
+          duration: a.duration ?? null,
+          livePhotoVideoId: null,
+          exifInfo: { city: a.city ?? null, country: a.city ? 'Japan' : null },
+        }));
+      return guard(() =>
+        HttpResponse.json({
+          albums: { count: 0, items: [], facets: [], total: 0, nextPage: null },
+          assets: {
+            count: items.length,
+            items,
+            facets: [],
+            total: items.length,
+            nextPage: null,
+            nextCursor: null,
+          },
+        }),
+      );
+    }),
   ];
 }
 
-function album(id: string, albumName: string, assetCount: number, albumThumbnailAssetId: string | null) {
+export function album(
+  id: string,
+  albumName: string,
+  assetCount: number,
+  albumThumbnailAssetId: string | null,
+) {
   return {
     id,
     albumName,

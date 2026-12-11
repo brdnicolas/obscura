@@ -30,6 +30,11 @@ export type AssetKind = 'image' | 'video';
 export interface TimelineFilter {
   isFavorite?: boolean;
   albumId?: string;
+  /**
+   * Assets in any of these albums, each once (a folder and its sub-albums). Read through search,
+   * not buckets: fine for albums, not meant for the whole library.
+   */
+  albumIds?: string[];
   personId?: string;
 }
 

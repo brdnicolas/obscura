@@ -11,6 +11,7 @@ export function MenuContent({
   children,
   align = 'end',
   inset = 0,
+  onCloseAutoFocus,
 }: {
   children: ReactNode;
   align?: 'start' | 'center' | 'end';
@@ -19,6 +20,8 @@ export function MenuContent({
    * then placed floatGap from the container's edge and aligned with it, not with the button.
    */
   inset?: number;
+  /** Call `event.preventDefault()` to keep focus where an item put it (e.g. a field it opened). */
+  onCloseAutoFocus?: (event: Event) => void;
 }) {
   return (
     <DropdownMenu.Portal>
@@ -27,6 +30,7 @@ export function MenuContent({
         align={align}
         sideOffset={floatGap + inset}
         alignOffset={-inset}
+        {...(onCloseAutoFocus ? { onCloseAutoFocus } : {})}
         collisionPadding={floatGap}
       >
         {children}

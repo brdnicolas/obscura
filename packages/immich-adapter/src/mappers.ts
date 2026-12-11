@@ -32,6 +32,28 @@ export function toTimelineAssets(dto: TimeBucketAssetResponseDto): TimelineAsset
   }));
 }
 
+/** One search result as a grid tile (search gives full assets, buckets give parallel arrays). */
+export function toTimelineAsset(dto: AssetResponseDto): TimelineAsset {
+  const exif = dto.exifInfo ?? {};
+  const width = dto.width ?? exif.exifImageWidth ?? 0;
+  const height = dto.height ?? exif.exifImageHeight ?? 0;
+  // EXIF orientations 5–8 are rotated a quarter turn: the stored size is sideways.
+  const sideways = ['5', '6', '7', '8'].includes(String(exif.orientation ?? ''));
+  const ratio = width > 0 && height > 0 ? (sideways ? height / width : width / height) : 1;
+  return {
+    id: dto.id,
+    kind: dto.type === 'VIDEO' ? 'video' : 'image',
+    ratio,
+    thumbhash: dto.thumbhash,
+    takenAt: wallClock(dto.localDateTime),
+    isFavorite: dto.isFavorite,
+    durationMs: dto.duration ?? null,
+    city: exif.city ?? null,
+    country: exif.country ?? null,
+    isLivePhoto: Boolean(dto.livePhotoVideoId),
+  };
+}
+
 export function toAssetDetails(dto: AssetResponseDto): AssetDetails {
   const exif = dto.exifInfo ?? {};
   const camera = [exif.make, exif.model].filter(Boolean).join(' ');

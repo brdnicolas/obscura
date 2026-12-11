@@ -1,4 +1,6 @@
-import { queryOptions } from '@tanstack/react-query';
+import type { Album } from '@obscura/immich-adapter';
+import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
 import { immich } from '../../lib/immich';
 
 export const albumsQuery = queryOptions({
@@ -6,3 +8,42 @@ export const albumsQuery = queryOptions({
   queryFn: () => immich.listAlbums(),
   select: (albums) => [...albums].sort((a, b) => a.name.localeCompare(b.name)),
 });
+
+export function useCreateAlbum() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (name: string) => immich.createAlbum(name),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['albums'] }),
+  });
+}
+
+/**
+ * Applies a rename plan one album at a time (Immich has no batch rename) and reports progress.
+ * If one fails, the rest is not attempted and the error says how many went through.
+ */
+export function useRenameAlbums() {
+  const client = useQueryClient();
+  const [done, setDone] = useState(0);
+  const mutation = useMutation({
+    mutationFn: async (changes: { album: Album; to: string }[]) => {
+      setDone(0);
+      for (const [i, change] of changes.entries()) {
+        await immich.renameAlbum(change.album.id, change.to);
+        setDone(i + 1);
+      }
+    },
+    onSettled: () => client.invalidateQueries({ queryKey: ['albums'] }),
+  });
+  return { ...mutation, done };
+}
+
+/** Deletes albums one by one (a folder and everything under it). Photos stay in the library. */
+export function useDeleteAlbums() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (ids: string[]) => {
+      for (const id of ids) await immich.deleteAlbum(id);
+    },
+    onSettled: () => client.invalidateQueries({ queryKey: ['albums'] }),
+  });
+}

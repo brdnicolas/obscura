@@ -35,8 +35,13 @@ pnpm workspaces + Turborepo, TypeScript 6 strict. See `docs/ARCHITECTURE.md` and
   columns on phones; pure, tested); `Timeline.tsx` virtualises it on the window with a sticky month
   pill. The scrubber shows on hover (desktop) or while scrolling (phone); years sit at their 1 January
   (`yearMarks`). Sign-out on phones is `features/auth/AccountButton` in page headers. The viewer opens over the
-  grid via `?asset=<id>` (lazy `viewer/Viewer.tsx`, ui `DialogFullscreen`); `/albums` lists albums.
-- Later: `packages/album-tree` (M4).
+  grid via `?asset=<id>` (lazy `viewer/Viewer.tsx`, ui `DialogFullscreen`). `PhotoLibrary` is the grid +
+  header + selection + viewer for any `TimelineFilter` (Photos passes none, album folders pass `albumIds`).
+- Albums (`src/features/albums/`): `/albums?path=Voyages/Japon`. `packages/album-tree` (pure,
+  source-only) turns flat names into folders (ADR 0010); a folder always shows its own and its sub-albums'
+  photos through `TimelineFilter.albumIds` (adapter: `/search/metadata`, v3.4 `filter` syntax). Rename = preview from
+  `planRename`, then one `PATCH /albums/:id` per album.
+  Album tiles are immersive (cover fills the tile, name inside); create/rename happen in place on a tile.
 
 ## Commands
 
@@ -53,6 +58,8 @@ pnpm workspaces + Turborepo, TypeScript 6 strict. See `docs/ARCHITECTURE.md` and
 
 ## Pitfalls
 
+- `/search/metadata` in v3.4 refuses the deprecated top-level `visibility`/`order` next to `filter`:
+  put them in `filter.visibility` and `orderBy` (the mock BFF enforces it).
 - Immich is pinned to **v3.4.2** (`dev/immich/.env.example`, README). Check endpoints
   against that version's OpenAPI spec, not docs for `main`.
 - The owner API key never reaches the browser: only the BFF owner zone holds it.

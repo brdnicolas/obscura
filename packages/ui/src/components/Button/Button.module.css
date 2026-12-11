@@ -48,11 +48,12 @@
   background: var(--primary-pressed);
 }
 .secondary {
-  background: var(--surface-2);
+  /* On a surface-2 container (dialog), the container raises it a step: see Dialog. */
+  background: var(--button-secondary-bg, var(--surface-2));
   color: var(--text-primary);
 }
 .secondary:hover:not(:disabled) {
-  background: var(--surface-3);
+  background: var(--button-secondary-hover, var(--surface-3));
 }
 .secondary:active:not(:disabled) {
   background: var(--surface-4);

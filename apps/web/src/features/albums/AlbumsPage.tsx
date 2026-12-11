@@ -1,49 +1,214 @@
-import { Spinner, Text } from '@obscura/ui';
+import { buildTree, descendantAlbums, findNode, joinPath, splitPath } from '@obscura/album-tree';
+import type { Album, TimelineFilter } from '@obscura/immich-adapter';
+import { Button, IconButton, Menu, MenuContent, MenuItem, MenuTrigger, Spinner, Text } from '@obscura/ui';
 import { useQuery } from '@tanstack/react-query';
+import { Link, useNavigate, useSearch } from '@tanstack/react-router';
+import { FolderPlus, MoreHorizontal, Pencil, Plus } from 'lucide-react';
+import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { immich } from '../../lib/immich';
 import { AccountButton } from '../auth/AccountButton';
+import { PhotoLibrary } from '../photos/PhotoLibrary';
+import page from '../photos/PhotosPage.module.css';
+import { AlbumGrid } from './AlbumCard';
+import { RenameDialog } from './AlbumDialogs';
 import styles from './AlbumsPage.module.css';
+import { Breadcrumb } from './Breadcrumb';
 import { albumsQuery } from './queries';
 
+export interface AlbumsSearch {
+  /** Folder shown, "Voyages/Japon"; absent for the top level. */
+  path?: string;
+  /** Include photos of every sub-album ("Tout afficher"). */
+  asset?: string;
+}
+
+/**
+ * `/albums`: the album tree. Names with `/` are folders ("Voyages/Japon/Tokyo"); the top level lists
+ * folders, a folder shows its sub-albums above its own photos.
+ */
 export function AlbumsPage() {
   const { t } = useTranslation();
   const albums = useQuery(albumsQuery);
+  const { path = '' } = useSearch({ strict: false }) as AlbumsSearch;
+  const segments = splitPath(path);
 
-  return (
-    <section className={styles.page}>
-      <header className={styles.top}>
-        <Text variant="largeTitle" as="h1" className={styles.title}>
-          {t('albums.title')}
-        </Text>
-        <AccountButton />
-      </header>
-      {albums.isPending && <Spinner label={t('albums.loading')} />}
-      {albums.isError && (
+  if (albums.isPending)
+    return (
+      <Shell title={t('albums.title')}>
+        <Spinner label={t('albums.loading')} />
+      </Shell>
+    );
+  if (albums.isError)
+    return (
+      <Shell title={t('albums.title')}>
         <Text role="alert" tone="secondary">
           {t('albums.error')}
         </Text>
-      )}
-      {albums.data?.length === 0 && <Text tone="secondary">{t('albums.empty')}</Text>}
-      {albums.data && albums.data.length > 0 && (
-        <ul className={styles.grid} aria-label={t('albums.title')}>
-          {albums.data.map((album) => (
-            <li key={album.id} className={styles.card}>
-              <div className={styles.cover}>
-                {album.coverAssetId && (
-                  <img src={immich.assetThumbnailUrl(album.coverAssetId)} alt="" loading="lazy" />
-                )}
-              </div>
-              <Text variant="headline" as="h2" className={styles.name}>
-                {album.name}
-              </Text>
-              <Text variant="callout" tone="secondary">
-                {t('albums.count', { count: album.assetCount })}
-              </Text>
-            </li>
-          ))}
-        </ul>
-      )}
+      </Shell>
+    );
+  return segments.length === 0 ? (
+    <AlbumsRoot albums={albums.data} />
+  ) : (
+    <AlbumFolder albums={albums.data} segments={segments} />
+  );
+}
+
+function Shell({
+  title,
+  actions,
+  children,
+}: {
+  title: string;
+  actions?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    // Same header as the photo grid, so the title stays put when opening a folder.
+    <section className={page.page}>
+      <header className={page.top}>
+        <div className={page.heading}>
+          <Text variant="largeTitle" as="h1" className={page.title}>
+            {title}
+          </Text>
+        </div>
+        <div className={page.actions}>
+          {actions}
+          <AccountButton />
+        </div>
+      </header>
+      {children}
     </section>
+  );
+}
+
+function AlbumsRoot({ albums }: { albums: Album[] }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const tree = useMemo(() => buildTree(albums), [albums]);
+  const [creating, setCreating] = useState(false);
+  return (
+    <Shell
+      title={t('albums.title')}
+      actions={
+        <Button variant="secondary" size="sm" icon={<Plus />} onClick={() => setCreating(true)}>
+          {t('albums.newAlbum')}
+        </Button>
+      }
+    >
+      {tree.children.length === 0 && (
+        <Text tone="secondary" className={styles.emptyLine}>
+          {t('albums.empty')}
+        </Text>
+      )}
+      <AlbumGrid
+        nodes={tree.children}
+        label={t('albums.title')}
+        albums={albums}
+        create={{
+          parent: [],
+          open: creating,
+          onClose: () => setCreating(false),
+          onCreated: (path) => void navigate({ to: '/albums', search: { path: joinPath(path) } }),
+        }}
+      />
+    </Shell>
+  );
+}
+
+function AlbumFolder({ albums, segments }: { albums: Album[]; segments: string[] }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const tree = useMemo(() => buildTree(albums), [albums]);
+  const node = findNode(tree, segments);
+  const [renaming, setRenaming] = useState(false);
+  const [creating, setCreating] = useState(false);
+  /** The menu must not take focus back from the new tile's field. */
+  const keepFocus = useRef(false);
+
+  // A folder shows its own photos and every sub-album's, each photo once.
+  const ids = node ? descendantAlbums(node).map((a) => a.id) : [];
+  // A new object only when this folder re-renders (not on scroll, which stays inside PhotoLibrary).
+  const filter: TimelineFilter = { albumIds: ids };
+
+  if (!node)
+    return (
+      <Shell title={segments[segments.length - 1] ?? t('albums.title')}>
+        <Text tone="secondary">{t('albums.notFound')}</Text>
+        <Link to="/albums" search={{}} className={styles.back}>
+          {t('albums.backToAlbums')}
+        </Link>
+      </Shell>
+    );
+
+  const here = joinPath(node.path);
+  return (
+    <>
+      <PhotoLibrary
+        key={here}
+        filter={filter}
+        title={node.name}
+        eyebrow={<Breadcrumb path={node.path} />}
+        actions={
+          <Menu>
+            <MenuTrigger asChild>
+              <IconButton variant="filled" size="sm" label={t('albums.actions')} icon={<MoreHorizontal />} />
+            </MenuTrigger>
+            <MenuContent
+              onCloseAutoFocus={(event) => {
+                if (!keepFocus.current) return;
+                keepFocus.current = false;
+                event.preventDefault();
+              }}
+            >
+              <MenuItem
+                icon={<FolderPlus />}
+                onSelect={() => {
+                  keepFocus.current = true;
+                  setCreating(true);
+                }}
+              >
+                {t('albums.newSubAlbum')}
+              </MenuItem>
+              <MenuItem icon={<Pencil />} onSelect={() => setRenaming(true)}>
+                {t('albums.rename')}
+              </MenuItem>
+            </MenuContent>
+          </Menu>
+        }
+        before={
+          <>
+            {(node.children.length > 0 || creating) && (
+              <section className={styles.subAlbums}>
+                <AlbumGrid
+                  nodes={node.children}
+                  label={t('albums.sub')}
+                  albums={albums}
+                  create={{
+                    parent: node.path,
+                    open: creating,
+                    onClose: () => setCreating(false),
+                    onCreated: (path) => void navigate({ to: '/albums', search: { path: joinPath(path) } }),
+                  }}
+                />
+              </section>
+            )}
+          </>
+        }
+        empty={node.children.length === 0 && <Text tone="secondary">{t('albums.emptyNode')}</Text>}
+      />
+      <RenameDialog
+        key={`rename-${here}`}
+        albums={albums}
+        node={node}
+        open={renaming}
+        onOpenChange={setRenaming}
+        onRenamed={(path) =>
+          void navigate({
+            to: '/albums',
+            search: { path: joinPath(path) },
+          })
+        }
+      />
+    </>
   );
 }

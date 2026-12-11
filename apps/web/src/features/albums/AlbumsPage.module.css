@@ -1,58 +1,189 @@
-.page {
-  padding: var(--space-10) var(--space-8);
-}
-.top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: var(--space-8);
-}
-@media (max-width: 767px) {
-  .page {
-    padding: max(var(--space-4), env(safe-area-inset-top)) var(--space-3)
-      calc(var(--tabbar-height) + var(--space-8));
-  }
-  .top {
-    margin-bottom: var(--space-4);
-  }
-  .title {
-    font-size: var(--text-title);
-  }
-}
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-  gap: var(--space-8) var(--space-5);
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--space-4);
   list-style: none;
 }
 .card {
-  display: grid;
-  gap: 2px;
+  position: relative;
+  min-width: 0;
 }
-.cover {
-  aspect-ratio: 1;
-  margin-bottom: var(--space-2);
+/* Immersive tile: the cover fills it and the name sits inside, over a shade from the bottom. */
+.tile {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
   overflow: hidden;
+  isolation: isolate;
   border-radius: var(--radius-card);
-  background: var(--surface-2);
+  background: linear-gradient(160deg, var(--surface-3), var(--surface-1));
+  color: var(--text-primary);
+  text-decoration: none;
 }
-.cover img {
+.tile img {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform var(--duration-slow) var(--ease-standard);
+}
+a.tile:hover img {
+  transform: scale(1.03);
+}
+.tile::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(to top, rgb(0 0 0 / 0.72), rgb(0 0 0 / 0) 60%);
+  pointer-events: none;
+}
+.tileNew {
+  animation: grow var(--duration-slow) var(--ease-spring);
+}
+@keyframes grow {
+  from {
+    transform: scale(0.96);
+    opacity: 0;
+  }
+}
+/* 12px in on every side, like the "…" button in the opposite corner. */
+.caption {
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-3);
+  left: var(--space-3);
+  display: grid;
+  gap: 2px;
 }
 .name {
   overflow: hidden;
+  font-size: var(--text-title-2);
+  font-weight: var(--weight-semibold);
+  line-height: 1.2;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.meta,
+.metaError {
+  overflow: hidden;
+  color: rgb(255 255 255 / 0.72);
+  font-size: var(--text-footnote);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.metaError {
+  color: var(--danger);
+}
+/* The title itself is the field: same size and place as a tile's name. */
+.nameInput {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--text-title-2);
+  font-weight: var(--weight-semibold);
+  line-height: 1.2;
+  caret-color: var(--text-primary);
+}
+.nameInput::placeholder {
+  color: rgb(255 255 255 / 0.4);
+}
+/* "…" in the tile's corner, 12px in like the caption; shown on hover or keyboard focus. */
+.cardActions {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+}
+@media (hover: hover) {
+  .cardActions {
+    opacity: 0;
+    transition: opacity var(--duration-fast) var(--ease-standard);
+  }
+  .card:hover .cardActions,
+  .cardActions:focus-within,
+  .cardActions:has([data-state='open']) {
+    opacity: 1;
+  }
+}
 
 @media (max-width: 767px) {
-  .page {
-    padding: var(--space-4) var(--space-4);
-  }
   .grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: var(--space-6) var(--space-3);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
   }
+  .tile {
+    aspect-ratio: 1;
+  }
+  .name,
+  .nameInput {
+    font-size: var(--text-headline);
+  }
+}
+
+/* Breadcrumb above the title: small, the current level is the title itself. */
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  list-style: none;
+  font-size: var(--text-callout);
+}
+.breadcrumb a {
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+.breadcrumb a:hover {
+  color: var(--text-primary);
+}
+.separator {
+  display: flex;
+  color: var(--text-tertiary);
+}
+.separator svg {
+  width: 14px;
+  height: 14px;
+}
+.subAlbums {
+  margin-bottom: var(--space-8);
+}
+.back {
+  display: inline-block;
+  margin-top: var(--space-4);
+  color: var(--text-primary);
+}
+.renameForm {
+  display: grid;
+  gap: var(--space-4);
+}
+.preview {
+  display: grid;
+  gap: var(--space-2);
+}
+.changes {
+  display: grid;
+  gap: var(--space-1);
+  max-height: 200px;
+  overflow: auto;
+  list-style: none;
+  font-size: var(--text-callout);
+}
+.from {
+  color: var(--text-tertiary);
+  text-decoration: line-through;
+}
+.to {
+  color: var(--text-primary);
+}
+.more {
+  color: var(--text-secondary);
+}
+.emptyLine {
+  margin-bottom: var(--space-6);
 }

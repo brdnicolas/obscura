@@ -6,7 +6,7 @@
   top: var(--space-16);
   right: 0;
   bottom: var(--space-6);
-  width: 56px;
+  width: 24px; /* a thin edge strip: buttons near the right edge stay clickable */
   cursor: ns-resize;
   touch-action: none;
   user-select: none;
@@ -20,8 +20,9 @@
 /* Over the photos, on a dark pill so they stay legible on any picture. */
 .year {
   position: absolute;
-  right: 16px;
+  right: 14px;
   padding: 2px 6px;
+  pointer-events: none;
   border-radius: var(--radius-pill);
   background: rgb(0 0 0 / 0.6);
   color: var(--text-secondary);

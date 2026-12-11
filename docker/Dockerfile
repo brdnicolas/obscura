@@ -11,6 +11,7 @@ COPY apps/web/package.json apps/web/
 COPY packages/config/package.json packages/config/
 COPY packages/immich-adapter/package.json packages/immich-adapter/
 COPY packages/ui/package.json packages/ui/
+COPY packages/album-tree/package.json packages/album-tree/
 RUN pnpm install --frozen-lockfile --ignore-scripts
 COPY . .
 RUN pnpm turbo run build --filter=@obscura/server --filter=@obscura/web

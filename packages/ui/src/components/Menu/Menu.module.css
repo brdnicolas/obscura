@@ -18,7 +18,7 @@
   border-radius: 9px;
   color: var(--text-primary);
   font-size: var(--text-callout);
-  cursor: default;
+  cursor: pointer;
   outline: none;
   user-select: none;
 }

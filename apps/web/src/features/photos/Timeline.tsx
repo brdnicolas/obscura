@@ -1,4 +1,4 @@
-import type { TimelineAsset, TimelineMonth } from '@obscura/immich-adapter';
+import type { TimelineAsset, TimelineFilter, TimelineMonth } from '@obscura/immich-adapter';
 import { Thumbnail } from '@obscura/ui';
 import { useQueries } from '@tanstack/react-query';
 import { useWindowVirtualizer } from '@tanstack/react-virtual';
@@ -21,6 +21,8 @@ import { Scrubber } from './Scrubber';
 import { thumbhashUrl } from './thumbhash';
 import styles from './Timeline.module.css';
 
+const NO_FILTER: TimelineFilter = {};
+
 export interface TileHandlers {
   /** Undefined outside selection mode. */
   isSelected: (id: string) => boolean | undefined;
@@ -30,6 +32,7 @@ export interface TileHandlers {
 
 interface TimelineProps extends TileHandlers {
   months: TimelineMonth[];
+  filter?: TimelineFilter;
   /** Show each photo whole at its proportions (aspect-ratio grid) rather than filling its cell. */
   fit: boolean;
   /** The month at the top of the screen (under the sticky page header), as the user scrolls. */
@@ -37,7 +40,7 @@ interface TimelineProps extends TileHandlers {
 }
 
 /** Virtualised continuous grid of the whole library, with a time scrubber on the side. */
-export function Timeline({ months, fit, onVisibleMonth, ...handlers }: TimelineProps) {
+export function Timeline({ months, filter = NO_FILTER, fit, onVisibleMonth, ...handlers }: TimelineProps) {
   const ref = useRef<HTMLDivElement>(null);
   const width = useWidth(ref);
   const layout = useMemo(() => buildLayout(months, width), [months, width]);
@@ -77,7 +80,7 @@ export function Timeline({ months, fit, onVisibleMonth, ...handlers }: TimelineP
               className={styles.row}
               style={{ height: row.size, transform: `translateY(${item.start - margin}px)` }}
             >
-              <CellsRow row={row} layout={layout} fit={fit} {...handlers} />
+              <CellsRow row={row} layout={layout} fit={fit} filter={filter} {...handlers} />
             </div>
           );
         })}
@@ -105,11 +108,14 @@ interface CellsRowProps extends TileHandlers {
   row: TimelineRow;
   layout: TimelineLayout;
   fit: boolean;
+  filter: TimelineFilter;
 }
 
 /** One row of tiles. In the continuous grid a row can hold the end of one month and the start of the next. */
-const CellsRow = memo(function CellsRow({ row, layout, fit, ...handlers }: CellsRowProps) {
-  const results = useQueries({ queries: row.segments.map((segment) => monthQuery(segment.month)) });
+const CellsRow = memo(function CellsRow({ row, layout, fit, filter, ...handlers }: CellsRowProps) {
+  const results = useQueries({
+    queries: row.segments.map((segment) => monthQuery(segment.month, filter)),
+  });
   return (
     <div
       className={styles.cells}

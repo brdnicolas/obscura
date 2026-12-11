@@ -1,0 +1,20 @@
+{
+  "name": "@obscura/album-tree",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Nested albums from flat Immich album names (\"Voyages/Japon/Tokyo\"): tree, lookup, rename plans. Pure.",
+  "license": "AGPL-3.0-only",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
+  },
+  "devDependencies": {
+    "@obscura/config": "workspace:*"
+  }
+}

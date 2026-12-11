@@ -1,4 +1,4 @@
-import type { TimelineAsset, TimelineMonth } from '@obscura/immich-adapter';
+import type { TimelineAsset, TimelineFilter, TimelineMonth } from '@obscura/immich-adapter';
 import {
   Button,
   Dialog,
@@ -27,15 +27,19 @@ import { Stage } from './Stage';
 import { useMediaQuery } from './useMediaQuery';
 import styles from './Viewer.module.css';
 
+const NO_FILTER: TimelineFilter = {};
+
 interface ViewerProps {
   assetId: string;
   months: TimelineMonth[];
+  /** The set of photos browsed with the arrows (the library or an album). */
+  filter?: TimelineFilter;
   onClose: () => void;
   onNavigate: (assetId: string) => void;
 }
 
 /** Full-screen viewer over the grid: the photo, and around it only glass. */
-export default function Viewer({ assetId, months, onClose, onNavigate }: ViewerProps) {
+export default function Viewer({ assetId, months, filter = NO_FILTER, onClose, onNavigate }: ViewerProps) {
   const { t, i18n } = useTranslation();
   const client = useQueryClient();
   const details = useQuery(assetQuery(assetId));
@@ -49,16 +53,16 @@ export default function Viewer({ assetId, months, onClose, onNavigate }: ViewerP
   // The month holding this asset: from the grid's cache, else from the asset's own date.
   const monthIndex = useMemo(() => {
     const cached = months.findIndex((m) =>
-      client.getQueryData(monthQuery(m.month).queryKey)?.some((a) => a.id === assetId),
+      client.getQueryData(monthQuery(m.month, filter).queryKey)?.some((a) => a.id === assetId),
     );
     if (cached >= 0) return cached;
     const taken = details.data?.takenAt.slice(0, 7);
     return taken ? months.findIndex((m) => m.month.startsWith(taken)) : -1;
-  }, [months, client, assetId, details.data]);
+  }, [months, client, assetId, details.data, filter]);
 
   // Previous, current and next month, so arrows keep working across month boundaries.
   const around = monthIndex < 0 ? [] : months.slice(Math.max(0, monthIndex - 1), monthIndex + 2);
-  const monthData = useQueries({ queries: around.map((m) => monthQuery(m.month)) });
+  const monthData = useQueries({ queries: around.map((m) => monthQuery(m.month, filter)) });
   const ordered = monthData.flatMap((q) => q.data ?? []);
   const position = ordered.findIndex((a) => a.id === assetId);
   const current: TimelineAsset | undefined = ordered[position];
