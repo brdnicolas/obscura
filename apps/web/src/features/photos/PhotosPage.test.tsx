@@ -8,13 +8,13 @@ const signedIn = (options: Parameters<typeof bffHandlers>[0] = {}) =>
   server.use(...bffHandlers({ authenticated: true, ...options }));
 
 describe('photos timeline', () => {
-  it('shows the library month by month, newest first', async () => {
+  it('shows the whole library in one grid, newest first', async () => {
     signedIn();
     renderApp('/');
     expect(await screen.findByRole('heading', { level: 1, name: 'Photos' })).toBeInTheDocument();
     expect(await screen.findByText('5 éléments')).toBeInTheDocument();
-    const months = await screen.findAllByRole('heading', { level: 2 });
-    expect(months.map((h) => h.textContent)).toEqual(['Avril 2024', 'Mars 2024']);
+    // One continuous grid: no month headings, the floating pill names the month while scrolling.
+    expect(screen.queryAllByRole('heading', { level: 2 })).toEqual([]);
     expect(await screen.findByRole('button', { name: 'Photo, 12 avril 2024, Kyoto' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Vidéo, 11 avril 2024, Kyoto/ })).toHaveTextContent('0:12');
     expect(screen.getByRole('slider', { name: 'Barre temporelle' })).toBeInTheDocument();

@@ -6,6 +6,7 @@ import { type MouseEvent, Suspense, lazy, useCallback, useEffect, useMemo, useRe
 import { useTranslation } from 'react-i18next';
 import styles from './PhotosPage.module.css';
 import { loadedAssets, monthsQuery, useSetFavorite, useTrash } from './queries';
+import { AccountButton } from '../auth/AccountButton';
 import { SelectionBar } from './SelectionBar';
 import { Timeline } from './Timeline';
 
@@ -90,7 +91,7 @@ export function PhotosPage() {
     <section className={styles.page}>
       <header className={styles.top}>
         <div className={styles.heading}>
-          <Text variant="largeTitle" as="h1">
+          <Text variant="largeTitle" as="h1" className={styles.title}>
             {t('photos.title')}
           </Text>
           {months.data && (
@@ -99,11 +100,14 @@ export function PhotosPage() {
             </Text>
           )}
         </div>
-        {total > 0 && (
-          <Button size="sm" variant="secondary" onClick={() => (selecting ? clear() : setSelecting(true))}>
-            {selecting ? t('photos.done') : t('photos.select')}
-          </Button>
-        )}
+        <div className={styles.actions}>
+          {total > 0 && (
+            <Button size="sm" variant="secondary" onClick={() => (selecting ? clear() : setSelecting(true))}>
+              {selecting ? t('photos.done') : t('photos.select')}
+            </Button>
+          )}
+          <AccountButton />
+        </div>
       </header>
 
       {months.isPending && <Spinner label={t('photos.loading')} />}

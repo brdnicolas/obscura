@@ -37,9 +37,6 @@ export function AppShell() {
       </Sidebar>
 
       <main className={styles.main}>
-        <div className={styles.mobileHeader}>
-          <IconButton label={t('auth.logout')} icon={<LogOut />} onClick={signOut} />
-        </div>
         <Outlet />
       </main>
 

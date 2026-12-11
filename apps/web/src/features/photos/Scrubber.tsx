@@ -1,7 +1,7 @@
 import { type PointerEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { monthLabel } from './format';
-import { type TimelineLayout, monthAt } from './layout';
+import { type TimelineLayout, monthAt, yearMarks } from './layout';
 import styles from './Scrubber.module.css';
 
 interface ScrubberProps {
@@ -20,18 +20,20 @@ export function Scrubber({ layout, margin }: ScrubberProps) {
   const [position, setPosition] = useState(0);
   const [drag, setDrag] = useState<number | null>(null);
 
+  const [scrolling, setScrolling] = useState(false);
+
+  // The track maps the scrollable range (the thumb is at the top of the screen), not the full height.
+  const scrollable = Math.max(1, layout.height - window.innerHeight + margin);
+
+  // Each year sits at its 1 January: the thumb reaches the mark when that day is at the top of the
+  // screen. Drop labels that would overlap the previous one (less than 4% apart).
   const years = useMemo(() => {
-    const seen = new Set<string>();
-    const marks: { year: string; at: number }[] = [];
-    for (const { month, start } of layout.monthStarts) {
-      const year = month.slice(0, 4);
-      if (seen.has(year)) continue;
-      seen.add(year);
-      marks.push({ year, at: layout.height ? start / layout.height : 0 });
-    }
-    // Drop labels that would overlap the previous one (less than 4% apart).
+    const marks = yearMarks(layout).map((m) => ({
+      ...m,
+      at: Math.min(1, (m.at * layout.height + margin) / scrollable),
+    }));
     return marks.filter((m, i) => i === 0 || m.at - (marks[i - 1]?.at ?? 0) >= 0.04);
-  }, [layout]);
+  }, [layout, margin, scrollable]);
 
   useEffect(() => {
     const update = () => {
@@ -39,8 +41,19 @@ export function Scrubber({ layout, margin }: ScrubberProps) {
       setPosition(Math.min(1, Math.max(0, window.scrollY / scrollable)));
     };
     update();
-    window.addEventListener('scroll', update, { passive: true });
-    return () => window.removeEventListener('scroll', update);
+    // On phones the years only show while scrolling: flag it, and clear it after a pause.
+    let idle: number | undefined;
+    const onScroll = () => {
+      update();
+      setScrolling(true);
+      window.clearTimeout(idle);
+      idle = window.setTimeout(() => setScrolling(false), 1200);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.clearTimeout(idle);
+    };
   }, [layout, margin]);
 
   // The scrubber replaces the native scrollbar while it is on screen.
@@ -74,13 +87,15 @@ export function Scrubber({ layout, margin }: ScrubberProps) {
   const stop = () => setDrag(null);
 
   const shown = drag ?? position;
-  const month = monthAt(layout, shown * layout.height);
+  // The grid offset at the top of the screen (the page header sits above the grid).
+  const month = monthAt(layout, Math.max(0, shown * scrollable - margin));
 
   return (
     <div
       ref={track}
       className={styles.track}
       data-dragging={drag !== null || undefined}
+      data-scrolling={scrolling || undefined}
       role="slider"
       tabIndex={-1}
       aria-label={t('photos.scrubber')}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { formatBytes, formatDuration, fullDateLabel, monthLabel, monthPlaces, wallDate } from './format';
-import { GAP, HEADER_HEIGHT, buildLayout, columnsFor, monthAt } from './layout';
+import { GAP, buildLayout, columnsFor, monthAt, yearMarks } from './layout';
 import { IDENTITY, clampPan, zoomAt } from './viewer/gestures';
 
 describe('layout', () => {
@@ -10,26 +10,67 @@ describe('layout', () => {
     expect(columnsFor(4000)).toBe(10);
   });
 
-  it('lays out the whole library from the month counts alone', () => {
+  it('lays out the whole library from the month counts alone, months flowing into each other', () => {
     const layout = buildLayout(
       [
         { month: '2024-04-01', count: 7 },
         { month: '2024-03-01', count: 3 },
       ],
-      450,
+      610,
     );
-    expect(layout.columns).toBe(3);
-    expect(layout.cellSize).toBeCloseTo((450 - 2 * GAP) / 3);
+    expect(layout.columns).toBe(4);
+    expect(layout.cellSize).toBeCloseTo((610 - 3 * GAP) / 4);
     const row = layout.cellSize + GAP;
-    expect(layout.rows.map((r) => r.kind)).toEqual(['header', 'cells', 'cells', 'cells', 'header', 'cells']);
+    expect(layout.rows.map((r) => r.segments)).toEqual([
+      [{ month: '2024-04-01', from: 0, count: 4 }],
+      [
+        { month: '2024-04-01', from: 4, count: 3 },
+        { month: '2024-03-01', from: 0, count: 1 },
+      ],
+      [{ month: '2024-03-01', from: 1, count: 2 }],
+    ]);
     expect(layout.monthStarts).toEqual([
       { month: '2024-04-01', start: 0 },
-      { month: '2024-03-01', start: HEADER_HEIGHT + 3 * row },
+      { month: '2024-03-01', start: row },
     ]);
-    expect(layout.height).toBeCloseTo(2 * HEADER_HEIGHT + 4 * row);
+    expect(layout.height).toBeCloseTo(3 * row);
     expect(monthAt(layout, 0)).toBe('2024-04-01');
     expect(monthAt(layout, layout.height - 1)).toBe('2024-03-01');
     expect(monthAt(buildLayout([], 300), 10)).toBeUndefined();
+  });
+
+  it('flows months into one grid of 4 columns on a phone', () => {
+    const layout = buildLayout(
+      [
+        { month: '2024-04-01', count: 1 },
+        { month: '2024-03-01', count: 6 },
+      ],
+      360,
+    );
+    expect(layout.columns).toBe(4);
+    const [first, second] = layout.rows;
+    expect(first?.segments).toEqual([
+      { month: '2024-04-01', from: 0, count: 1 },
+      { month: '2024-03-01', from: 0, count: 3 },
+    ]);
+    expect(second?.segments).toEqual([{ month: '2024-03-01', from: 3, count: 3 }]);
+    expect(layout.monthStarts.map((m) => m.start)).toEqual([0, 0]);
+  });
+
+  it('puts each year at its 1 January, the bottom of its block', () => {
+    const layout = buildLayout(
+      [
+        { month: '2025-02-01', count: 3 },
+        { month: '2024-12-01', count: 3 },
+        { month: '2024-01-01', count: 3 },
+      ],
+      450,
+    );
+    const [, dec] = layout.monthStarts;
+    expect(yearMarks(layout)).toEqual([
+      { year: '2025', at: (dec?.start ?? 0) / layout.height },
+      { year: '2024', at: 1 },
+    ]);
   });
 });
 

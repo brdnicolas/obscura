@@ -1,8 +1,23 @@
 .page {
   padding: var(--space-10) var(--space-8);
 }
-.title {
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   margin-bottom: var(--space-8);
+}
+@media (max-width: 767px) {
+  .page {
+    padding: max(var(--space-4), env(safe-area-inset-top)) var(--space-3)
+      calc(var(--tabbar-height) + var(--space-8));
+  }
+  .top {
+    margin-bottom: var(--space-4);
+  }
+  .title {
+    font-size: var(--text-title);
+  }
 }
 .grid {
   display: grid;

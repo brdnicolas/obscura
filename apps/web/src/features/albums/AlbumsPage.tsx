@@ -2,6 +2,7 @@ import { Spinner, Text } from '@obscura/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { immich } from '../../lib/immich';
+import { AccountButton } from '../auth/AccountButton';
 import styles from './AlbumsPage.module.css';
 import { albumsQuery } from './queries';
 
@@ -11,9 +12,12 @@ export function AlbumsPage() {
 
   return (
     <section className={styles.page}>
-      <Text variant="largeTitle" className={styles.title}>
-        {t('albums.title')}
-      </Text>
+      <header className={styles.top}>
+        <Text variant="largeTitle" as="h1" className={styles.title}>
+          {t('albums.title')}
+        </Text>
+        <AccountButton />
+      </header>
       {albums.isPending && <Spinner label={t('albums.loading')} />}
       {albums.isError && (
         <Text role="alert" tone="secondary">
