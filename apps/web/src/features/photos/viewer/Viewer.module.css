@@ -75,6 +75,16 @@
   justify-self: end;
   gap: var(--space-1);
 }
+/* Phone: a bottom bar for the actions, spread like Photos on iPhone. */
+.bottomBar {
+  position: absolute;
+  left: var(--space-4);
+  right: var(--space-4);
+  bottom: max(var(--space-4), env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: space-around;
+  padding: var(--space-1);
+}
 .title {
   min-width: 0;
   display: grid;
@@ -172,5 +182,12 @@
     bottom: max(var(--space-2), env(safe-area-inset-bottom));
     width: auto;
     max-height: 50dvh;
+  }
+  /* Sits just above the bottom bar (bar inset + bar height + one step). */
+  .infoAboveBar {
+    left: var(--space-4);
+    right: var(--space-4);
+    bottom: calc(max(var(--space-4), env(safe-area-inset-bottom)) + var(--bar-height, 44px) + var(--space-2));
+    max-height: calc(100dvh - 200px);
   }
 }
