@@ -15,9 +15,9 @@ const RADII = [
 
 function Concentric({ good }: { good: boolean }) {
   return (
-    <div className={s.concentricOuter} style={{ borderRadius: 22 }}>
-      <div className={s.concentricInner} style={{ borderRadius: good ? 12 : 22 }} />
-      <span className={s.concentricLabel}>{good ? '22 = 12 + 10' : '22 et 22'}</span>
+    <div className={s.concentricOuter} style={{ borderRadius: 20 }}>
+      <div className={s.concentricInner} style={{ borderRadius: good ? 12 : 20 }} />
+      <span className={s.concentricLabel}>{good ? '20 = 12 + 8' : '20 et 20'}</span>
     </div>
   );
 }
@@ -70,7 +70,7 @@ export default function Spacing() {
         <DoDont
           do={{
             preview: <Concentric good />,
-            caption: 'Panneau 22, marge 10, contrôle 12 : les courbes sont parallèles.',
+            caption: 'Panneau 20, marge 8, contrôle 12 : les courbes sont parallèles.',
           }}
           dont={{
             preview: <Concentric good={false} />,
@@ -94,7 +94,8 @@ export default function Spacing() {
             />
           </div>
           <Text variant="callout" tone="secondary">
-            Panneau 22 px, marge 10 px de chaque côté, sélecteur 12 px, pastille 9 px (12 − 3).
+            Panneau 20 px, marge 8 px de chaque côté, sélecteur 12 px, pastille 8 px (12 − 4). Toutes les
+            marges sont sur l’échelle de 4 px.
           </Text>
         </div>
       </DocSection>

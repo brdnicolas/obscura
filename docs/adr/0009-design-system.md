@@ -18,6 +18,11 @@ once, a light theme possible later, accessible components and a sparing "liquid 
   rows (grey icon + text), like Apple Photos. Semantic red/green stay for danger/success.
   History: V1 (warm greys, amber accent) and V2 (system blue accent) were rejected. This departs
   from the spec's first hint ("warm very dark grey, not #000") at the owner's request.
+- **Spacing scale**: every padding, gap and inset is a multiple of 4px (`--space-*`) — no 3px or
+  10px. A panel around a 12px control uses 8px padding and a 20px radius (12 + 8); a segmented
+  control uses a 4px inset and an 8px pill (12 − 4). Shortcut hints (⌘K) are plain text on the
+  same inset as the leading icon, never a key cap squeezed against the edge. Toolbars with a title
+  use three columns with equal sides so the title is truly centred.
 - **Harmony rules**: nested shapes are concentric (inner radius = outer radius − padding), a
   container keeps the same padding on every side, text boxes are trimmed to the glyphs where a
   label sits at the top of a container, and segments of a segmented control share one width.

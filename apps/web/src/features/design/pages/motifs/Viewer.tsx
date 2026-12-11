@@ -13,10 +13,10 @@ import {
   type GlassLevel,
 } from '@obscura/ui';
 import {
+  Aperture,
   Calendar,
   ChevronLeft,
   Download,
-  Folder,
   Heart,
   Info,
   MapPin,
@@ -24,6 +24,7 @@ import {
   Plus,
   Share,
   Trash2,
+  Users,
 } from 'lucide-react';
 import { useState } from 'react';
 import hero from '../../assets/hero.jpg';
@@ -51,56 +52,63 @@ export default function Viewer() {
                 Namche Bazar · 10:42
               </Text>
             </div>
-            <IconButton
-              label={favorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}
-              icon={<Heart fill={favorite ? 'currentColor' : 'none'} />}
-              pressed={favorite}
-              onClick={() => setFavorite((f) => !f)}
-            />
-            <IconButton label="Partager" icon={<Share />} />
-            <IconButton label="Informations" icon={<Info />} />
-            <Menu>
-              <MenuTrigger asChild>
-                <IconButton label="Plus d’actions" icon={<MoreHorizontal />} tooltip={false} />
-              </MenuTrigger>
-              <MenuContent>
-                <MenuItem icon={<Plus />}>Ajouter à un album</MenuItem>
-                <MenuItem icon={<Download />} shortcut="⌘D">
-                  Télécharger l’original
-                </MenuItem>
-                <MenuSeparator />
-                <MenuItem icon={<Trash2 />} destructive>
-                  Mettre à la corbeille
-                </MenuItem>
-              </MenuContent>
-            </Menu>
+            <div className={m.toolbarActions}>
+              <IconButton
+                label={favorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}
+                icon={<Heart fill={favorite ? 'currentColor' : 'none'} />}
+                pressed={favorite}
+                onClick={() => setFavorite((f) => !f)}
+              />
+              <IconButton label="Partager" icon={<Share />} />
+              <IconButton label="Informations" icon={<Info />} />
+              <Menu>
+                <MenuTrigger asChild>
+                  <IconButton label="Plus d’actions" icon={<MoreHorizontal />} tooltip={false} />
+                </MenuTrigger>
+                <MenuContent>
+                  <MenuItem icon={<Plus />}>Ajouter à un album</MenuItem>
+                  <MenuItem icon={<Download />} shortcut="⌘D">
+                    Télécharger l’original
+                  </MenuItem>
+                  <MenuSeparator />
+                  <MenuItem icon={<Trash2 />} destructive>
+                    Mettre à la corbeille
+                  </MenuItem>
+                </MenuContent>
+              </Menu>
+            </div>
           </Glass>
 
           <SearchField label="Rechercher « plage au coucher du soleil »" shortcut="⌘K" className={m.search} />
 
-          <Glass level={level} className={m.infoPanel}>
-            <Text variant="headline">Informations</Text>
+          <Glass level="thick" className={m.infoPanel}>
             <ul className={m.metaList}>
               <li>
-                <Calendar />
+                <Calendar aria-hidden />
                 <span>Vendredi 12 avril 2024 · 10:42</span>
               </li>
               <li>
-                <MapPin />
-                <span>Namche Bazar, Népal</span>
+                <MapPin aria-hidden />
+                <span>
+                  Namche Bazar, Népal
+                  <span className={m.sub}>Album Voyages › Népal</span>
+                </span>
               </li>
               <li>
-                <Avatar name="Camille Martin" src={t28} size="sm" />
-                <span>Camille</span>
+                <Aperture aria-hidden />
+                <span>
+                  Sony α7 IV
+                  <span className={m.sub}>24–70 mm · ƒ/8 · 1/500 s · ISO 100</span>
+                </span>
               </li>
               <li>
-                <Folder />
-                <span>Voyages › Népal</span>
+                <Users aria-hidden />
+                <span className={m.person}>
+                  <Avatar name="Camille Martin" src={t28} size="sm" />
+                  Camille
+                </span>
               </li>
             </ul>
-            <Text variant="caption" tone="secondary">
-              Sony α7 IV · 24–70 mm · f/8 · 1/500 s · ISO 100
-            </Text>
           </Glass>
 
           <Glass level="thin" radius="panel" className={m.levels}>

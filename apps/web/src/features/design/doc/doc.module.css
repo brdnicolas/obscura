@@ -248,7 +248,10 @@
   gap: var(--space-4);
 }
 .guideline {
+  /* Subgrid: the two previews (and the two captions) share their row, so the boxes match. */
   display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
   gap: var(--space-3);
   margin: 0;
 }
@@ -321,14 +324,25 @@
 
 /* ---------------------------------------------------------------- Note, specs, kbd */
 .note {
+  position: relative;
   display: grid;
   gap: var(--space-1);
-  padding: var(--space-4) var(--space-5);
+  padding: var(--space-4) var(--space-5) var(--space-4) var(--space-8);
   border-radius: var(--radius-card);
   background: var(--surface-1);
-  box-shadow: inset 3px 0 0 var(--text-primary);
   color: var(--text-secondary);
   font-size: var(--text-callout);
+}
+/* A straight bar inside the card: an edge bar would bend along the rounded corners. */
+.note::before {
+  content: '';
+  position: absolute;
+  top: var(--space-4);
+  bottom: var(--space-4);
+  left: var(--space-5);
+  width: 3px;
+  border-radius: 2px;
+  background: var(--text-primary);
 }
 .note strong {
   color: var(--text-primary);
