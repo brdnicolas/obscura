@@ -128,7 +128,8 @@ export default function Viewer({ assetId, months, onClose, onNavigate }: ViewerP
         <MenuTrigger asChild>
           <IconButton label={t('viewer.more')} icon={<MoreHorizontal />} tooltip={false} />
         </MenuTrigger>
-        <MenuContent>
+        {/* In the phone capsule the button sits 4px (--space-1) inside it: line up with the capsule. */}
+        <MenuContent inset={compact ? 4 : 0}>
           <MenuItem icon={<Download />} onSelect={download}>
             {t('viewer.download')}
           </MenuItem>

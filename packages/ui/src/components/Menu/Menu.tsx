@@ -10,16 +10,23 @@ export const MenuTrigger = DropdownMenu.Trigger;
 export function MenuContent({
   children,
   align = 'end',
+  inset = 0,
 }: {
   children: ReactNode;
   align?: 'start' | 'center' | 'end';
+  /**
+   * How far the trigger sits inside its container (e.g. a button in a padded capsule). The menu is
+   * then placed floatGap from the container's edge and aligned with it, not with the button.
+   */
+  inset?: number;
 }) {
   return (
     <DropdownMenu.Portal>
       <DropdownMenu.Content
         className={styles.content}
         align={align}
-        sideOffset={floatGap}
+        sideOffset={floatGap + inset}
+        alignOffset={-inset}
         collisionPadding={floatGap}
       >
         {children}
