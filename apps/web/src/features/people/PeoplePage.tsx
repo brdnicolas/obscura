@@ -5,6 +5,7 @@ import { Link, useSearch } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { immich } from '../../lib/immich';
 import { AccountButton } from '../auth/AccountButton';
+import { SearchButton } from '../search/SearchButton';
 import { PhotoLibrary } from '../photos/PhotoLibrary';
 import page from '../photos/PhotosPage.module.css';
 import styles from './People.module.css';
@@ -54,6 +55,7 @@ export function PeoplePage() {
           </Text>
         </div>
         <div className={page.actions}>
+          <SearchButton />
           <AccountButton />
         </div>
       </header>

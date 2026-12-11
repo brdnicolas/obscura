@@ -46,7 +46,7 @@ pnpm workspaces + Turborepo, TypeScript 6 strict. See `docs/ARCHITECTURE.md` and
 - Search (`src/features/search/`): `/search?q=&people=a,b&city=&kind=&fav=true`, ⌘K from anywhere. Text →
   Immich smart search (CLIP), shown by relevance in its own grid (the viewer takes a `sequence`); filters
   alone → metadata search, newest first. People (`src/features/people/`): `/people`, `?id=` = their photos
-  (timeline `personId`), the title names the face. Phone: Photos/Albums capsule + round search button.
+  (timeline `personId`), the title names the face. A search button sits at the top right of every screen header.
 
 ## Commands
 

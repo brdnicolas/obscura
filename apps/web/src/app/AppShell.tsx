@@ -95,8 +95,8 @@ export function AppShell() {
     { to: '/people', icon: <Users />, label: t('nav.people') },
     { to: '/search', icon: <Search />, label: t('nav.search') },
   ] as const;
-  /** Phone: Photos and Albums in the capsule, search in its own round button beside it (as on
-   * iOS); people are one tap away from the search page. */
+  /** Phone: Photos and Albums in the capsule; search is at the top right of every screen, and
+   * people are one tap away from the search page. */
   const tabs = items.filter((item) => item.to === '/' || item.to === '/albums');
   const signOut = () => logout.mutate(undefined, { onSuccess: () => navigate({ to: '/login' }) });
 
@@ -147,14 +147,6 @@ export function AppShell() {
             </TabBarItem>
           ))}
         </TabBar>
-        <Link
-          to="/search"
-          className={styles.searchButton}
-          aria-label={t('nav.search')}
-          aria-current={pathname === '/search' ? 'page' : undefined}
-        >
-          <Search aria-hidden />
-        </Link>
       </div>
     </div>
   );

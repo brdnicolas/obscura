@@ -22,6 +22,15 @@ describe('search', () => {
     expect(tiles()).toHaveLength(0);
   });
 
+  it('opens from the search button at the top right of a screen', async () => {
+    const user = userEvent.setup();
+    signedIn();
+    const { router } = renderApp('/albums');
+    await screen.findByRole('list', { name: 'Albums' }, { timeout: 4000 });
+    await user.click(screen.getByRole('button', { name: 'Rechercher (⌘K)' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/search'));
+  });
+
   it('searches in plain words, the query kept in the URL', async () => {
     const user = userEvent.setup();
     signedIn();

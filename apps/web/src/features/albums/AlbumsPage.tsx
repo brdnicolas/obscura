@@ -7,6 +7,7 @@ import { FolderPlus, MoreHorizontal, Pencil, Plus } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AccountButton } from '../auth/AccountButton';
+import { SearchButton } from '../search/SearchButton';
 import { PhotoLibrary } from '../photos/PhotoLibrary';
 import page from '../photos/PhotosPage.module.css';
 import { AlbumGrid } from './AlbumCard';
@@ -73,6 +74,7 @@ function Shell({
         </div>
         <div className={page.actions}>
           {actions}
+          <SearchButton />
           <AccountButton />
         </div>
       </header>

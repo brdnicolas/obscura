@@ -159,6 +159,7 @@
     "count_other": "{{count}} results",
     "results": "Results",
     "more": "Show more",
-    "best": "Best matches"
+    "best": "Best matches",
+    "open": "Search (⌘K)"
   }
 }
