@@ -69,34 +69,6 @@ const peopleRoute = createRoute({
   component: lazyRouteComponent(() => import('../features/people/PeoplePage'), 'PeoplePage'),
 });
 
-const text = (value: unknown) => (typeof value === 'string' && value ? value : undefined);
-
-const searchRoute = createRoute({
-  getParentRoute: () => ownerRoute,
-  path: '/search',
-  /** Every criterion lives in the URL: a search can be bookmarked, and Back undoes it. */
-  validateSearch: (search: Record<string, unknown>) => {
-    const kind = search.kind === 'image' || search.kind === 'video' ? search.kind : undefined;
-    const values = {
-      q: text(search.q),
-      people: text(search.people),
-      city: text(search.city),
-      kind,
-      fav: search.fav === true || search.fav === 'true' ? true : undefined,
-      asset: text(search.asset),
-    };
-    return Object.fromEntries(Object.entries(values).filter(([, v]) => v !== undefined)) as {
-      q?: string;
-      people?: string;
-      city?: string;
-      kind?: 'image' | 'video';
-      fav?: boolean;
-      asset?: string;
-    };
-  },
-  component: lazyRouteComponent(() => import('../features/search/SearchPage'), 'SearchPage'),
-});
-
 /** Design-system docs. Open in development; owner-only in production. */
 const designRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -128,7 +100,7 @@ const designDocRoute = createRoute({
 export const routeTree = rootRoute.addChildren([
   loginRoute,
   designRoute.addChildren([designCoverRoute, designDocRoute]),
-  ownerRoute.addChildren([photosRoute, albumsRoute, peopleRoute, searchRoute]),
+  ownerRoute.addChildren([photosRoute, albumsRoute, peopleRoute]),
 ]);
 
 export function createAppRouter(queryClient: QueryClient) {

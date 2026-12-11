@@ -1,10 +1,74 @@
-.controls {
-  display: grid;
-  gap: var(--space-4);
-  margin-bottom: var(--space-8);
+/* The palette itself (glass, size, position) comes from DialogPalette. */
+.palette {
+  color: var(--text-primary);
+}
+/* The field: a large line at the top, 16px in, separated from the rest by a hairline. */
+.fieldRow {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-3);
+  height: 60px;
+  padding: 0 var(--space-4);
+  border-bottom: 1px solid rgb(255 255 255 / 0.08);
+}
+.fieldIcon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--text-secondary);
 }
 .field {
-  max-width: 560px;
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--text-title-2);
+  caret-color: var(--text-primary);
+}
+.field::placeholder {
+  color: var(--text-tertiary);
+}
+.field::-webkit-search-cancel-button {
+  display: none;
+}
+.close {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-tertiary);
+  font: var(--weight-medium) var(--text-footnote) var(--font-sans);
+  cursor: pointer;
+}
+.close:hover {
+  color: var(--text-primary);
+}
+.cancel {
+  display: none;
+}
+@media (hover: none) {
+  .esc {
+    display: none;
+  }
+  .cancel {
+    display: inline;
+    color: var(--text-primary);
+    font-size: var(--text-body);
+  }
+}
+/* Everything under the field scrolls; 16px in on every side, like the field. */
+.body {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-4);
+  overscroll-behavior: contain;
 }
 .chips {
   display: flex;
@@ -17,7 +81,6 @@
   align-items: flex-start;
   gap: var(--space-4);
   overflow-x: auto;
-  padding: var(--space-1) 0;
   list-style: none;
   scrollbar-width: none;
 }
@@ -62,21 +125,21 @@
   color: var(--text-primary);
 }
 .hint {
-  max-width: 52ch;
+  max-width: 56ch;
 }
-
 .pending {
   display: grid;
   place-items: center;
-  min-height: 30vh;
+  min-height: 160px;
 }
-.count {
-  margin-bottom: var(--space-3);
+.resultsBlock {
+  display: grid;
+  gap: var(--space-2);
 }
-/* Square tiles in relevance order: the same 4px gaps as the library grid. */
+/* Square tiles, 4px apart like the library grid. */
 .results {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
   gap: var(--space-1);
   list-style: none;
 }
@@ -86,10 +149,13 @@
 .more {
   display: flex;
   justify-content: center;
-  margin-top: var(--space-6);
+  margin-top: var(--space-2);
 }
 
 @media (max-width: 767px) {
+  .field {
+    font-size: var(--text-body);
+  }
   .results {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }

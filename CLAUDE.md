@@ -43,10 +43,11 @@ pnpm workspaces + Turborepo, TypeScript 6 strict. See `docs/ARCHITECTURE.md` and
   `planRename`, then one `PATCH /albums/:id` per album.
   Album tiles are immersive (cover fills the tile, name inside); create/rename happen in place on a tile.
 - Memories (`src/features/memories/`): a row above the timeline, played as stories with `/?memory=<id>`.
-- Search (`src/features/search/`): `/search?q=&people=a,b&city=&kind=&fav=true`, ⌘K from anywhere. Text →
-  Immich smart search (CLIP), shown by relevance in its own grid (the viewer takes a `sequence`); filters
-  alone → metadata search, newest first. People (`src/features/people/`): `/people`, `?id=` = their photos
-  (timeline `personId`), the title names the face. A search button sits at the top right of every screen header.
+- Search (`src/features/search/`): a liquid-glass overlay over the current screen (ui `DialogPalette`), opened
+  by ⌘K, the search button at the top right of every header, or the sidebar (`useOpenSearch`). Text →
+  Immich smart search (CLIP), shown by relevance (the viewer takes a `sequence`); filters alone →
+  metadata search, newest first. No route: the overlay keeps its own state. People
+  (`src/features/people/`): `/people`, `?id=` = their photos (timeline `personId`), the title names the face.
 
 ## Commands
 

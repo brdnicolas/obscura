@@ -58,7 +58,7 @@ sur l'Immich local et une CI verte.
 ## Jalon 5 — Souvenirs et recherche
 
 - [x] Rangée de souvenirs « ce jour-là » + lecteur stories (barres, tap/maintien, ← → Espace, enchaînement, vu)
-- [x] Recherche ⌘K : langage naturel (CLIP, par pertinence) combiné à personnes, lieu, type, favoris ; état dans l'URL
+- [x] Recherche ⌘K en overlay verre au-dessus de l'écran courant : langage naturel (CLIP, par pertinence) combiné à personnes, lieu, type, favoris
 - [x] Personnes : rangée d'avatars dans la recherche (une ou plusieurs), page `/people`, photos d'une personne, nommer un visage
 - [ ] Vérifier les personnes sur de vraies photos : la bibliothèque de test n'a aucun visage reconnu
 - **Fait quand** : souvenirs en stories, recherche en langage naturel + filtres (dont personnes) renvoient des résultats.

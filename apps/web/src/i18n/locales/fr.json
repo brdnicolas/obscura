@@ -160,6 +160,8 @@
     "results": "Résultats",
     "more": "Afficher plus",
     "best": "Meilleurs résultats",
-    "open": "Rechercher (⌘K)"
+    "open": "Rechercher (⌘K)",
+    "close": "Fermer la recherche",
+    "cancel": "Annuler"
   }
 }

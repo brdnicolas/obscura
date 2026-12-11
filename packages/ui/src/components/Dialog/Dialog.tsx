@@ -38,6 +38,33 @@ export function DialogContent({ title, description, children, actions, size = 'm
   );
 }
 
+export interface DialogPaletteProps extends HTMLAttributes<HTMLDivElement> {
+  /** Accessible name, read by screen readers (not shown). */
+  title: string;
+  children: ReactNode;
+}
+
+/**
+ * Liquid-glass panel near the top of the screen, over a light scrim that keeps the page visible: a
+ * ⌘K palette (search). Same guarantees as DialogContent. Its content lays itself out; the panel
+ * caps its height and the caller decides what scrolls.
+ */
+export function DialogPalette({ title, children, className, ...props }: DialogPaletteProps) {
+  return (
+    <DialogPrimitive.Portal>
+      <DialogPrimitive.Overlay className={styles.paletteScrim} />
+      <DialogPrimitive.Content
+        className={className ? `${styles.palette} ${className}` : styles.palette}
+        aria-describedby={undefined}
+        {...props}
+      >
+        <DialogPrimitive.Title className="visually-hidden">{title}</DialogPrimitive.Title>
+        {children}
+      </DialogPrimitive.Content>
+    </DialogPrimitive.Portal>
+  );
+}
+
 export interface DialogFullscreenProps extends HTMLAttributes<HTMLDivElement> {
   /** Accessible name, read by screen readers (not shown). */
   title: string;

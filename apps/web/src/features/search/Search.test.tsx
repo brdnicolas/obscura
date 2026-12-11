@@ -1,0 +1,70 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+import { renderApp } from '../../test/render-app';
+import { bffHandlers, server } from '../../test/server';
+
+const signedIn = () => server.use(...bffHandlers({ authenticated: true }));
+
+const palette = () => screen.findByRole('dialog', { name: 'Rechercher' });
+const tiles = () => within(screen.getByRole('list', { name: 'Résultats' })).getAllByRole('button');
+
+describe('search overlay', () => {
+  it('opens over the current screen with ⌘K and closes with Escape', async () => {
+    const user = userEvent.setup();
+    signedIn();
+    const { router } = renderApp('/albums');
+    await screen.findByRole('list', { name: 'Albums' }, { timeout: 4000 });
+    await user.keyboard('{Meta>}k{/Meta}');
+    expect(await palette()).toBeInTheDocument();
+    expect(screen.getByRole('searchbox', { name: 'Rechercher dans vos photos' })).toHaveFocus();
+    expect(router.state.location.pathname).toBe('/albums');
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it('opens from the search button at the top right of a screen', async () => {
+    const user = userEvent.setup();
+    signedIn();
+    renderApp('/albums');
+    await screen.findByRole('list', { name: 'Albums' }, { timeout: 4000 });
+    await user.click(screen.getByRole('button', { name: 'Rechercher (⌘K)' }));
+    expect(await palette()).toBeInTheDocument();
+  });
+
+  it('searches in plain words and walks the results in their order in the viewer', async () => {
+    const user = userEvent.setup();
+    signedIn();
+    renderApp('/');
+    await screen.findByRole('heading', { name: 'Photos', level: 1 });
+    await user.keyboard('{Meta>}k{/Meta}');
+    await palette();
+    await user.type(screen.getByRole('searchbox'), 'temple{Enter}');
+    await waitFor(() => expect(tiles()).toHaveLength(2));
+    expect(screen.getByText('Meilleurs résultats')).toBeInTheDocument();
+    await user.click(tiles()[0]!);
+    const viewer = await screen.findByRole('dialog', { name: 'Visionneuse' });
+    expect(viewer).toBeInTheDocument();
+    await user.keyboard('{ArrowRight}');
+    await user.keyboard('{Escape}');
+    // Closing the viewer comes back to the results.
+    await waitFor(() => expect(tiles()).toHaveLength(2));
+  });
+
+  it('combines filters and people', async () => {
+    const user = userEvent.setup();
+    signedIn();
+    renderApp('/');
+    await screen.findByRole('heading', { name: 'Photos', level: 1 });
+    await user.keyboard('{Meta>}k{/Meta}');
+    await palette();
+    const people = await screen.findByRole('list', { name: 'Personnes' });
+    await user.click(within(people).getByRole('button', { name: 'Léa' }));
+    await waitFor(() => expect(tiles()).toHaveLength(2));
+    await user.click(within(people).getByRole('button', { name: 'Sans nom' }));
+    await waitFor(() => expect(tiles()).toHaveLength(1));
+    expect(screen.getByText('1 résultat')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Vidéos' }));
+    expect(await screen.findByText('Aucune photo ne correspond.')).toBeInTheDocument();
+  });
+});

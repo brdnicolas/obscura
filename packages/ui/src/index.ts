@@ -6,9 +6,11 @@ export {
   DialogClose,
   DialogContent,
   DialogFullscreen,
+  DialogPalette,
   DialogTrigger,
   type DialogContentProps,
   type DialogFullscreenProps,
+  type DialogPaletteProps,
 } from './components/Dialog/Dialog';
 export { Glass, type GlassProps } from './components/Glass/Glass';
 export { IconButton, type IconButtonProps } from './components/IconButton/IconButton';
