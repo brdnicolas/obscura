@@ -51,6 +51,11 @@ export interface ImmichClientOptions {
   fetch?: typeof fetch;
   /** Clock, injectable for tests. */
   now?: () => number;
+  /**
+   * Language of natural-language searches ("fr"). Multilingual CLIP models use it; English-only
+   * ones ignore it.
+   */
+  language?: () => string;
 }
 
 /** A text search shows this many of the most relevant photos. */
@@ -141,6 +146,7 @@ export function createImmichClient(options: ImmichClientOptions) {
           {
             smartSearchDto: {
               query,
+              ...(options.language ? { language: options.language() } : {}),
               filter: searchFilter(filter),
               size: SMART_RESULTS,
               withExif: true,

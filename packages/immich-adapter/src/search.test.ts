@@ -84,6 +84,13 @@ describe('search', () => {
 });
 
 describe('places', () => {
+  it('sends the search language when one is set', async () => {
+    const { fetch, bodies } = searchFetch([[]]);
+    const immich = createImmichClient({ baseUrl: 'http://bff/api', fetch, language: () => 'fr' });
+    await immich.findAssets({ query: 'ordinateur' });
+    expect(bodies[0]).toMatchObject({ query: 'ordinateur', language: 'fr' });
+  });
+
   it('turns every field into the v3.4 filter syntax', async () => {
     const { fetch, bodies } = searchFetch([[]]);
     const immich = createImmichClient({ baseUrl: 'http://bff/api', fetch });

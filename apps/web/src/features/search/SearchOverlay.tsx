@@ -138,6 +138,10 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
   const toggle = (criterion: Criterion) => setCriteria((list) => toggleCriterion(list, criterion));
   const remove = (criterion: Criterion) => setCriteria((list) => list.filter((c) => c !== criterion));
   const on = (criterion: Criterion) => hasCriterion(criteria, criterion);
+  // Types and the place live in the filter row under the field; everything else is a token in it.
+  const inRow = (c: Criterion) => c.kind === 'type' || c.kind === 'place';
+  const tokens = criteria.filter((c) => !inRow(c));
+  const place = criteria.find((c): c is Extract<Criterion, { kind: 'place' }> => c.kind === 'place');
 
   const typeLabel = (value: Extract<Criterion, { kind: 'type' }>['value']) => t(`search.type.${value}`);
   const label = (c: Criterion): string => {
@@ -207,7 +211,7 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
       <div className={styles.fieldRow}>
         <Search className={styles.fieldIcon} aria-hidden />
         <div className={styles.tokens}>
-          {criteria.map((c) => (
+          {tokens.map((c) => (
             <Chip key={JSON.stringify(c)} selected icon={icon(c)} className={styles.token}>
               {label(c)}
               <button
@@ -229,7 +233,7 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
             aria-controls={listId}
             aria-autocomplete="list"
             {...(active >= 0 ? { 'aria-activedescendant': `${listId}-${active}` } : {})}
-            placeholder={criteria.length ? '' : t('search.placeholder')}
+            placeholder={tokens.length ? '' : t('search.placeholder')}
             value={text}
             autoFocus
             onChange={(e) => {
@@ -248,8 +252,9 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
                 const chosen = suggestions[active];
                 if (chosen) pick(chosen.criterion);
                 else setQuery(text.trim());
-              } else if (e.key === 'Backspace' && text === '' && criteria.length) {
-                setCriteria((list) => list.slice(0, -1));
+              } else if (e.key === 'Backspace' && text === '' && tokens.length) {
+                const last = tokens[tokens.length - 1];
+                if (last) remove(last);
               }
             }}
           />
@@ -293,40 +298,51 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
               </Chip>
             );
           })}
-          {values.city.length > 0 && (
-            <Menu
-              open={placeOpen}
-              onOpenChange={(open) => {
-                setPlaceOpen(open);
-                if (open) setPlaceText('');
-              }}
+          {place ? (
+            <Chip
+              icon={<MapPin />}
+              selected
+              aria-label={t('search.remove', { name: place.value })}
+              onClick={() => remove(place)}
             >
-              <MenuTrigger asChild>
-                <Chip icon={<MapPin />} onClick={() => undefined}>
-                  {t('search.place')}
-                </Chip>
-              </MenuTrigger>
-              <MenuContent align="start">
-                <MenuSearch
-                  label={t('search.findPlace')}
-                  value={placeText}
-                  onChange={setPlaceText}
-                  onEnter={() => {
-                    const first = places[0];
-                    if (first) {
-                      pick({ kind: 'place', field: 'city', value: first });
-                      setPlaceOpen(false);
-                    }
-                  }}
-                />
-                {places.map((c) => (
-                  <MenuItem key={c} onSelect={() => pick({ kind: 'place', field: 'city', value: c })}>
-                    {c}
-                  </MenuItem>
-                ))}
-                {places.length === 0 && <MenuNote>{t('search.noPlace')}</MenuNote>}
-              </MenuContent>
-            </Menu>
+              {place.value}
+            </Chip>
+          ) : (
+            values.city.length > 0 && (
+              <Menu
+                open={placeOpen}
+                onOpenChange={(open) => {
+                  setPlaceOpen(open);
+                  if (open) setPlaceText('');
+                }}
+              >
+                <MenuTrigger asChild>
+                  <Chip icon={<MapPin />} onClick={() => undefined}>
+                    {t('search.place')}
+                  </Chip>
+                </MenuTrigger>
+                <MenuContent align="start">
+                  <MenuSearch
+                    label={t('search.findPlace')}
+                    value={placeText}
+                    onChange={setPlaceText}
+                    onEnter={() => {
+                      const first = places[0];
+                      if (first) {
+                        pick({ kind: 'place', field: 'city', value: first });
+                        setPlaceOpen(false);
+                      }
+                    }}
+                  />
+                  {places.map((c) => (
+                    <MenuItem key={c} onSelect={() => pick({ kind: 'place', field: 'city', value: c })}>
+                      {c}
+                    </MenuItem>
+                  ))}
+                  {places.length === 0 && <MenuNote>{t('search.noPlace')}</MenuNote>}
+                </MenuContent>
+              </Menu>
+            )
           )}
         </div>
 

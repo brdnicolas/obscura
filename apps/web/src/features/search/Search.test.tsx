@@ -103,8 +103,31 @@ describe('search overlay', () => {
     expect(await screen.findByRole('button', { name: 'Retirer Tokyo' })).toBeInTheDocument();
     expect(screen.getByRole('combobox')).toHaveValue('');
     await waitFor(() => expect(tiles()).toHaveLength(1));
-    // Backspace in the empty field removes the last token.
+    // A place sits in the filter row under the field, not in the field.
+    const chip = screen.getByRole('button', { name: 'Retirer Tokyo' });
+    expect(
+      within(screen.getByRole('group', { name: 'Filtres' })).getByRole('button', { name: 'Retirer Tokyo' }),
+    ).toBe(chip);
+    await user.click(chip);
+    expect(screen.getByRole('button', { name: 'Lieu' })).toBeInTheDocument();
+  });
+
+  it('keeps types in the filter row and removes the last token with Backspace', async () => {
+    const user = userEvent.setup();
+    signedIn();
+    renderApp('/');
+    await screen.findByRole('heading', { name: 'Photos', level: 1 });
+    await user.keyboard('{Meta>}k{/Meta}');
+    await palette();
+    await user.click(screen.getByRole('button', { name: 'Vidéos' }));
+    // The type is a pressed chip, not a token.
+    expect(screen.getByRole('button', { name: 'Vidéos' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.queryByRole('button', { name: 'Retirer Vidéos' })).not.toBeInTheDocument();
+    await user.type(screen.getByRole('combobox'), 'léa');
+    await user.keyboard('{ArrowDown}{Enter}');
+    expect(await screen.findByRole('button', { name: 'Retirer Léa' })).toBeInTheDocument();
     await user.keyboard('{Backspace}');
-    expect(screen.queryByRole('button', { name: 'Retirer Tokyo' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Retirer Léa' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Vidéos' })).toHaveAttribute('aria-pressed', 'true');
   });
 });
