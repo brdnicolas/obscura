@@ -1,5 +1,5 @@
 import type { Person } from '@obscura/immich-adapter';
-import { Avatar, Spinner, Text } from '@obscura/ui';
+import { Avatar, Text } from '@obscura/ui';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useSearch } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
@@ -8,6 +8,7 @@ import { PageMenu } from '../../app/PageMenu';
 import { SearchButton } from '../search/SearchButton';
 import { PhotoLibrary } from '../photos/PhotoLibrary';
 import page from '../photos/PhotosPage.module.css';
+import { GridSkeleton } from '../photos/GridSkeleton';
 import styles from './People.module.css';
 import { PersonName } from './PersonName';
 import { peopleQuery } from './queries';
@@ -18,15 +19,21 @@ export function PeoplePage() {
   const { id } = useSearch({ strict: false }) as { id?: string };
   const people = useQuery(peopleQuery);
 
-  if (people.isPending)
-    return (
-      <div className={styles.loading}>
-        <Spinner label={t('people.loading')} />
-      </div>
-    );
   if (people.isError) return <Text tone="danger">{t('people.failed')}</Text>;
+  // A person's page while the list loads: their photos are coming, not a list of faces.
+  if (id && people.isPending)
+    return (
+      <section className={page.page}>
+        <GridSkeleton
+          label={t('people.loading')}
+          className={page.skeletonGrid}
+          tileClassName={page.skeletonTile}
+          count={32}
+        />
+      </section>
+    );
 
-  const person = id ? people.data.find((p) => p.id === id) : undefined;
+  const person = id && people.data ? people.data.find((p) => p.id === id) : undefined;
   if (person)
     return (
       <PhotoLibrary
@@ -59,7 +66,16 @@ export function PeoplePage() {
           <PageMenu />
         </div>
       </header>
-      {people.data.length === 0 ? (
+      {people.isPending ? (
+        <GridSkeleton
+          label={t('people.loading')}
+          className={styles.grid}
+          tileClassName={styles.avatarSkeleton}
+          caption={styles.nameSkeleton}
+          circle
+          count={12}
+        />
+      ) : people.data.length === 0 ? (
         <Text tone="secondary" className={styles.empty}>
           {t('people.empty')}
         </Text>

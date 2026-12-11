@@ -26,6 +26,12 @@ export {
   type MenuItemProps,
 } from './components/Menu/Menu';
 export { ProgressBar, Spinner, type ProgressBarProps } from './components/Progress/Progress';
+export {
+  Skeleton,
+  SkeletonGroup,
+  type SkeletonGroupProps,
+  type SkeletonProps,
+} from './components/Skeleton/Skeleton';
 export { SearchField, type SearchFieldProps } from './components/SearchField/SearchField';
 export {
   SegmentedControl,

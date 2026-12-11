@@ -78,3 +78,19 @@
     font-size: var(--text-title);
   }
 }
+
+/* Loading: squares in the library's rhythm (2px apart, 4 columns on phones). */
+.skeletonGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 2px;
+  list-style: none;
+}
+.skeletonTile {
+  aspect-ratio: 1;
+}
+@media (max-width: 599px) {
+  .skeletonGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

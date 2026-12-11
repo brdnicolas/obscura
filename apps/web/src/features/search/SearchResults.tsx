@@ -1,11 +1,12 @@
 import type { TimelineAsset, TimelineFilter } from '@obscura/immich-adapter';
-import { Button, Spinner, Text, Thumbnail } from '@obscura/ui';
+import { Button, Text, Thumbnail } from '@obscura/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { immich } from '../../lib/immich';
 import { dayLabel, formatDuration, placeOf } from '../photos/format';
 import { searchResultsQuery } from './queries';
+import { GridSkeleton } from '../photos/GridSkeleton';
 import styles from './Search.module.css';
 
 /** Tiles rendered at a time; "Afficher plus" adds as many. */
@@ -19,9 +20,12 @@ export function SearchResults({ filter, onOpen }: { filter: TimelineFilter; onOp
 
   if (results.isPending)
     return (
-      <div className={styles.pending}>
-        <Spinner label={t('search.searching')} />
-      </div>
+      <GridSkeleton
+        label={t('search.searching')}
+        className={styles.results}
+        tileClassName={styles.resultSkeleton}
+        count={12}
+      />
     );
   if (results.isError) return <Text tone="danger">{t('search.failed')}</Text>;
   if (results.data.length === 0) return <Text tone="secondary">{t('search.noResult')}</Text>;

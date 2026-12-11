@@ -196,6 +196,14 @@ export const DOCS: DocEntry[] = [
   ),
   doc(
     'composants',
+    'skeleton',
+    'Skeleton',
+    'Le contenu qui arrive, dessiné en gris.',
+    () => import('./pages/composants/SkeletonDoc'),
+    'chargement squelette placeholder',
+  ),
+  doc(
+    'composants',
     'sidebar',
     'Sidebar',
     'Navigation principale sur desktop.',

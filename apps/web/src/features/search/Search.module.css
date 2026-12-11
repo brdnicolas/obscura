@@ -203,11 +203,6 @@
 .hint {
   max-width: 56ch;
 }
-.pending {
-  display: grid;
-  place-items: center;
-  min-height: 160px;
-}
 .resultsBlock {
   display: grid;
   gap: var(--space-2);
@@ -243,4 +238,8 @@
   .headerButton {
     display: none;
   }
+}
+
+.resultSkeleton {
+  aspect-ratio: 1;
 }

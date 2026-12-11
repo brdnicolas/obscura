@@ -187,3 +187,13 @@ a.tile:hover img {
 .emptyLine {
   margin-bottom: var(--space-6);
 }
+
+.tileSkeleton {
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-card);
+}
+@media (max-width: 767px) {
+  .tileSkeleton {
+    aspect-ratio: 1;
+  }
+}

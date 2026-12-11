@@ -1,4 +1,4 @@
-import { Spinner, Text } from '@obscura/ui';
+import { Text } from '@obscura/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useRouter, useSearch } from '@tanstack/react-router';
 import { Suspense, lazy, useRef } from 'react';
@@ -8,6 +8,7 @@ import { SearchButton } from '../search/SearchButton';
 import { MemoryCard } from './MemoriesRow';
 import styles from './Memories.module.css';
 import { PageMenu } from '../../app/PageMenu';
+import { GridSkeleton } from '../photos/GridSkeleton';
 import { memoriesQuery } from './queries';
 
 const StoryPlayer = lazy(() => import('./StoryPlayer'));
@@ -46,7 +47,12 @@ export function MemoriesPage() {
         </div>
       </header>
       {memories.isPending ? (
-        <Spinner label={t('memories.loading')} />
+        <GridSkeleton
+          label={t('memories.loading')}
+          className={styles.grid}
+          tileClassName={styles.cardSkeleton}
+          count={4}
+        />
       ) : memories.isError ? (
         <Text tone="danger">{t('memories.failed')}</Text>
       ) : memories.data.length === 0 ? (

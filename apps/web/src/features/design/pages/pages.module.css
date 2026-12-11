@@ -349,3 +349,40 @@
   gap: var(--space-1);
   width: 180px;
 }
+
+/* Skeleton page */
+.skeletonGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2px;
+  width: 100%;
+  max-width: 480px;
+  list-style: none;
+}
+.skeletonSquare {
+  aspect-ratio: 1;
+  width: 100%;
+}
+.skeletonPeople {
+  display: flex;
+  gap: var(--space-4);
+}
+.skeletonPerson {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+}
+.skeletonAvatar {
+  width: 64px;
+  height: 64px;
+}
+.skeletonName {
+  width: 48px;
+  height: 12px;
+  border-radius: var(--radius-pill);
+}
+.skeletonPreview {
+  display: grid;
+  grid-template-columns: repeat(3, 56px);
+  gap: 2px;
+}

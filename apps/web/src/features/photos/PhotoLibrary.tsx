@@ -1,5 +1,5 @@
 import type { TimelineAsset, TimelineFilter } from '@obscura/immich-adapter';
-import { Button, IconButton, MenuItem, Spinner, Text } from '@obscura/ui';
+import { Button, IconButton, MenuItem, Text } from '@obscura/ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useRouter, useSearch } from '@tanstack/react-router';
 import {
@@ -22,6 +22,7 @@ import { PageMenu, type PageMenuProps } from '../../app/PageMenu';
 import { desktopOnly } from '../../app/responsive';
 import { SearchButton } from '../search/SearchButton';
 import { UploadButton } from '../upload/UploadButton';
+import { GridSkeleton } from './GridSkeleton';
 import { SelectionBar } from './SelectionBar';
 import { Timeline } from './Timeline';
 
@@ -235,7 +236,14 @@ export function PhotoLibrary({
       </header>
 
       {before}
-      {months.isPending && <Spinner label={t('photos.loading')} />}
+      {months.isPending && (
+        <GridSkeleton
+          label={t('photos.loading')}
+          className={styles.skeletonGrid}
+          tileClassName={styles.skeletonTile}
+          count={32}
+        />
+      )}
       {months.isError && (
         <Text role="alert" tone="secondary">
           {t('photos.error')}

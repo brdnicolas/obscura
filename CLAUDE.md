@@ -76,6 +76,9 @@ pnpm workspaces + Turborepo, TypeScript 6 strict. See `docs/ARCHITECTURE.md` and
 - `pnpm dev:immich:logs` — follow the server logs
 - `pnpm dev:seed` — import the sample library and test albums (idempotent)
 
+- Loading: skeletons, not spinners, for page content (`Skeleton`/`SkeletonGroup` in ui, grids through
+  `features/photos/GridSkeleton.tsx` with the real grid's class). Spinners stay for the viewer and dialogs.
+
 ## Pitfalls
 
 - `/search/metadata` in v3.4 refuses the deprecated top-level `visibility`/`order` next to `filter`:

@@ -19,6 +19,8 @@ import {
   MenuTrigger,
   ProgressBar,
   SegmentedControl,
+  Skeleton,
+  SkeletonGroup,
   SidebarItem,
   Switch,
   TextField,
@@ -230,6 +232,20 @@ describe('ProgressBar', () => {
     expect(screen.getByRole('progressbar', { name: 'Upload' })).toHaveAttribute('aria-valuenow', '100');
     rerender(<ProgressBar label="Upload" />);
     expect(screen.getByRole('progressbar')).not.toHaveAttribute('aria-valuenow');
+  });
+});
+
+describe('Skeleton', () => {
+  it('is one labelled loading region, its blocks hidden from screen readers', () => {
+    const { container } = render(
+      <SkeletonGroup label="Chargement des albums">
+        <Skeleton />
+        <Skeleton circle />
+      </SkeletonGroup>,
+    );
+    const region = screen.getByRole('status', { name: 'Chargement des albums' });
+    expect(region).toHaveAttribute('aria-busy', 'true');
+    expect(container.querySelectorAll('[aria-hidden]')).toHaveLength(2);
   });
 });
 

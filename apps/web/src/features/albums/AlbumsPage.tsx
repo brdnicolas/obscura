@@ -1,6 +1,6 @@
 import { buildTree, descendantAlbums, findNode, joinPath, splitPath } from '@obscura/album-tree';
 import type { Album, TimelineFilter } from '@obscura/immich-adapter';
-import { Button, IconButton, Menu, MenuContent, MenuItem, MenuTrigger, Spinner, Text } from '@obscura/ui';
+import { Button, IconButton, Menu, MenuContent, MenuItem, MenuTrigger, Text } from '@obscura/ui';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import { FolderPlus, MoreHorizontal, Pencil, Plus, Share } from 'lucide-react';
@@ -17,6 +17,7 @@ import styles from './AlbumsPage.module.css';
 import { Breadcrumb } from './Breadcrumb';
 import { albumsQuery } from './queries';
 import { ShareDialog } from './ShareDialog';
+import { GridSkeleton } from '../photos/GridSkeleton';
 
 export interface AlbumsSearch {
   /** Folder shown, "Voyages/Japon"; absent for the top level. */
@@ -38,7 +39,12 @@ export function AlbumsPage() {
   if (albums.isPending)
     return (
       <Shell title={t('albums.title')}>
-        <Spinner label={t('albums.loading')} />
+        <GridSkeleton
+          label={t('albums.loading')}
+          className={styles.grid}
+          tileClassName={styles.tileSkeleton}
+          count={6}
+        />
       </Shell>
     );
   if (albums.isError)

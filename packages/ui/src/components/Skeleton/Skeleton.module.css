@@ -1,0 +1,28 @@
+/*
+ * A soft light sweeping across, in step on every block (the gradient is fixed to the viewport),
+ * like the loading placeholders of Apple apps. Static under reduced motion.
+ */
+.skeleton {
+  display: block;
+  border-radius: var(--radius-thumb);
+  background: linear-gradient(100deg, var(--surface-1) 40%, var(--surface-2) 50%, var(--surface-1) 60%) fixed;
+  background-size: 200vw 100%;
+  animation: sweep 1.6s var(--ease-standard) infinite;
+}
+.circle {
+  border-radius: 50%;
+}
+@keyframes sweep {
+  from {
+    background-position: 100vw 0;
+  }
+  to {
+    background-position: -100vw 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+    background: var(--surface-1);
+  }
+}
