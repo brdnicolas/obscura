@@ -28,12 +28,10 @@ test('signs in, shows the library, signs out', async ({ page }) => {
     await page.getByRole('button', { name: 'Plus d’options' }).click();
     await page.getByRole('menuitem', { name: 'Se déconnecter' }).click();
   } else {
-    // The sidebar slides in when the pointer touches the left edge.
-    await page.mouse.move(200, 400);
-    await page.mouse.move(1, 400, { steps: 10 });
-    const signOut = page.getByRole('button', { name: 'Se déconnecter' });
-    await expect(signOut).toBeInViewport();
-    await signOut.click();
+    await page
+      .getByRole('navigation', { name: 'Navigation principale' })
+      .getByRole('button', { name: 'Se déconnecter' })
+      .click();
   }
   await expect(page).toHaveURL(/\/login/);
   await page.goto('/');

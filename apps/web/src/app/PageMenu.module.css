@@ -4,8 +4,14 @@
     display: none;
   }
 }
+/* A wrapper, not a box: its buttons line up in the header row like the others (an inline span
+   would sit them on the text baseline, a few pixels low). */
+.desktopGroup {
+  display: contents;
+}
 @media (max-width: 767px) {
-  .desktopOnly {
+  .desktopOnly,
+  .desktopGroup {
     display: none;
   }
   /* Top left of the header, like Photos on iOS; the page's own button stays on the right. */

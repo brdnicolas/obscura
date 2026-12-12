@@ -31,6 +31,7 @@ export function IconButton({
       type={type ?? 'button'}
       aria-label={label}
       aria-pressed={pressed}
+      data-icon-button=""
       className={cx(styles.button, styles[variant], styles[size], pressed && styles.pressed, className)}
       {...props}
     >

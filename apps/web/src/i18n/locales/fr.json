@@ -61,16 +61,14 @@
     "deleteMany": "Cet album et ses sous-albums ({{count}} albums) sont supprimés. Leurs photos restent dans la bibliothèque.",
     "alsoRenames_one": "Renomme aussi {{count}} sous-album",
     "alsoRenames_other": "Renomme aussi {{count}} sous-albums",
-    "renameInPlaceHint": "Entrée pour valider, Échap pour annuler."
+    "renameInPlaceHint": "Entrée pour valider, Échap pour annuler.",
+    "renameClick": "Cliquer pour renommer"
   },
   "nav": {
-    "library": "Bibliothèque",
     "albums": "Albums",
     "design": "Design system",
     "main": "Navigation principale",
     "photos": "Photos",
-    "pin": "Épingler la barre latérale",
-    "unpin": "Masquer la barre latérale",
     "people": "Personnes",
     "search": "Rechercher",
     "memories": "Souvenirs"

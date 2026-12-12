@@ -61,16 +61,14 @@
     "deleteMany": "This album and its sub-albums ({{count}} albums) are deleted. Their photos stay in the library.",
     "alsoRenames_one": "Also renames {{count}} sub-album",
     "alsoRenames_other": "Also renames {{count}} sub-albums",
-    "renameInPlaceHint": "Enter to confirm, Escape to cancel."
+    "renameInPlaceHint": "Enter to confirm, Escape to cancel.",
+    "renameClick": "Click to rename"
   },
   "nav": {
-    "library": "Library",
     "albums": "Albums",
     "design": "Design system",
     "main": "Main navigation",
     "photos": "Photos",
-    "pin": "Pin the sidebar",
-    "unpin": "Hide the sidebar",
     "people": "People",
     "search": "Search",
     "memories": "Memories"

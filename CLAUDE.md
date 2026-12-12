@@ -41,7 +41,8 @@ pnpm workspaces + Turborepo, TypeScript 6 strict. See `docs/ARCHITECTURE.md` and
   source-only) turns flat names into folders (ADR 0010); a folder always shows its own and its sub-albums'
   photos through `TimelineFilter.albumIds` (adapter: `/search/metadata`, v3.4 `filter` syntax). Rename = preview from
   `planRename`, then one `PATCH /albums/:id` per album.
-  Album tiles are immersive (cover fills the tile, name inside); create/rename happen in place on a tile.
+  Album tiles are immersive (cover fills the tile, name inside); create/rename happen in place on a tile,
+  and an open folder renames by clicking its title (`albums/FolderTitle.tsx`).
 - Memories (`src/features/memories/`): a row above the timeline and their own page `/memories`, played as
   stories with `?memory=<id>`. On phones the bottom bar is icon tabs (Photos, Albums, Souvenirs) at the left
   and a search capsule filling the rest (no dock on a computer).
@@ -128,9 +129,12 @@ pnpm workspaces + Turborepo, TypeScript 6 strict. See `docs/ARCHITECTURE.md` and
   build fails on missing dependencies (CI `docker` job).
 - Write only the standard `backdrop-filter`: Vite's CSS minifier adds the `-webkit-` prefix itself, and
   when both are written it keeps only the prefixed one, which Chrome/Arc ignore (no blur in builds).
-- On a computer the sidebar is auto-hidden (slides in from the left edge, closes once the pointer is
-  100px past it, like Arc) or pinned (`obscura.sidebar` in localStorage, ⌘\ toggles). The UI is French
+- On a computer the navigation is a rail of icons (`app/AppShell.tsx`, names in right-side tooltips, import
+  and sign-out at the bottom); no hiding or pinning. The UI is French
   unless English is chosen (`obscura.lang`); browser languages are ignored.
+- Header buttons are 40px and translucent (`--fill-control`) like the search field, styled by `.actions button`
+  in `PhotosPage.module.css`; icon buttons carry `data-icon-button`. Wrap several header buttons in
+  `desktopGroup` (no box), never an inline span: it drops them to the text baseline.
 - Spacing is checked by eye at pixel level. Every inset/gap on the 4px scale, from tokens only; anything
   opening from a trigger (menu, tooltip, card above a bar) is `--float-gap` / `floatGap` (12px) away.
   Measure with getBoundingClientRect before showing UI (see ADR 0009).

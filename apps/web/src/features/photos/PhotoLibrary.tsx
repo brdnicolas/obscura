@@ -20,7 +20,7 @@ import styles from './PhotosPage.module.css';
 import { monthLabel, monthPlaces } from './format';
 import { loadedAssets, monthQuery, monthsQuery, useSetFavorite, useTrash } from './queries';
 import { PageMenu, type PageMenuProps } from '../../app/PageMenu';
-import { desktopOnly } from '../../app/responsive';
+import { desktopGroup, desktopOnly } from '../../app/responsive';
 import { GridSkeleton } from './GridSkeleton';
 import { SelectionBar } from './SelectionBar';
 import { Timeline } from './Timeline';
@@ -195,7 +195,7 @@ export function PhotoLibrary({
         </div>
         {!guest && <HeaderSearch />}
         <div className={styles.actions}>
-          {actions && <span className={desktopOnly}>{actions}</span>}
+          {actions && <span className={desktopGroup}>{actions}</span>}
           {!guest && (
             <PageMenu {...(onMenuCloseAutoFocus ? { onCloseAutoFocus: onMenuCloseAutoFocus } : {})}>
               {menuItems}

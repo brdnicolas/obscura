@@ -44,6 +44,10 @@
   grid-area: period;
   min-width: 0;
 }
+/* While the title is being renamed, the line under it gives its place to the field's hint. */
+.heading:has(> .title input) > .title ~ * {
+  visibility: hidden;
+}
 .period {
   overflow: hidden;
   white-space: nowrap;
@@ -55,6 +59,27 @@
   justify-content: flex-end;
   align-items: center;
   gap: var(--space-2);
+}
+/* Header buttons: 40px like the search field, and as translucent as it, so the row reads as one
+   toolbar over the photos. */
+.actions button {
+  height: 40px;
+  min-width: 40px;
+  padding: 0 var(--space-4);
+  background: var(--fill-control);
+  color: var(--text-primary);
+  font-size: var(--text-body);
+}
+.actions button:hover:not(:disabled) {
+  background: var(--fill-hover);
+}
+.actions [data-icon-button] {
+  width: 40px;
+  padding: 0;
+}
+.actions button :global(svg) {
+  width: 20px;
+  height: 20px;
 }
 /* Phone: a compact header, the scrubber floats over the grid. */
 @media (max-width: 767px) {
@@ -78,21 +103,15 @@
     gap: 2px;
     min-width: 0;
   }
+  /* One column, in source order: the computer's named areas do not exist in this grid. */
+  .heading > *,
+  .heading > .title,
+  .heading > .title ~ *,
+  .heading > :has(~ .title) {
+    grid-area: auto;
+  }
   .actions {
     justify-content: flex-end;
-  }
-  /* Thumb-sized: 40px buttons on phones (32px on a computer). */
-  .actions > button {
-    height: 40px;
-    min-width: 40px;
-  }
-  .actions > button:not([aria-label]) {
-    padding: 0 var(--space-4);
-    font-size: var(--text-body);
-  }
-  .actions > button :global(svg) {
-    width: 20px;
-    height: 20px;
   }
   .title {
     font-size: var(--text-title);

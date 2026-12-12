@@ -14,6 +14,7 @@ import { AlbumGrid } from './AlbumCard';
 import { RenameDialog } from './AlbumDialogs';
 import styles from './AlbumsPage.module.css';
 import { Breadcrumb } from './Breadcrumb';
+import { FolderTitle } from './FolderTitle';
 import { albumsQuery } from './queries';
 import { ShareDialog } from './ShareDialog';
 import { GridSkeleton } from '../photos/GridSkeleton';
@@ -184,7 +185,14 @@ function AlbumFolder({ albums, segments }: { albums: Album[]; segments: string[]
       <PhotoLibrary
         key={here}
         filter={filter}
-        title={node.name}
+        title={
+          <FolderTitle
+            key={here}
+            node={node}
+            albums={albums}
+            onRenamed={(path) => void navigate({ to: '/albums', search: { path: joinPath(path) } })}
+          />
+        }
         eyebrow={<Breadcrumb path={node.path} />}
         menuItems={folderItems}
         onMenuCloseAutoFocus={closeFocus}

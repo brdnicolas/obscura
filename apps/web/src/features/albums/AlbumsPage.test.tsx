@@ -119,6 +119,31 @@ describe('album tree', () => {
     );
   });
 
+  it('renames the open folder by clicking its title, then shows it under the new name', async () => {
+    const user = userEvent.setup();
+    const calls: [string, unknown][] = [];
+    signedIn({ onMutation: (method, body) => calls.push([method, body]) });
+    const { router } = renderApp('/albums?path=Voyages/Japon');
+    const title = await screen.findByRole('heading', { level: 1, name: 'Japon' });
+    await user.click(within(title).getByRole('button', { name: 'Japon' }));
+    const field = within(title).getByRole('textbox', { name: 'Renommer « Japon »' });
+    await user.clear(field);
+    await user.type(field, 'Nippon{Enter}');
+    await waitFor(() =>
+      expect(calls).toEqual([
+        ['PATCH /albums/a3', { albumName: 'Voyages/Nippon' }],
+        ['PATCH /albums/a2', { albumName: 'Voyages/Nippon/Tokyo' }],
+      ]),
+    );
+    await waitFor(() => expect(router.state.location.search).toEqual({ path: 'Voyages/Nippon' }));
+
+    // Escape leaves the name as it was.
+    await user.click(await screen.findByRole('button', { name: 'Nippon' }));
+    await user.keyboard('X{Escape}');
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    expect(calls).toHaveLength(2);
+  });
+
   it('deletes an album and its sub-albums after confirmation', async () => {
     const user = userEvent.setup();
     const calls: [string, unknown][] = [];
