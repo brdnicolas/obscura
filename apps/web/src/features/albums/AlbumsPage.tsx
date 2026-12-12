@@ -8,6 +8,7 @@ import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PageMenu } from '../../app/PageMenu';
 import { PhotoLibrary } from '../photos/PhotoLibrary';
+import { HeaderSearch } from '../search/HeaderSearch';
 import page from '../photos/PhotosPage.module.css';
 import { AlbumGrid } from './AlbumCard';
 import { RenameDialog } from './AlbumDialogs';
@@ -78,6 +79,7 @@ function Shell({
             {title}
           </Text>
         </div>
+        <HeaderSearch />
         <div className={page.actions}>
           {actions}
           <PageMenu />

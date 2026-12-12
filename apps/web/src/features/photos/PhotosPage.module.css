@@ -8,10 +8,17 @@
   position: sticky;
   z-index: var(--z-sticky);
   top: 0;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-4);
+  /* One line like the Photos toolbar on Mac: title, search centred on the page, buttons, all on
+     the title's centre line. The breadcrumb sits above the title, the period under it. */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-areas:
+    'eyebrow . .'
+    'title search actions'
+    'period . .';
+  align-items: center;
+  column-gap: var(--space-4);
+  row-gap: var(--space-1);
   margin: 0 calc(-1 * var(--page-x)) var(--space-4);
   padding: var(--space-8) var(--page-x) var(--space-4);
 }
@@ -24,8 +31,17 @@
   pointer-events: none;
 }
 .heading {
-  display: grid;
-  gap: var(--space-1);
+  display: contents;
+}
+.heading > .title {
+  grid-area: title;
+  min-width: 0;
+}
+.heading > :has(~ .title) {
+  grid-area: eyebrow;
+}
+.heading > .title ~ * {
+  grid-area: period;
   min-width: 0;
 }
 .period {
@@ -34,8 +50,9 @@
   text-overflow: ellipsis;
 }
 .actions {
+  grid-area: actions;
   display: flex;
-  flex: none;
+  justify-content: flex-end;
   align-items: center;
   gap: var(--space-2);
 }
@@ -48,6 +65,7 @@
   /* iOS large-title bar: the buttons on their own row at the right, the title below with the full
      width (five buttons and a title do not fit on one 375px line). */
   .top {
+    display: flex;
     flex-direction: column-reverse;
     align-items: stretch;
     gap: var(--space-2);
@@ -56,7 +74,9 @@
     padding-bottom: var(--space-3);
   }
   .heading {
+    display: grid;
     gap: 2px;
+    min-width: 0;
   }
   .actions {
     justify-content: flex-end;

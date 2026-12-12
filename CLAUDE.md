@@ -44,9 +44,9 @@ pnpm workspaces + Turborepo, TypeScript 6 strict. See `docs/ARCHITECTURE.md` and
   Album tiles are immersive (cover fills the tile, name inside); create/rename happen in place on a tile.
 - Memories (`src/features/memories/`): a row above the timeline and their own page `/memories`, played as
   stories with `?memory=<id>`. On phones the bottom bar is icon tabs (Photos, Albums, Souvenirs) at the left
-  and the search capsule filling the rest; on a computer the dock is the search capsule alone, centred.
+  and a search capsule filling the rest (no dock on a computer).
 - Search (`src/features/search/`): a liquid-glass overlay over the current screen (ui `DialogPalette`), opened
-  by ⌘K, the glass search capsule at the bottom of every screen (`AppShell` dock), or the sidebar (`useOpenSearch`). Text →
+  by ⌘K, the search field centred in every header on a computer (`search/HeaderSearch.tsx`), the bottom capsule on phones, or the sidebar (`useOpenSearch`). On a computer the header is a 3-column grid (title, search, buttons on one centre line; breadcrumb above, period below). Text →
   Immich smart search (CLIP), shown by relevance (the viewer takes a `sequence`); filters alone →
   metadata search, newest first. No route: the overlay keeps its own state. Typing suggests every field
   Immich can search (people, places, albums, dates, cameras, tags, types, OCR text, file name; pure

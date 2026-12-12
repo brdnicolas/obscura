@@ -235,3 +235,51 @@
 .resultSkeleton {
   aspect-ratio: 1;
 }
+
+/* Header search (computer): as tall as the header buttons, the icon as far from the rounded end as
+   from top and bottom. Hidden on phones, where search is the capsule of the bottom bar. */
+.headerSearch {
+  grid-area: search;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 320px;
+  height: 32px;
+  padding: 0 var(--space-3) 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--fill-control);
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--text-callout);
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease-standard);
+}
+.headerSearch:hover {
+  background: var(--fill-hover);
+  color: var(--text-primary);
+}
+.headerSearch :global(svg) {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.headerSearchLabel {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.headerSearchKey {
+  flex: none;
+  color: var(--text-tertiary);
+  font: inherit;
+  font-size: var(--text-footnote);
+  letter-spacing: 0.04em;
+}
+@media (max-width: 767px) {
+  .headerSearch {
+    display: none;
+  }
+}

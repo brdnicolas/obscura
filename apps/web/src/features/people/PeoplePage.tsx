@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { immich } from '../../lib/immich';
 import { PageMenu } from '../../app/PageMenu';
 import { PhotoLibrary } from '../photos/PhotoLibrary';
+import { HeaderSearch } from '../search/HeaderSearch';
 import page from '../photos/PhotosPage.module.css';
 import { GridSkeleton } from '../photos/GridSkeleton';
 import styles from './People.module.css';
@@ -60,6 +61,7 @@ export function PeoplePage() {
             {t('people.title')}
           </Text>
         </div>
+        <HeaderSearch />
         <div className={page.actions}>
           <PageMenu />
         </div>

@@ -59,69 +59,8 @@
   flex: 1;
   min-width: 0;
 }
-.main {
-  padding-bottom: calc(var(--tabbar-height) + var(--space-12));
-}
-/* The bottom bar. Computer: one glass search capsule, centred (the sidebar holds the tabs). */
 .dock {
-  position: fixed;
-  z-index: var(--z-sticky);
-  bottom: max(var(--space-6), env(safe-area-inset-bottom));
-  left: 50%;
-  display: flex;
-  gap: var(--space-2);
-  width: min(360px, calc(100vw - 2 * var(--space-4)));
-  transform: translateX(-50%);
-  pointer-events: none;
-}
-.dock > * {
-  pointer-events: auto;
-}
-.dock .tabBar {
   display: none;
-}
-/* A capsule of glass, the icon in from the rounded end as far as it is from top and bottom. */
-.searchBar {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  height: var(--tabbar-height);
-  padding: 0 var(--space-4) 0 var(--space-3); /* 20px icon on 44px: 12px all round */
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--glass-regular-bg);
-  backdrop-filter: blur(var(--glass-regular-blur)) saturate(var(--glass-saturate));
-  box-shadow: var(--glass-rim), var(--shadow-3);
-  color: var(--text-secondary);
-  font: inherit;
-  font-size: var(--text-callout);
-  text-align: left;
-  cursor: pointer;
-  transition: background var(--duration-fast) var(--ease-standard);
-}
-.searchBar:hover {
-  background: var(--glass-thick-bg);
-  color: var(--text-primary);
-}
-.searchBar :global(svg) {
-  flex: none;
-  width: 20px;
-  height: 20px;
-}
-.searchLabel {
-  flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.searchKey {
-  flex: none;
-  color: var(--text-tertiary);
-  font: inherit;
-  font-size: var(--text-footnote);
-  letter-spacing: 0.04em;
 }
 
 @media (max-width: 767px) {
@@ -129,30 +68,53 @@
   .edge {
     display: none;
   }
-  /* Phone: tab icons at the left, search filling the rest, 16px from the edges. */
+  /* The bottom bar: tab icons at the left, search filling the rest, 16px from the edges. */
   .dock {
+    position: fixed;
+    z-index: var(--z-sticky);
     right: max(var(--space-4), env(safe-area-inset-right));
     bottom: max(var(--space-4), env(safe-area-inset-bottom));
     left: max(var(--space-4), env(safe-area-inset-left));
-    width: auto;
-    transform: none;
+    display: flex;
+    gap: var(--space-2);
+    pointer-events: none;
+  }
+  .dock > * {
+    pointer-events: auto;
   }
   .dock .tabBar {
-    display: flex;
     position: static;
     margin: 0;
   }
+  /* Same capsule as the tab bar: glass, the 24px icon 16px from the edge all round. */
   .searchBar {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
     gap: var(--space-3);
-    padding: 0 var(--space-5) 0 var(--space-4); /* 24px icon: 16px from the edge all round */
+    height: var(--tabbar-height);
+    padding: 0 var(--space-5) 0 var(--space-4);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: var(--glass-regular-bg);
+    backdrop-filter: blur(var(--glass-regular-blur)) saturate(var(--glass-saturate));
+    box-shadow: var(--glass-rim), var(--shadow-3);
+    color: var(--text-secondary);
+    font: inherit;
     font-size: var(--text-body);
+    text-align: left;
+    cursor: pointer;
   }
   .searchBar :global(svg) {
+    flex: none;
     width: 24px;
     height: 24px;
   }
-  .searchKey {
-    display: none;
+  .searchLabel {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .main {
     padding-bottom: calc(var(--tabbar-height) + var(--space-8) + env(safe-area-inset-bottom));

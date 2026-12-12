@@ -199,9 +199,6 @@ export function AppShell() {
             <button type="button" className={styles.searchBar} onClick={openSearch}>
               <Search aria-hidden />
               <span className={styles.searchLabel}>{t('nav.search')}</span>
-              <kbd className={styles.searchKey} aria-hidden>
-                ⌘K
-              </kbd>
             </button>
           </div>
           <SearchOverlay open={searchOpen} onOpenChange={setSearchOpen} />

@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useRouter, useSearch } from '@tanstack/react-router';
 import { Suspense, lazy, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { HeaderSearch } from '../search/HeaderSearch';
 import page from '../photos/PhotosPage.module.css';
 import { MemoryCard } from './MemoriesRow';
 import styles from './Memories.module.css';
@@ -40,6 +41,7 @@ export function MemoriesPage() {
             {t('memories.title')}
           </Text>
         </div>
+        <HeaderSearch />
         <div className={page.actions}>
           <PageMenu />
         </div>

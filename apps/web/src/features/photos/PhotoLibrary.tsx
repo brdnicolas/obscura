@@ -15,6 +15,7 @@ import {
 } from 'react';
 import { LayoutGrid, RectangleHorizontal } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { HeaderSearch } from '../search/HeaderSearch';
 import styles from './PhotosPage.module.css';
 import { monthLabel, monthPlaces } from './format';
 import { loadedAssets, monthQuery, monthsQuery, useSetFavorite, useTrash } from './queries';
@@ -192,6 +193,7 @@ export function PhotoLibrary({
             )
           )}
         </div>
+        {!guest && <HeaderSearch />}
         <div className={styles.actions}>
           {actions && <span className={desktopOnly}>{actions}</span>}
           {!guest && (
