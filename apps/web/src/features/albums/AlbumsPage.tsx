@@ -6,8 +6,6 @@ import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import { FolderPlus, MoreHorizontal, Pencil, Plus, Share } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { SearchButton } from '../search/SearchButton';
-import { UploadButton } from '../upload/UploadButton';
 import { PageMenu } from '../../app/PageMenu';
 import { PhotoLibrary } from '../photos/PhotoLibrary';
 import page from '../photos/PhotosPage.module.css';
@@ -82,8 +80,6 @@ function Shell({
         </div>
         <div className={page.actions}>
           {actions}
-          <UploadButton />
-          <SearchButton />
           <PageMenu />
         </div>
       </header>

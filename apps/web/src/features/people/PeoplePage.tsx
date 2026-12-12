@@ -5,7 +5,6 @@ import { Link, useSearch } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { immich } from '../../lib/immich';
 import { PageMenu } from '../../app/PageMenu';
-import { SearchButton } from '../search/SearchButton';
 import { PhotoLibrary } from '../photos/PhotoLibrary';
 import page from '../photos/PhotosPage.module.css';
 import { GridSkeleton } from '../photos/GridSkeleton';
@@ -62,7 +61,6 @@ export function PeoplePage() {
           </Text>
         </div>
         <div className={page.actions}>
-          <SearchButton />
           <PageMenu />
         </div>
       </header>

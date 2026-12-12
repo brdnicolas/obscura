@@ -18,11 +18,13 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Search,
+  Upload,
   Users,
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { SearchContext } from '../features/search/context';
 import { SearchOverlay } from '../features/search/SearchOverlay';
+import { useUpload } from '../features/upload/context';
 import { UploadProvider } from '../features/upload/UploadProvider';
 import { useTranslation } from 'react-i18next';
 import { useLogout } from '../features/auth/queries';
@@ -168,6 +170,7 @@ export function AppShell() {
                 <SidebarItem icon={<Search />} label={t('nav.search')}>
                   <button type="button" onClick={openSearch} />
                 </SidebarItem>
+                <SidebarImport />
               </SidebarSection>
               <div className={styles.sidebarFooter}>
                 <IconButton label={t('auth.logout')} icon={<LogOut />} onClick={signOut} />
@@ -195,12 +198,26 @@ export function AppShell() {
             </TabBar>
             <button type="button" className={styles.searchBar} onClick={openSearch}>
               <Search aria-hidden />
-              <span>{t('nav.search')}</span>
+              <span className={styles.searchLabel}>{t('nav.search')}</span>
+              <kbd className={styles.searchKey} aria-hidden>
+                ⌘K
+              </kbd>
             </button>
           </div>
           <SearchOverlay open={searchOpen} onOpenChange={setSearchOpen} />
         </div>
       </UploadProvider>
     </SearchContext>
+  );
+}
+
+/** Importing from the sidebar (dropping files anywhere does the same); phones use the page menu. */
+function SidebarImport() {
+  const { t } = useTranslation();
+  const { pick } = useUpload();
+  return (
+    <SidebarItem icon={<Upload />} label={t('upload.open')}>
+      <button type="button" onClick={pick} />
+    </SidebarItem>
   );
 }

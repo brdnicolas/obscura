@@ -20,8 +20,6 @@ import { monthLabel, monthPlaces } from './format';
 import { loadedAssets, monthQuery, monthsQuery, useSetFavorite, useTrash } from './queries';
 import { PageMenu, type PageMenuProps } from '../../app/PageMenu';
 import { desktopOnly } from '../../app/responsive';
-import { SearchButton } from '../search/SearchButton';
-import { UploadButton } from '../upload/UploadButton';
 import { GridSkeleton } from './GridSkeleton';
 import { SelectionBar } from './SelectionBar';
 import { Timeline } from './Timeline';
@@ -226,12 +224,7 @@ export function PhotoLibrary({
               {selecting ? t('photos.done') : t('photos.selectShort')}
             </Button>
           )}
-          {!guest && (
-            <>
-              <UploadButton />
-              <SearchButton />
-            </>
-          )}
+          {!guest && <></>}
         </div>
       </header>
 

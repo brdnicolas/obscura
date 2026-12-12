@@ -85,9 +85,7 @@ describe('memories', () => {
     signedIn();
     renderApp('/memories');
     await screen.findByRole('list', { name: 'Souvenirs' });
-    const bottom = screen
-      .getAllByRole('button', { name: 'Rechercher' })
-      .find((b) => b.tagName === 'BUTTON' && b.textContent === 'Rechercher');
+    const bottom = screen.getAllByRole('button', { name: 'Rechercher' }).find((b) => b.querySelector('kbd'));
     await user.click(bottom!);
     expect(await screen.findByRole('dialog', { name: /Rechercher/ })).toBeInTheDocument();
   });

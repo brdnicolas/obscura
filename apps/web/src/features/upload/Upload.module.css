@@ -44,7 +44,7 @@
   position: fixed;
   z-index: var(--z-sticky);
   right: var(--space-4);
-  bottom: var(--space-4);
+  bottom: calc(max(var(--space-6), env(safe-area-inset-bottom)) + var(--tabbar-height) + var(--float-gap));
   display: grid;
   gap: var(--space-3);
   width: 340px;
@@ -215,11 +215,5 @@
 @media (prefers-reduced-motion: reduce) {
   .dropScrim {
     animation: none;
-  }
-}
-
-@media (max-width: 767px) {
-  .headerButton {
-    display: none;
   }
 }

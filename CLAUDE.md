@@ -44,9 +44,9 @@ pnpm workspaces + Turborepo, TypeScript 6 strict. See `docs/ARCHITECTURE.md` and
   Album tiles are immersive (cover fills the tile, name inside); create/rename happen in place on a tile.
 - Memories (`src/features/memories/`): a row above the timeline and their own page `/memories`, played as
   stories with `?memory=<id>`. On phones the bottom bar is icon tabs (Photos, Albums, Souvenirs) at the left
-  and a search capsule filling the rest; the header search button is hidden there.
+  and the search capsule filling the rest; on a computer the dock is the search capsule alone, centred.
 - Search (`src/features/search/`): a liquid-glass overlay over the current screen (ui `DialogPalette`), opened
-  by ⌘K, the search button at the top right of every header, or the sidebar (`useOpenSearch`). Text →
+  by ⌘K, the glass search capsule at the bottom of every screen (`AppShell` dock), or the sidebar (`useOpenSearch`). Text →
   Immich smart search (CLIP), shown by relevance (the viewer takes a `sequence`); filters alone →
   metadata search, newest first. No route: the overlay keeps its own state. Typing suggests every field
   Immich can search (people, places, albums, dates, cameras, tags, types, OCR text, file name; pure
@@ -61,7 +61,7 @@ pnpm workspaces + Turborepo, TypeScript 6 strict. See `docs/ARCHITECTURE.md` and
   Icons: `pnpm --filter @obscura/web pwa-assets` from `pwa/icon-source.svg`.
 - Upload (`src/features/upload/`): `UploadProvider` in AppShell owns a framework-free queue (`queue.ts`,
   pure, tested): SHA-1 → `/assets/bulk-upload-check` → XHR `POST /assets` (progress) → add to album.
-  Header button (`UploadButton`) or drop anywhere; on `/albums?path=X` files go into album X (ADR 0011).
+  Sidebar "Importer des photos", the phone "…" menu, or drop anywhere; on `/albums?path=X` files go into album X (ADR 0011).
 
 ## Commands
 

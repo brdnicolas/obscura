@@ -4,7 +4,6 @@ import { useNavigate, useRouter, useSearch } from '@tanstack/react-router';
 import { Suspense, lazy, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import page from '../photos/PhotosPage.module.css';
-import { SearchButton } from '../search/SearchButton';
 import { MemoryCard } from './MemoriesRow';
 import styles from './Memories.module.css';
 import { PageMenu } from '../../app/PageMenu';
@@ -42,7 +41,6 @@ export function MemoriesPage() {
           </Text>
         </div>
         <div className={page.actions}>
-          <SearchButton />
           <PageMenu />
         </div>
       </header>

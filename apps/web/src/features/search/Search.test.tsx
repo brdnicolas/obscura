@@ -28,7 +28,9 @@ describe('search overlay', () => {
     signedIn();
     renderApp('/albums');
     await screen.findByRole('list', { name: 'Albums' }, { timeout: 4000 });
-    await user.click(screen.getByRole('button', { name: 'Rechercher (⌘K)' }));
+    // The glass capsule at the bottom (the sidebar has its own "Rechercher").
+    const capsule = screen.getAllByRole('button', { name: 'Rechercher' }).find((b) => b.querySelector('kbd'));
+    await user.click(capsule!);
     expect(await palette()).toBeInTheDocument();
   });
 
