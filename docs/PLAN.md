@@ -83,7 +83,7 @@ sur l'Immich local et une CI verte.
 - [x] Page invité `/s/:clé` : mot de passe, grille et visionneuse en lecture seule
 - [x] PWA installable, hors ligne (miniatures vues, vidé à la déconnexion), zones sûres iOS (ADR 0013)
 - [ ] Installation vérifiée sur un vrai iPhone et un Android
-- [ ] Playwright sur les parcours principaux
+- [x] Playwright sur les parcours principaux (connexion, timeline et visionneuse, corbeille, albums, recherche, import, partage invité ; ordinateur et iPhone, contre un faux Immich)
 - [ ] README, ARCHITECTURE, CONTRIBUTING complets ; repo passé public
 
 ## Points ouverts

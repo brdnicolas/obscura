@@ -12,7 +12,7 @@
   "scripts": {
     "dev": "turbo run dev",
     "build": "turbo run build",
-    "lint": "turbo run lint && eslint scripts",
+    "lint": "turbo run lint && eslint scripts e2e",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "test:coverage": "turbo run test:coverage",
@@ -27,7 +27,8 @@
     "dev:immich:logs": "sh scripts/dev-immich.sh logs",
     "dev:seed": "node scripts/seed/seed.ts",
     "dev:obscura": "docker compose -f dev/immich/docker-compose.yml -f dev/immich/docker-compose.obscura.yml --env-file dev/immich/.env up -d --build obscura",
-    "changeset": "changeset"
+    "changeset": "changeset",
+    "e2e": "playwright test -c e2e"
   },
   "lint-staged": {
     "*.{ts,tsx,js}": [

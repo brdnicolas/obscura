@@ -1,0 +1,520 @@
+/**
+ * A fake Immich v3.4 for the end-to-end tests: just the endpoints Obscura calls, over a small
+ * in-memory library. The real BFF sits in front of it, so the tests also prove that the owner
+ * API key is added by the BFF and never reaches the guest zone.
+ *
+ * Runs with plain Node (type stripping): no dependencies, no enums.
+ */
+import { createHash, randomUUID } from 'node:crypto';
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
+import { Readable } from 'node:stream';
+
+export const API_KEY = 'e2e-owner-api-key';
+const PORT = Number(process.env.FAKE_IMMICH_PORT ?? 2399);
+
+interface Asset {
+  id: string;
+  takenAt: string; // local wall-clock time, no zone
+  city: string | null;
+  isImage: boolean;
+  isFavorite: boolean;
+  isTrashed: boolean;
+  people: string[];
+  caption: string;
+  checksum: string;
+  hue: number;
+}
+
+const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+const LEA = uuid(900);
+
+function asset(n: number, takenAt: string, extra: Partial<Asset> = {}): Asset {
+  return {
+    id: uuid(n),
+    takenAt,
+    city: null,
+    isImage: true,
+    isFavorite: false,
+    isTrashed: false,
+    people: [],
+    caption: '',
+    checksum: createHash('sha1').update(`seed-${n}`).digest('hex'),
+    hue: (n * 47) % 360,
+    ...extra,
+  };
+}
+
+/** Five photos over two months, newest first. */
+const seedAssets = (): Asset[] => [
+  asset(1, '2024-04-12T10:42:00', { city: 'Kyoto', caption: 'temple', people: [LEA] }),
+  asset(2, '2024-04-11T08:00:00', { city: 'Kyoto', caption: 'temple jardin' }),
+  asset(3, '2024-04-03T09:00:00', { city: 'Tokyo', caption: 'ville nuit', people: [LEA] }),
+  asset(4, '2024-03-20T18:00:00', { caption: 'chat' }),
+  asset(5, '2024-03-02T12:00:00', { city: 'Paris', caption: 'neige' }),
+];
+
+interface Album {
+  id: string;
+  albumName: string;
+  assetIds: string[];
+}
+const seedAlbums = (): Album[] => [
+  { id: uuid(101), albumName: 'Voyages/Japon', assetIds: [uuid(1), uuid(2), uuid(3)] },
+  { id: uuid(102), albumName: 'Famille', assetIds: [uuid(4), uuid(5)] },
+];
+const seedPeople = () => [{ id: LEA, name: 'Léa' }];
+
+interface Link {
+  id: string;
+  key: string;
+  albumId: string;
+  password: string | null;
+  allowDownload: boolean;
+  expiresAt: string | null;
+  createdAt: string;
+  tokens: Set<string>;
+}
+let assets = seedAssets();
+let albums = seedAlbums();
+let people = seedPeople();
+let links: Link[] = [];
+/** Back to the seed library: each test starts from the same state. */
+function reset() {
+  assets = seedAssets();
+  albums = seedAlbums();
+  people = seedPeople();
+  links = [];
+}
+
+// ── helpers ──────────────────────────────────────────────────────────────────────────────────
+
+const live = () => assets.filter((a) => !a.isTrashed);
+const monthOf = (a: Asset) => `${a.takenAt.slice(0, 7)}-01`;
+
+function albumDto(album: Album) {
+  const inside = live().filter((a) => album.assetIds.includes(a.id));
+  return {
+    id: album.id,
+    albumName: album.albumName,
+    assetCount: inside.length,
+    albumThumbnailAssetId: inside[0]?.id ?? null,
+    albumUsers: [],
+    createdAt: '2026-12-10T00:00:00.000Z',
+    updatedAt: '2026-12-10T00:00:00.000Z',
+    description: '',
+    hasSharedLink: links.some((l) => l.albumId === album.id),
+    isActivityEnabled: true,
+    shared: false,
+  };
+}
+
+function assetDto(a: Asset) {
+  return {
+    id: a.id,
+    type: a.isImage ? 'IMAGE' : 'VIDEO',
+    localDateTime: `${a.takenAt}.000Z`,
+    fileCreatedAt: `${a.takenAt}.000Z`,
+    originalFileName: `${a.id.slice(-4)}.jpg`,
+    originalMimeType: 'image/jpeg',
+    width: 3000,
+    height: 2000,
+    thumbhash: null,
+    isFavorite: a.isFavorite,
+    isTrashed: a.isTrashed,
+    duration: null,
+    livePhotoVideoId: null,
+    people: people.filter((p) => a.people.includes(p.id)),
+    exifInfo: {
+      make: 'Sony',
+      model: 'α7 IV',
+      city: a.city,
+      country: a.city ? (a.city === 'Paris' ? 'France' : 'Japan') : null,
+      fileSizeInByte: 4_200_000,
+    },
+  };
+}
+
+function bucketDto(list: Asset[]) {
+  return {
+    id: list.map((a) => a.id),
+    isImage: list.map((a) => a.isImage),
+    ratio: list.map(() => 1.5),
+    thumbhash: list.map(() => null),
+    fileCreatedAt: list.map((a) => `${a.takenAt}.000Z`),
+    localOffsetHours: list.map(() => 0),
+    isFavorite: list.map((a) => a.isFavorite),
+    duration: list.map(() => null),
+    city: list.map((a) => a.city),
+    country: list.map((a) => (a.city ? 'Japan' : null)),
+    livePhotoVideoId: list.map(() => null),
+    createdAt: list.map((a) => `${a.takenAt}.000Z`),
+    isTrashed: list.map((a) => a.isTrashed),
+    ownerId: list.map(() => 'owner'),
+    projectionType: list.map(() => null),
+    visibility: list.map(() => 'timeline'),
+  };
+}
+
+function linkDto(link: Link) {
+  const album = albums.find((a) => a.id === link.albumId);
+  return {
+    id: link.id,
+    key: link.key,
+    type: 'ALBUM',
+    album: album ? albumDto(album) : null,
+    assets: [],
+    password: link.password,
+    allowDownload: link.allowDownload,
+    allowUpload: false,
+    showMetadata: true,
+    description: null,
+    expiresAt: link.expiresAt,
+    createdAt: link.createdAt,
+    userId: 'owner',
+  };
+}
+
+/** A coloured square, one hue per asset, so screenshots tell photos apart. */
+function svg(hue: number, label = '') {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200" viewBox="0 0 300 200"><rect width="300" height="200" fill="hsl(${hue} 55% 45%)"/><text x="150" y="112" font-family="sans-serif" font-size="28" fill="white" text-anchor="middle">${label}</text></svg>`;
+}
+
+function send(res: ServerResponse, status: number, body?: unknown, headers: Record<string, string> = {}) {
+  if (body === undefined) {
+    res.writeHead(status, headers).end();
+    return;
+  }
+  const isText = typeof body === 'string';
+  res
+    .writeHead(status, { 'content-type': isText ? 'image/svg+xml' : 'application/json', ...headers })
+    .end(isText ? body : JSON.stringify(body));
+}
+
+async function readJson(req: IncomingMessage): Promise<Record<string, unknown>> {
+  const chunks: Buffer[] = [];
+  for await (const chunk of req) chunks.push(chunk as Buffer);
+  const text = Buffer.concat(chunks).toString('utf8');
+  return text ? (JSON.parse(text) as Record<string, unknown>) : {};
+}
+
+interface SearchFilter {
+  albumIds?: { any?: string[] };
+  personIds?: { all?: string[] };
+  city?: { eq?: string };
+  type?: { eq?: string };
+  isFavorite?: { eq?: boolean };
+}
+
+function search(body: Record<string, unknown>) {
+  const f = (body.filter ?? {}) as SearchFilter;
+  const inAlbums = f.albumIds?.any
+    ? new Set(albums.filter((a) => f.albumIds?.any?.includes(a.id)).flatMap((a) => a.assetIds))
+    : null;
+  const query = typeof body.query === 'string' ? body.query.toLowerCase() : '';
+  const items = live()
+    .filter((a) => !inAlbums || inAlbums.has(a.id))
+    .filter((a) => (f.personIds?.all ?? []).every((id) => a.people.includes(id)))
+    .filter((a) => !f.city?.eq || a.city === f.city.eq)
+    .filter((a) => !f.type?.eq || (f.type.eq === 'VIDEO') === !a.isImage)
+    .filter((a) => f.isFavorite?.eq === undefined || a.isFavorite === f.isFavorite.eq)
+    // Like CLIP, smart search always answers: matches first, then the rest.
+    .sort((a, b) => Number(b.caption.includes(query)) - Number(a.caption.includes(query)))
+    .filter((a) => !query || body.mode !== 'metadata' || a.caption.includes(query))
+    .map(assetDto);
+  return {
+    albums: { count: 0, items: [], facets: [], total: 0, nextPage: null },
+    assets: { count: items.length, items, facets: [], total: items.length, nextPage: null, nextCursor: null },
+  };
+}
+
+// ── guest zone (shared links) ─────────────────────────────────────────────────────────────────
+
+function cookieToken(req: IncomingMessage) {
+  return /immich_shared_link_token=([^;]+)/.exec(req.headers.cookie ?? '')?.[1];
+}
+
+/** Returns the link the request may read, or answers like Immich and returns null. */
+function guestLink(req: IncomingMessage, res: ServerResponse, key: string): Link | null {
+  const link = links.find((l) => l.key === key);
+  if (!link) {
+    send(res, 401, { message: 'Invalid share key' });
+    return null;
+  }
+  const token = cookieToken(req);
+  if (link.password && !(token && link.tokens.has(token))) {
+    send(res, 401, { message: 'Password required' });
+    return null;
+  }
+  return link;
+}
+
+async function handleGuest(req: IncomingMessage, res: ServerResponse, url: URL, key: string) {
+  const path = url.pathname.replace(/^\/api/, '');
+  if (path === '/shared-links/login' && req.method === 'POST') {
+    const link = links.find((l) => l.key === key);
+    if (!link) return send(res, 401, { message: 'Invalid share key' });
+    const { password } = await readJson(req);
+    if (password !== link.password) return send(res, 401, { message: 'Invalid password' });
+    const token = randomUUID();
+    link.tokens.add(token);
+    return send(res, 201, linkDto(link), {
+      'set-cookie': `immich_shared_link_token=${token}; Path=/; HttpOnly`,
+    });
+  }
+  const link = guestLink(req, res, key);
+  if (!link) return;
+  const album = albums.find((a) => a.id === link.albumId);
+  const shared = live().filter((a) => album?.assetIds.includes(a.id));
+  if (path === '/shared-links/me') return send(res, 200, linkDto(link));
+  if (path === '/timeline/buckets') {
+    const counts = new Map<string, number>();
+    for (const a of shared) counts.set(monthOf(a), (counts.get(monthOf(a)) ?? 0) + 1);
+    return send(
+      res,
+      200,
+      [...counts].map(([timeBucket, count]) => ({ timeBucket, count })),
+    );
+  }
+  if (path === '/timeline/bucket')
+    return send(res, 200, bucketDto(shared.filter((a) => monthOf(a) === url.searchParams.get('timeBucket'))));
+  const m = /^\/assets\/([^/]+)(\/thumbnail|\/original)?$/.exec(path);
+  const found = m && shared.find((a) => a.id === m[1]);
+  // Immich scopes every read to the link: an asset outside the album is invisible.
+  if (!found) return send(res, 400, { message: 'Not found or no asset.read access' });
+  if (!m[2]) return send(res, 200, assetDto(found));
+  return send(res, 200, svg(found.hue));
+}
+
+// ── owner zone ──────────────────────────────────────────────────────────────────────────────
+
+async function handleOwner(req: IncomingMessage, res: ServerResponse, url: URL) {
+  const path = url.pathname.replace(/^\/api/, '');
+  const method = req.method ?? 'GET';
+  const route = `${method} ${path}`;
+  const q = url.searchParams;
+
+  if (route === 'GET /server/version') return send(res, 200, { major: 3, minor: 4, patch: 2 });
+
+  if (route === 'GET /timeline/buckets') {
+    const person = q.get('personId');
+    const counts = new Map<string, number>();
+    for (const a of live().filter((x) => !person || x.people.includes(person)))
+      counts.set(monthOf(a), (counts.get(monthOf(a)) ?? 0) + 1);
+    return send(
+      res,
+      200,
+      [...counts]
+        .sort(([a], [b]) => b.localeCompare(a))
+        .map(([timeBucket, count]) => ({ timeBucket, count })),
+    );
+  }
+  if (route === 'GET /timeline/bucket') {
+    const person = q.get('personId');
+    const list = live()
+      .filter((a) => monthOf(a) === q.get('timeBucket'))
+      .filter((a) => !person || a.people.includes(person))
+      .sort((a, b) => b.takenAt.localeCompare(a.takenAt));
+    return send(res, 200, bucketDto(list));
+  }
+
+  const assetPath = /^\/assets\/([^/]+)(\/thumbnail|\/original|\/video\/playback)?$/.exec(path);
+  if (method === 'GET' && assetPath) {
+    const found = assets.find((a) => a.id === assetPath[1]);
+    if (!found) return send(res, 404, { message: 'Not found' });
+    if (!assetPath[2]) return send(res, 200, assetDto(found));
+    return send(res, 200, svg(found.hue), { 'cache-control': 'private, max-age=86400' });
+  }
+  if (route === 'PUT /assets') {
+    const body = (await readJson(req)) as { ids: string[]; isFavorite?: boolean };
+    for (const a of assets)
+      if (body.ids.includes(a.id) && body.isFavorite !== undefined) a.isFavorite = body.isFavorite;
+    return send(res, 204);
+  }
+  if (route === 'DELETE /assets') {
+    const body = (await readJson(req)) as { ids: string[] };
+    for (const a of assets) if (body.ids.includes(a.id)) a.isTrashed = true;
+    return send(res, 204);
+  }
+  if (route === 'POST /assets/bulk-upload-check') {
+    const body = (await readJson(req)) as { assets: { id: string; checksum: string }[] };
+    return send(res, 200, {
+      results: body.assets.map((item) => {
+        const dup = assets.find((a) => a.checksum === item.checksum);
+        return dup
+          ? { id: item.id, action: 'reject', reason: 'duplicate', assetId: dup.id, isTrashed: dup.isTrashed }
+          : { id: item.id, action: 'accept' };
+      }),
+    });
+  }
+  if (route === 'POST /assets') {
+    const request = new Request(`http://fake${url.pathname}`, {
+      method: 'POST',
+      headers: req.headers as Record<string, string>,
+      body: Readable.toWeb(req) as ReadableStream,
+      duplex: 'half',
+    } as RequestInit);
+    const form = await request.formData();
+    const file = form.get('assetData');
+    if (!(file instanceof Blob)) return send(res, 400, { message: 'assetData is required' });
+    const bytes = Buffer.from(await file.arrayBuffer());
+    const checksum = createHash('sha1').update(bytes).digest('hex');
+    const dup = assets.find((a) => a.checksum === checksum);
+    if (dup) return send(res, 200, { id: dup.id, status: 'duplicate' });
+    const n = 500 + assets.length;
+    const created = asset(n, '2024-04-20T12:00:00', {
+      checksum,
+      caption: String(form.get('filename') ?? ''),
+    });
+    assets.unshift(created);
+    return send(res, 201, { id: created.id, status: 'created' });
+  }
+
+  if (route === 'GET /albums') return send(res, 200, albums.map(albumDto));
+  if (route === 'POST /albums') {
+    const body = (await readJson(req)) as { albumName: string; assetIds?: string[] };
+    const created = { id: randomUUID(), albumName: body.albumName, assetIds: body.assetIds ?? [] };
+    albums.push(created);
+    return send(res, 201, albumDto(created));
+  }
+  const albumPath = /^\/albums\/([^/]+)(\/assets)?$/.exec(path);
+  if (albumPath) {
+    const album = albums.find((a) => a.id === albumPath[1]);
+    if (!album) return send(res, 404, { message: 'Not found' });
+    if (method === 'PATCH' && !albumPath[2]) {
+      const body = (await readJson(req)) as { albumName?: string };
+      if (body.albumName) album.albumName = body.albumName;
+      return send(res, 200, albumDto(album));
+    }
+    if (method === 'DELETE' && !albumPath[2]) {
+      albums.splice(albums.indexOf(album), 1);
+      return send(res, 204);
+    }
+    if (method === 'PUT' && albumPath[2]) {
+      const body = (await readJson(req)) as { ids: string[] };
+      const answer = body.ids.map((id) => ({ id, success: !album.assetIds.includes(id) }));
+      for (const id of body.ids) if (!album.assetIds.includes(id)) album.assetIds.push(id);
+      return send(res, 200, answer);
+    }
+  }
+
+  if (route === 'GET /shared-links')
+    return send(
+      res,
+      200,
+      links.filter((l) => !q.get('albumId') || l.albumId === q.get('albumId')).map(linkDto),
+    );
+  if (route === 'POST /shared-links') {
+    const body = (await readJson(req)) as {
+      albumId: string;
+      password?: string;
+      allowDownload?: boolean;
+      allowUpload?: boolean;
+      expiresAt?: string;
+    };
+    // Immich's default is allowUpload: true; Obscura must always turn it off.
+    if (body.allowUpload !== false) return send(res, 400, { message: 'e2e: allowUpload must be false' });
+    const link: Link = {
+      id: randomUUID(),
+      key: `e2eKey_${links.length + 1}_${randomUUID().replaceAll('-', '').slice(0, 16)}`,
+      albumId: body.albumId,
+      password: body.password ?? null,
+      allowDownload: body.allowDownload ?? true,
+      expiresAt: body.expiresAt ?? null,
+      createdAt: new Date().toISOString(),
+      tokens: new Set(),
+    };
+    links.push(link);
+    return send(res, 201, linkDto(link));
+  }
+  const linkPath = /^\/shared-links\/([^/]+)$/.exec(path);
+  if (method === 'DELETE' && linkPath) {
+    const index = links.findIndex((l) => l.id === linkPath[1]);
+    if (index >= 0) links.splice(index, 1);
+    return send(res, 200);
+  }
+
+  if (route === 'POST /search/metadata')
+    return send(res, 200, search({ ...(await readJson(req)), mode: 'metadata' }));
+  if (route === 'POST /search/smart') return send(res, 200, search(await readJson(req)));
+  if (route === 'GET /search/suggestions') {
+    const type = q.get('type');
+    const values =
+      type === 'city'
+        ? live().flatMap((a) => (a.city ? [a.city] : []))
+        : type === 'country'
+          ? ['Japan', 'France']
+          : [];
+    return send(res, 200, [...new Set(values)]);
+  }
+  if (route === 'GET /tags') return send(res, 200, []);
+  if (route === 'GET /people')
+    return send(res, 200, {
+      people: people.map((p) => ({
+        ...p,
+        isFavorite: false,
+        isHidden: false,
+        thumbnailPath: '',
+        updatedAt: '',
+      })),
+      total: people.length,
+      hidden: 0,
+      hasNextPage: false,
+    });
+  const personPath = /^\/people\/([^/]+)(\/thumbnail)?$/.exec(path);
+  if (personPath) {
+    const person = people.find((p) => p.id === personPath[1]);
+    if (!person) return send(res, 404, { message: 'Not found' });
+    if (personPath[2]) return send(res, 200, svg(200, person.name.slice(0, 1)));
+    if (method === 'PUT') {
+      const body = (await readJson(req)) as { name?: string };
+      if (body.name !== undefined) person.name = body.name;
+      return send(res, 200, person);
+    }
+  }
+  if (route === 'GET /memories') {
+    const day = q.get('for');
+    if (day !== null && !/^\d{4}-\d{2}-\d{2}$/.test(day))
+      return send(res, 400, { message: 'Validation failed' });
+    return send(res, 200, [
+      {
+        id: uuid(800),
+        type: 'on_this_day',
+        data: { year: 2024 },
+        assets: live().slice(0, 2).map(assetDto),
+        seenAt: null,
+        isSaved: false,
+        memoryAt: `${new Date().toISOString().slice(0, 10)}T00:00:00.000Z`,
+        createdAt: '',
+        updatedAt: '',
+        ownerId: 'owner',
+      },
+    ]);
+  }
+  if (/^PUT \/memories\//.test(route)) return send(res, 200, {});
+
+  console.warn(`[fake-immich] not implemented: ${route}`);
+  return send(res, 404, { message: `fake-immich: ${route} not implemented` });
+}
+
+createServer((req, res) => {
+  const url = new URL(req.url ?? '/', `http://localhost:${PORT}`);
+  const key = url.searchParams.get('key');
+  const apiKey = req.headers['x-api-key'];
+  const run = async () => {
+    if (url.pathname === '/__reset' && req.method === 'POST') {
+      reset();
+      return send(res, 204);
+    }
+    if (key) {
+      // The guest zone must never carry the owner key (ADR 0012): fail loudly if it does.
+      if (apiKey) return send(res, 500, { message: 'e2e: owner API key sent with a shared-link key' });
+      return handleGuest(req, res, url, key);
+    }
+    if (apiKey !== API_KEY) return send(res, 401, { message: 'Invalid API key' });
+    return handleOwner(req, res, url);
+  };
+  run().catch((error: unknown) => {
+    console.error('[fake-immich]', error);
+    if (!res.headersSent) send(res, 500, { message: String(error) });
+  });
+}).listen(PORT, '127.0.0.1', () => console.log(`fake Immich on http://127.0.0.1:${PORT}`));

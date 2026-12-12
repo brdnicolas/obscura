@@ -68,6 +68,8 @@ pnpm workspaces + Turborepo, TypeScript 6 strict. See `docs/ARCHITECTURE.md` and
 - `pnpm dev` — BFF on :3100 (watch) + Vite on http://localhost:5173 (proxies /api, /auth)
 - `pnpm lint` / `pnpm typecheck` / `pnpm test` / `pnpm test:coverage` / `pnpm build`
 - `pnpm format` — Prettier (pre-commit runs lint-staged)
+- `pnpm build && pnpm e2e` — Playwright end-to-end tests (desktop Chrome + iPhone WebKit): the real BFF and
+  build in front of a fake Immich (`e2e/fake-immich/server.ts`, reset before each test). CI job `e2e`.
 - `pnpm hash-password` — OWNER_PASSWORD_HASH (base64) for .env
 - `pnpm docker:build` — build the production image; `pnpm dev:obscura` runs it on :3300
 - `pnpm dev:immich` — start the local dev Immich (http://localhost:2283)
@@ -80,6 +82,10 @@ pnpm workspaces + Turborepo, TypeScript 6 strict. See `docs/ARCHITECTURE.md` and
   `features/photos/GridSkeleton.tsx` with the real grid's class). Spinners stay for the viewer and dialogs.
 
 ## Pitfalls
+
+- e2e: a new Immich endpoint the app calls must be added to `e2e/fake-immich/server.ts` (it logs
+  "not implemented" and answers 404). The fake refuses guest requests that carry the owner API key and
+  shared links created without `allowUpload: false`. The e2e BFF is on :3480, the fake on :2399.
 
 - `/search/metadata` in v3.4 refuses the deprecated top-level `visibility`/`order` next to `filter`:
   put them in `filter.visibility` and `orderBy` (the mock BFF enforces it).
