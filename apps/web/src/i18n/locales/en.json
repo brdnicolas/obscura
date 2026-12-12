@@ -146,7 +146,8 @@
     "addName": "Add a name",
     "rename": "Rename",
     "nameLabel": "Person’s name",
-    "namePlaceholder": "Name"
+    "namePlaceholder": "Name",
+    "renameNamed": "Rename {{name}}"
   },
   "search": {
     "title": "Search",
@@ -296,5 +297,27 @@
     "note_one": "Items are deleted permanently after {{count}} day.",
     "note_other": "Items are deleted permanently after {{count}} days.",
     "emptyState": "The trash is empty."
+  },
+  "context": {
+    "open": "Open",
+    "select": "Select",
+    "restoreMany": "Restore {{count}} items",
+    "trashMany": "Move {{count}} items to the trash",
+    "openPerson": "See their photos",
+    "rename": "Rename",
+    "merge": "Merge with…",
+    "hide": "Hide",
+    "delete": "Delete person",
+    "mergeTitle": "Merge “{{name}}” with…",
+    "mergeDescription": "Their faces join the person you pick, who keeps their name.",
+    "mergeConfirm": "Merge",
+    "deleteTitle": "Delete “{{name}}”?",
+    "deleteDescription": "The photos stay in the library; these faces are no longer linked to anyone.",
+    "deleteConfirm": "Delete",
+    "renameTitle": "Rename person",
+    "renameConfirm": "Rename",
+    "openAlbum": "Open",
+    "mergeSearch": "Search people",
+    "mergeNone": "No one matches."
   }
 }

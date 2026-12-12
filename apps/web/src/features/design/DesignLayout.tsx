@@ -3,6 +3,7 @@
  * Open in development, owner-only in production. Internal tooling: French only, outside i18n.
  */
 import { Dialog, DialogContent, IconButton, Spinner } from '@obscura/ui';
+import { shortcutLabel } from '../../lib/platform';
 import { Link, Outlet, useNavigate, useRouterState } from '@tanstack/react-router';
 import { Menu as MenuIcon, Search } from 'lucide-react';
 import { Suspense, useEffect, useRef, useState } from 'react';
@@ -29,7 +30,7 @@ function SearchButton({ onClick }: { onClick: () => void }) {
     <button type="button" className={styles.searchButton} onClick={onClick}>
       <Search aria-hidden />
       <span>Rechercher</span>
-      <kbd>⌘K</kbd>
+      <kbd>{shortcutLabel('K')}</kbd>
     </button>
   );
 }

@@ -11,16 +11,47 @@
   display: grid;
   justify-items: center;
   gap: var(--space-2);
+}
+.personLink {
+  border-radius: var(--radius-pill);
+}
+/* The name under a face: a button that looks like plain text until hovered. */
+.gridName,
+.gridNameInput {
+  max-width: 100%;
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-xs);
+  outline: none;
+  background: none;
   color: inherit;
-  text-decoration: none;
-  border-radius: var(--radius-card);
+  font: inherit;
+  font-size: var(--text-callout);
+  font-weight: var(--weight-medium);
+  text-align: center;
+}
+.gridName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: text;
+}
+.gridName:hover {
+  background: var(--fill-hover);
+}
+.gridName:focus-visible,
+.gridNameInput {
+  background: var(--fill-control);
+}
+.gridNameInput {
+  width: 100%;
 }
 .avatar {
   width: 96px;
   height: 96px;
   transition: transform var(--duration-base) var(--ease-spring);
 }
-.person:hover .avatar {
+.personLink:hover .avatar {
   transform: scale(1.04);
 }
 .name {
@@ -96,4 +127,43 @@
   height: 12px;
   margin: var(--space-3) auto 0;
   border-radius: var(--radius-pill);
+}
+
+/* Merge dialog: pick the person the face joins. */
+.mergeList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: var(--space-4);
+  max-height: 50dvh;
+  overflow-y: auto;
+  padding: var(--space-1);
+  list-style: none;
+}
+.mergeOption {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-card);
+  background: none;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--font-size-footnote);
+  cursor: pointer;
+}
+.mergeOption:hover {
+  background: var(--fill-hover);
+}
+.mergeChosen {
+  color: var(--text-primary);
+}
+
+.mergeSearch {
+  width: 100%;
+}
+.mergeEmpty {
+  color: var(--text-secondary);
+  font-size: var(--text-callout);
 }

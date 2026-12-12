@@ -10,7 +10,8 @@ import { HeaderSearch } from '../search/HeaderSearch';
 import page from '../photos/PhotosPage.module.css';
 import { GridSkeleton } from '../photos/GridSkeleton';
 import styles from './People.module.css';
-import { PersonName } from './PersonName';
+import { PersonContextMenu } from './PersonContextMenu';
+import { GridName, PersonName } from './PersonName';
 import { peopleQuery } from './queries';
 
 /** `/people`: every recognised face; `?id=<person>` that person's photos. */
@@ -92,17 +93,24 @@ function PeopleGrid({ people }: { people: Person[] }) {
     <ul className={styles.grid} aria-label={t('people.title')}>
       {people.map((p) => (
         <li key={p.id}>
-          <Link to="/people" search={{ id: p.id }} className={styles.person}>
-            <Avatar
-              name={p.name}
-              src={immich.personThumbnailUrl(p.id)}
-              size="xl"
-              className={styles.avatar ?? ''}
-            />
-            <span className={p.name ? styles.name : `${styles.name} ${styles.unnamed}`}>
-              {p.name || t('people.unnamed')}
-            </span>
-          </Link>
+          <PersonContextMenu person={p} people={people}>
+            <div className={styles.person}>
+              <Link
+                to="/people"
+                search={{ id: p.id }}
+                className={styles.personLink}
+                aria-label={p.name || t('people.unnamed')}
+              >
+                <Avatar
+                  name={p.name}
+                  src={immich.personThumbnailUrl(p.id)}
+                  size="xl"
+                  className={styles.avatar ?? ''}
+                />
+              </Link>
+              <GridName person={p} />
+            </div>
+          </PersonContextMenu>
         </li>
       ))}
     </ul>

@@ -11,6 +11,11 @@ import {
 import type { Album } from '@obscura/immich-adapter';
 import {
   Button,
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuSeparator,
+  ContextMenuTrigger,
   Dialog,
   DialogClose,
   DialogContent,
@@ -20,8 +25,8 @@ import {
   MenuItem,
   MenuTrigger,
 } from '@obscura/ui';
-import { Link } from '@tanstack/react-router';
-import { MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
+import { Link, useNavigate } from '@tanstack/react-router';
+import { FolderOpen, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { immich } from '../../lib/immich';
@@ -34,6 +39,7 @@ import { useCreateAlbum, useDeleteAlbums, useRenameAlbums } from './queries';
  */
 export function AlbumCard({ node, albums }: { node: TreeNode<Album>; albums: Album[] }) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const [renaming, setRenaming] = useState(false);
   const [deleting, setDeleting] = useState(false);
   /** Set when "Renommer" is picked: the menu must not take focus back from the field it opens. */
@@ -58,13 +64,45 @@ export function AlbumCard({ node, albums }: { node: TreeNode<Album>; albums: Alb
         </div>
       ) : (
         <>
-          <Link to="/albums" search={{ path: joinPath(node.path) }} className={styles.tile}>
-            {media}
-            <div className={styles.caption}>
-              <h2 className={styles.name}>{node.name}</h2>
-              <span className={styles.meta}>{meta.join(' · ')}</span>
-            </div>
-          </Link>
+          {/* Right-click: the same actions as "…", plus open. */}
+          <ContextMenu>
+            <ContextMenuTrigger asChild>
+              <Link to="/albums" search={{ path: joinPath(node.path) }} className={styles.tile}>
+                {media}
+                <div className={styles.caption}>
+                  <h2 className={styles.name}>{node.name}</h2>
+                  <span className={styles.meta}>{meta.join(' · ')}</span>
+                </div>
+              </Link>
+            </ContextMenuTrigger>
+            <ContextMenuContent
+              onCloseAutoFocus={(event) => {
+                if (!keepFocus.current) return;
+                keepFocus.current = false;
+                event.preventDefault();
+              }}
+            >
+              <ContextMenuItem
+                icon={<FolderOpen />}
+                onSelect={() => void navigate({ to: '/albums', search: { path: joinPath(node.path) } })}
+              >
+                {t('context.openAlbum')}
+              </ContextMenuItem>
+              <ContextMenuItem
+                icon={<Pencil />}
+                onSelect={() => {
+                  keepFocus.current = true;
+                  setRenaming(true);
+                }}
+              >
+                {t('albums.rename')}
+              </ContextMenuItem>
+              <ContextMenuSeparator />
+              <ContextMenuItem icon={<Trash2 />} destructive onSelect={() => setDeleting(true)}>
+                {t('albums.delete')}
+              </ContextMenuItem>
+            </ContextMenuContent>
+          </ContextMenu>
           <div className={styles.cardActions}>
             <Menu>
               <MenuTrigger asChild>

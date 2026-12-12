@@ -1,5 +1,6 @@
 import { Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { shortcutLabel } from '../../lib/platform';
 import { useOpenSearch } from './context';
 import styles from './Search.module.css';
 
@@ -12,7 +13,7 @@ export function HeaderSearch() {
       <Search aria-hidden />
       <span className={styles.headerSearchLabel}>{t('nav.search')}</span>
       <kbd className={styles.headerSearchKey} aria-hidden>
-        ⌘K
+        {shortcutLabel('K')}
       </kbd>
     </button>
   );

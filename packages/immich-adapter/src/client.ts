@@ -5,6 +5,8 @@ import {
   createAlbum,
   deleteAlbum,
   deleteAssets,
+  deletePerson,
+  mergePeople,
   emptyTrash,
   getServerConfig,
   restoreAssets,
@@ -271,6 +273,21 @@ export function createImmichClient(options: ImmichClientOptions) {
     async renamePerson(id: string, name: string): Promise<Person> {
       const p = await change(() => updatePerson({ id, personUpdateDto: { name } }, requestOpts()));
       return { id: p.id, name: p.name, isFavorite: p.isFavorite ?? false };
+    },
+
+    /** Folds other people into one: their faces become `into`'s, who keeps its name if it has one. */
+    async mergePeople(into: string, others: string[]): Promise<void> {
+      await change(() => mergePeople({ mergePersonDto: { ids: [into, ...others] } }, requestOpts()));
+    },
+
+    /** Hides a person from People and from search suggestions (Immich keeps the faces). */
+    async hidePerson(id: string): Promise<void> {
+      await change(() => updatePerson({ id, personUpdateDto: { isHidden: true } }, requestOpts()));
+    },
+
+    /** Deletes a person: the photos stay, their faces are no longer linked to anyone. */
+    async deletePerson(id: string): Promise<void> {
+      await change(() => deletePerson({ id, personDeleteDto: {} }, requestOpts()));
     },
 
     /** Today's "this day N years ago" memories, oldest year first. */

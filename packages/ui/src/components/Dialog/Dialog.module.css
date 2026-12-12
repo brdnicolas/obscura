@@ -17,11 +17,13 @@
   gap: var(--space-3);
   padding: var(--space-6);
   border-radius: var(--radius-panel);
-  background: var(--surface-2);
-  /* Secondary buttons one step above the dialog, or they vanish into it. */
-  --button-secondary-bg: var(--surface-3);
-  --button-secondary-hover: var(--surface-4);
-  box-shadow: var(--shadow-3);
+  /* Liquid glass, like the search palette: the screen stays readable behind it. */
+  background: var(--glass-thick-bg);
+  backdrop-filter: blur(var(--glass-thick-blur)) saturate(var(--glass-saturate));
+  /* Secondary buttons as translucent controls, so they read on the glass. */
+  --button-secondary-bg: var(--fill-control);
+  --button-secondary-hover: var(--fill-hover);
+  box-shadow: var(--glass-rim), var(--shadow-3);
   transform: translate(-50%, -50%);
   animation: pop var(--duration-slow) var(--ease-spring);
 }

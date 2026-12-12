@@ -25,6 +25,15 @@ export {
   MenuTrigger,
   type MenuItemProps,
 } from './components/Menu/Menu';
+export {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  type ContextMenuItemProps,
+  ContextMenuLabel,
+  ContextMenuSeparator,
+  ContextMenuTrigger,
+} from './components/ContextMenu/ContextMenu';
 export { ProgressBar, Spinner, type ProgressBarProps } from './components/Progress/Progress';
 export {
   Skeleton,

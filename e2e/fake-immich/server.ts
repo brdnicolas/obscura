@@ -48,7 +48,7 @@ function asset(n: number, takenAt: string, extra: Partial<Asset> = {}): Asset {
 const seedAssets = (): Asset[] => [
   asset(1, '2024-04-12T10:42:00', { city: 'Kyoto', caption: 'temple', people: [LEA] }),
   asset(2, '2024-04-11T08:00:00', { city: 'Kyoto', caption: 'temple jardin' }),
-  asset(3, '2024-04-03T09:00:00', { city: 'Tokyo', caption: 'ville nuit', people: [LEA] }),
+  asset(3, '2024-04-03T09:00:00', { city: 'Tokyo', caption: 'ville nuit', people: [LEA, SAM] }),
   asset(4, '2024-03-20T18:00:00', { caption: 'chat' }),
   asset(5, '2024-03-02T12:00:00', { city: 'Paris', caption: 'neige' }),
 ];
@@ -62,7 +62,11 @@ const seedAlbums = (): Album[] => [
   { id: uuid(101), albumName: 'Voyages/Japon', assetIds: [uuid(1), uuid(2), uuid(3)] },
   { id: uuid(102), albumName: 'Famille', assetIds: [uuid(4), uuid(5)] },
 ];
-const seedPeople = () => [{ id: LEA, name: 'Léa' }];
+const SAM = uuid(901);
+const seedPeople = () => [
+  { id: LEA, name: 'Léa' },
+  { id: SAM, name: '' },
+];
 
 interface Link {
   id: string;
@@ -484,15 +488,35 @@ async function handleOwner(req: IncomingMessage, res: ServerResponse, url: URL) 
       hidden: 0,
       hasNextPage: false,
     });
+  if (route === 'POST /people/merge') {
+    // Ordered: the first person keeps the faces of the others.
+    const [into, ...others] = ((await readJson(req)) as { ids: string[] }).ids;
+    if (!into) return send(res, 400, { message: 'Validation failed' });
+    for (const a of assets)
+      if (a.people.some((id) => others.includes(id)))
+        a.people = [...new Set(a.people.map((id) => (others.includes(id) ? into : id)))];
+    people = people.filter((p) => !others.includes(p.id));
+    return send(
+      res,
+      200,
+      others.map((id) => ({ id, success: true })),
+    );
+  }
   const personPath = /^\/people\/([^/]+)(\/thumbnail)?$/.exec(path);
   if (personPath) {
     const person = people.find((p) => p.id === personPath[1]);
     if (!person) return send(res, 404, { message: 'Not found' });
-    if (personPath[2]) return send(res, 200, svg(200, person.name.slice(0, 1)));
+    if (personPath[2]) return send(res, 200, svg(200, person.name.slice(0, 1) || '?'));
     if (method === 'PUT') {
-      const body = (await readJson(req)) as { name?: string };
+      const body = (await readJson(req)) as { name?: string; isHidden?: boolean };
       if (body.name !== undefined) person.name = body.name;
+      if (body.isHidden) people = people.filter((p) => p !== person);
       return send(res, 200, person);
+    }
+    if (method === 'DELETE') {
+      people = people.filter((p) => p !== person);
+      for (const a of assets) a.people = a.people.filter((id) => id !== person.id);
+      return send(res, 204);
     }
   }
   if (route === 'GET /memories') {

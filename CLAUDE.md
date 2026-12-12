@@ -57,6 +57,11 @@ pnpm workspaces + Turborepo, TypeScript 6 strict. See `docs/ARCHITECTURE.md` and
   `isTrashed` filters; `trash` swaps favourite/trash for restore / delete for good (selection bar and viewer),
   and the header restores all or empties the trash after confirmation. Phones reach them from the "…" menu.
   Immich's locked folder is not reachable: it needs a user session elevated with a PIN, which API keys cannot get.
+- Right-click (computers only; ui `ContextMenu`, styled like `Menu`): photos (`photos/AssetContextMenu.tsx`, one
+  menu around the grid, the photo comes from `data-asset-id`; on a selected photo it acts on the whole selection),
+  album tiles, and faces (`people/PersonContextMenu.tsx`: rename, merge via `/people/merge` with a search, hide,
+  delete). A face's name in the grid renames it on click. Unselecting the last photo leaves selection mode.
+- Shortcut labels: `lib/platform.ts` `shortcutLabel('K')` gives ⌘K on Apple devices, Ctrl K elsewhere.
 - Sharing: owner side `albums/ShareDialog.tsx` (folder menu, only when the folder is an album). Guests:
   `/s/$key` (`features/guest/`) + BFF `routes/guest.ts` (`/guest-api/:key/*`, whitelist, never the API
   key, ADR 0012). The guest page swaps `lib/immich.ts`'s live `immich` binding and has its own QueryClient;
@@ -131,6 +136,7 @@ pnpm workspaces + Turborepo, TypeScript 6 strict. See `docs/ARCHITECTURE.md` and
 - Vite 8 refuses a second dev server in the same project (command lock): reuse the running one.
 - New workspace package? Add its package.json COPY line to `docker/Dockerfile`, or the image
   build fails on missing dependencies (CI `docker` job).
+- Dialogs (`DialogContent`) are liquid glass (thick), like the search palette.
 - Write only the standard `backdrop-filter`: Vite's CSS minifier adds the `-webkit-` prefix itself, and
   when both are written it keeps only the prefixed one, which Chrome/Arc ignore (no blur in builds).
 - On a computer the navigation is a rail of icons (`app/AppShell.tsx`, names in right-side tooltips, import

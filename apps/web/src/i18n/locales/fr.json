@@ -146,7 +146,8 @@
     "addName": "Ajouter un nom",
     "rename": "Renommer",
     "nameLabel": "Nom de la personne",
-    "namePlaceholder": "Nom"
+    "namePlaceholder": "Nom",
+    "renameNamed": "Renommer {{name}}"
   },
   "search": {
     "title": "Rechercher",
@@ -296,5 +297,27 @@
     "note_one": "Les éléments sont supprimés définitivement après {{count}} jour.",
     "note_other": "Les éléments sont supprimés définitivement après {{count}} jours.",
     "emptyState": "La corbeille est vide."
+  },
+  "context": {
+    "open": "Ouvrir",
+    "select": "Sélectionner",
+    "restoreMany": "Restaurer {{count}} éléments",
+    "trashMany": "Mettre {{count}} éléments à la corbeille",
+    "openPerson": "Voir ses photos",
+    "rename": "Renommer",
+    "merge": "Fusionner avec…",
+    "hide": "Masquer",
+    "delete": "Supprimer la personne",
+    "mergeTitle": "Fusionner « {{name}} » avec…",
+    "mergeDescription": "Ses visages rejoignent la personne choisie, qui garde son nom.",
+    "mergeConfirm": "Fusionner",
+    "deleteTitle": "Supprimer « {{name}} » ?",
+    "deleteDescription": "Les photos restent dans la photothèque ; ces visages ne sont plus associés à personne.",
+    "deleteConfirm": "Supprimer",
+    "renameTitle": "Renommer la personne",
+    "renameConfirm": "Renommer",
+    "openAlbum": "Ouvrir",
+    "mergeSearch": "Rechercher une personne",
+    "mergeNone": "Personne ne correspond."
   }
 }

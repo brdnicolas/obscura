@@ -133,4 +133,17 @@ describe('selection', () => {
     await user.keyboard('{Escape}');
     expect(screen.queryByText('1 sélectionnée')).toBeNull();
   });
+  it('leaves selection mode once the last photo is unselected', async () => {
+    const user = userEvent.setup();
+    signedIn();
+    renderApp('/');
+    const tile = await screen.findByRole('button', { name: 'Photo, 12 avril 2024, Kyoto' });
+    await user.keyboard('{Meta>}');
+    await user.click(tile);
+    await user.keyboard('{/Meta}');
+    expect(screen.getByText('1 sélectionnée')).toBeInTheDocument();
+    await user.click(tile);
+    expect(screen.queryByText('1 sélectionnée')).toBeNull();
+    expect(screen.queryByRole('toolbar', { name: /sélection/i })).toBeNull();
+  });
 });

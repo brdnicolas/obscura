@@ -29,6 +29,7 @@ import {
 } from './queries';
 import { PageMenu, type PageMenuProps } from '../../app/PageMenu';
 import { desktopGroup, desktopOnly } from '../../app/responsive';
+import { AssetContextMenu } from './AssetContextMenu';
 import { GridSkeleton } from './GridSkeleton';
 import { SelectionBar } from './SelectionBar';
 import { Timeline } from './Timeline';
@@ -72,6 +73,7 @@ function Period({ month, filter }: { month: string; filter: TimelineFilter }) {
 }
 
 const NO_FILTER: TimelineFilter = {};
+const NO_SELECTION = new Set<string>();
 
 export interface PhotoLibraryProps {
   /** Which photos: the whole library by default, or some albums. */
@@ -148,6 +150,8 @@ export function PhotoLibrary({
   }, [selecting, openAsset, clear]);
 
   const toggle = (id: string) => {
+    // Unselecting the last photo leaves selection mode, like Photos.
+    if (selected.size === 1 && selected.has(id)) return clear();
     setSelecting(true);
     setSelected((current) => {
       const next = new Set(current);
@@ -259,16 +263,30 @@ export function PhotoLibrary({
       )}
       {months.data?.length === 0 && (empty ?? <Text tone="secondary">{t('photos.empty')}</Text>)}
       {months.data && months.data.length > 0 && (
-        <Timeline
-          months={months.data}
+        <AssetContextMenu
           filter={filter}
-          fit={fit}
-          onVisibleMonth={setVisibleMonth}
-          isSelected={(id) => (selecting ? selected.has(id) : undefined)}
-          onTileClick={onTileClick}
-          onTileLongPress={(asset) => !guest && toggle(asset.id)}
-          hideFavorites={Boolean(guest) || inTrash}
-        />
+          monthKeys={monthKeys}
+          trash={inTrash}
+          selected={selecting ? selected : NO_SELECTION}
+          disabled={Boolean(guest)}
+          onOpen={(asset) => {
+            openedHere.current = true;
+            void navigate({ to: '.', search: (prev) => ({ ...prev, asset: asset.id }) });
+          }}
+          onSelect={toggle}
+          onDone={clear}
+        >
+          <Timeline
+            months={months.data}
+            filter={filter}
+            fit={fit}
+            onVisibleMonth={setVisibleMonth}
+            isSelected={(id) => (selecting ? selected.has(id) : undefined)}
+            onTileClick={onTileClick}
+            onTileLongPress={(asset) => !guest && toggle(asset.id)}
+            hideFavorites={Boolean(guest) || inTrash}
+          />
+        </AssetContextMenu>
       )}
 
       {selecting && (

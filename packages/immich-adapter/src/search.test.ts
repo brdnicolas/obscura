@@ -163,6 +163,34 @@ describe('people', () => {
   });
 });
 
+describe('people actions', () => {
+  it('merges people into one, hides and deletes a person', async () => {
+    const other = '22222222-2222-4222-8222-222222222222';
+    const person = {
+      id: P1,
+      name: 'Léa',
+      isFavorite: false,
+      isHidden: true,
+      thumbnailPath: '',
+      updatedAt: '',
+    };
+    const fake = fakeFetch({
+      'POST /api/people/merge': { body: [{ id: other, success: true }] },
+      [`PUT /api/people/${P1}`]: { body: person },
+      [`DELETE /api/people/${P1}`]: { status: 204, body: null },
+    });
+    const immich = createImmichClient({ baseUrl: 'http://bff/api', fetch: fake.fetch });
+    await immich.mergePeople(P1, [other]);
+    await immich.hidePerson(P1);
+    await immich.deletePerson(P1);
+    expect(fake.calls.map((c) => [c.method, new URL(c.url).pathname, c.body])).toEqual([
+      ['POST', '/api/people/merge', { ids: [P1, other] }],
+      ['PUT', `/api/people/${P1}`, { isHidden: true }],
+      ['DELETE', `/api/people/${P1}`, {}],
+    ]);
+  });
+});
+
 describe('memories', () => {
   it('lists today’s memories oldest first, skipping empty ones, and marks one seen', async () => {
     const memory = (

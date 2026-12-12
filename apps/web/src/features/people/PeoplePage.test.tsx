@@ -9,6 +9,16 @@ const signedIn = (options: Parameters<typeof bffHandlers>[0] = {}) =>
 const tiles = () => screen.queryAllByRole('button', { name: /^(Photo|Vidéo), / });
 
 describe('people', () => {
+  it('renames a face by clicking its name in the grid', async () => {
+    const user = userEvent.setup();
+    const calls: [string, unknown][] = [];
+    signedIn({ onMutation: (method, body) => calls.push([method, body]) });
+    renderApp('/people');
+    await user.click(await screen.findByRole('button', { name: 'Renommer Sans nom' }));
+    await user.type(screen.getByRole('textbox', { name: 'Nom de la personne' }), 'Sam{Enter}');
+    await waitFor(() => expect(calls).toEqual([[`PUT /people/${SAM}`, { name: 'Sam' }]]));
+  });
+
   it('lists named people first, then unnamed faces', async () => {
     signedIn();
     renderApp('/people');
@@ -16,8 +26,8 @@ describe('people', () => {
     expect(
       within(list)
         .getAllByRole('link')
-        .map((l) => l.textContent),
-    ).toEqual(['LLéa', 'Sans nom']);
+        .map((l) => l.getAttribute('aria-label')),
+    ).toEqual(['Léa', 'Sans nom']);
   });
 
   it('shows a person’s photos', async () => {

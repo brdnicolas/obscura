@@ -434,11 +434,27 @@ export function bffHandlers({
         HttpResponse.json({ people: peopleList, total: peopleList.length, hidden: 0, hasNextPage: false }),
       ),
     ),
+    http.post('*/api/people/merge', async ({ request }) => {
+      const body = (await request.json()) as { ids: string[] };
+      onMutation?.('POST /people/merge', body);
+      for (const id of body.ids.slice(1)) {
+        const i = peopleList.findIndex((p) => p.id === id);
+        if (i >= 0) peopleList.splice(i, 1);
+      }
+      return HttpResponse.json(body.ids.slice(1).map((id) => ({ id, success: true })));
+    }),
+    http.delete('*/api/people/:id', async ({ params, request }) => {
+      onMutation?.(`DELETE /people/${String(params.id)}`, await request.json());
+      const i = peopleList.findIndex((p) => p.id === params.id);
+      if (i >= 0) peopleList.splice(i, 1);
+      return new HttpResponse(null, { status: 204 });
+    }),
     http.put('*/api/people/:id', async ({ params, request }) => {
-      const body = (await request.json()) as { name: string };
+      const body = (await request.json()) as { name?: string; isHidden?: boolean };
       onMutation?.(`PUT /people/${String(params.id)}`, body);
       const person = peopleList.find((p) => p.id === params.id);
-      if (person) person.name = body.name;
+      if (person && body.name !== undefined) person.name = body.name;
+      if (person && body.isHidden) peopleList.splice(peopleList.indexOf(person), 1);
       return guard(() => HttpResponse.json(person));
     }),
     http.get('*/api/memories', ({ request }) =>

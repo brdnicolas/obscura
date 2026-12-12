@@ -21,3 +21,31 @@ export function useRenamePerson() {
     onSettled: () => client.invalidateQueries({ queryKey: ['people'] }),
   });
 }
+
+/** People change, and so do the photos they are found in. */
+function useRefreshPeople() {
+  const client = useQueryClient();
+  return () => {
+    void client.invalidateQueries({ queryKey: ['people'] });
+    void client.invalidateQueries({ queryKey: ['timeline'] });
+  };
+}
+
+/** Folds `others` into `into`: one person with all their faces. */
+export function useMergePeople() {
+  const refresh = useRefreshPeople();
+  return useMutation({
+    mutationFn: ({ into, others }: { into: string; others: string[] }) => immich.mergePeople(into, others),
+    onSettled: refresh,
+  });
+}
+
+export function useHidePerson() {
+  const refresh = useRefreshPeople();
+  return useMutation({ mutationFn: (id: string) => immich.hidePerson(id), onSettled: refresh });
+}
+
+export function useDeletePerson() {
+  const refresh = useRefreshPeople();
+  return useMutation({ mutationFn: (id: string) => immich.deletePerson(id), onSettled: refresh });
+}
