@@ -85,7 +85,7 @@ sur l'Immich local et une CI verte.
 - [ ] Installation vérifiée sur un vrai iPhone et un Android
 - [x] Playwright sur les parcours principaux (connexion, timeline et visionneuse, corbeille, albums, recherche, import, partage invité ; ordinateur et iPhone, contre un faux Immich)
 - [x] README (installation, configuration, exposition), ARCHITECTURE, DEVELOPMENT, CONTRIBUTING complets
-- [ ] Repo passé public
+- [x] Repo passé public (12/12/2026)
 
 ## Points ouverts
 
