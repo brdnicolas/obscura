@@ -66,7 +66,18 @@ export function useSetFavorite() {
       for (const id of ids)
         client.setQueryData(assetQuery(id).queryKey, (d) => (d ? { ...d, isFavorite: context.previous } : d));
     },
+    // The Favourites page loses (or gains) photos: recount from Immich.
+    onSettled: () => client.invalidateQueries({ queryKey: ['timeline'] }),
   });
+}
+
+/** Drops assets from every loaded grid at once, then recounts from Immich. */
+function removeFromTimeline(client: QueryClient, ids: string[]) {
+  const gone = new Set(ids);
+  client.setQueriesData<TimelineAsset[]>({ queryKey: ['timeline'] }, (assets) =>
+    isAssetList(assets) ? assets.filter((a) => !gone.has(a.id)) : assets,
+  );
+  void client.invalidateQueries({ queryKey: ['timeline'] });
 }
 
 /** Moves to Immich's trash, then refreshes counts and months. */
@@ -74,12 +85,40 @@ export function useTrash() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (ids: string[]) => immich.trashAssets(ids),
-    onSuccess: (_data, ids) => {
-      const gone = new Set(ids);
-      client.setQueriesData<TimelineAsset[]>({ queryKey: ['timeline'] }, (assets) =>
-        isAssetList(assets) ? assets.filter((a) => !gone.has(a.id)) : assets,
-      );
-      void client.invalidateQueries({ queryKey: ['timeline'] });
-    },
+    onSuccess: (_data, ids) => removeFromTimeline(client, ids),
   });
 }
+
+/** From the trash back to the library. */
+export function useRestore() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (ids: string[]) => immich.restoreAssets(ids),
+    onSuccess: (_data, ids) => removeFromTimeline(client, ids),
+  });
+}
+
+/** From the trash, for good: Immich deletes the files. */
+export function useDeleteForever() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (ids: string[]) => immich.deleteAssetsForever(ids),
+    onSuccess: (_data, ids) => removeFromTimeline(client, ids),
+  });
+}
+
+/** The whole trash at once: back to the library, or deleted for good. */
+export function useTrashAll() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (action: 'restore' | 'empty') =>
+      action === 'restore' ? immich.restoreTrash() : immich.emptyTrash(),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['timeline'] }),
+  });
+}
+
+export const trashDaysQuery = queryOptions({
+  queryKey: ['server', 'trashDays'],
+  queryFn: () => immich.getTrashDays(),
+  staleTime: Infinity,
+});

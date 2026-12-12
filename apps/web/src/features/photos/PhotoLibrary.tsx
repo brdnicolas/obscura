@@ -18,7 +18,15 @@ import { useTranslation } from 'react-i18next';
 import { HeaderSearch } from '../search/HeaderSearch';
 import styles from './PhotosPage.module.css';
 import { monthLabel, monthPlaces } from './format';
-import { loadedAssets, monthQuery, monthsQuery, useSetFavorite, useTrash } from './queries';
+import {
+  loadedAssets,
+  monthQuery,
+  monthsQuery,
+  useDeleteForever,
+  useRestore,
+  useSetFavorite,
+  useTrash,
+} from './queries';
 import { PageMenu, type PageMenuProps } from '../../app/PageMenu';
 import { desktopGroup, desktopOnly } from '../../app/responsive';
 import { GridSkeleton } from './GridSkeleton';
@@ -82,6 +90,8 @@ export interface PhotoLibraryProps {
   empty?: ReactNode;
   /** A guest on a shared link: no selection, import, search or account buttons. */
   guest?: GuestAccess;
+  /** The trash: restore or delete for good instead of favourite and trash. */
+  trash?: boolean;
 }
 
 /**
@@ -98,6 +108,7 @@ export function PhotoLibrary({
   before,
   empty,
   guest,
+  trash: inTrash = false,
 }: PhotoLibraryProps) {
   const { t } = useTranslation();
   const months = useQuery(monthsQuery(filter));
@@ -107,6 +118,8 @@ export function PhotoLibrary({
   const client = useQueryClient();
   const favorite = useSetFavorite();
   const trash = useTrash();
+  const deleteForever = useDeleteForever();
+  const restore = useRestore();
 
   const [fit, toggleFit] = useFitGrid();
   const [visibleMonth, setVisibleMonth] = useState<string | undefined>();
@@ -254,7 +267,7 @@ export function PhotoLibrary({
           isSelected={(id) => (selecting ? selected.has(id) : undefined)}
           onTileClick={onTileClick}
           onTileLongPress={(asset) => !guest && toggle(asset.id)}
-          hideFavorites={Boolean(guest)}
+          hideFavorites={Boolean(guest) || inTrash}
         />
       )}
 
@@ -265,9 +278,12 @@ export function PhotoLibrary({
           onClear={clear}
           onFavorite={(isFavorite) => favorite.mutate({ ids: [...selected], isFavorite })}
           onTrash={async () => {
-            await trash.mutateAsync([...selected]);
+            await (inTrash ? deleteForever : trash).mutateAsync([...selected]);
             clear();
           }}
+          {...(inTrash
+            ? { trash: { onRestore: () => restore.mutate([...selected], { onSuccess: clear }) } }
+            : {})}
         />
       )}
 
@@ -278,6 +294,7 @@ export function PhotoLibrary({
             months={months.data}
             filter={filter}
             {...(guest ? { guest } : {})}
+            trash={inTrash}
             onClose={closeViewer}
             onNavigate={(id) =>
               void navigate({ to: '.', search: (prev) => ({ ...prev, asset: id }), replace: true })

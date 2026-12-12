@@ -71,7 +71,9 @@
     "photos": "Photos",
     "people": "People",
     "search": "Search",
-    "memories": "Memories"
+    "memories": "Memories",
+    "favorites": "Favourites",
+    "trash": "Trash"
   },
   "photos": {
     "title": "Photos",
@@ -271,5 +273,28 @@
     "revokeLink": "Revoke link",
     "revoke": "Revoke",
     "keep": "Keep"
+  },
+  "favorites": {
+    "title": "Favourites",
+    "empty": "No favourites yet. Tap a photo’s heart to add it here."
+  },
+  "trash": {
+    "title": "Trash",
+    "restore": "Restore",
+    "restoreAll": "Restore all",
+    "empty": "Empty trash",
+    "deleteForever": "Delete permanently",
+    "deleteTitle_one": "Delete this item permanently?",
+    "deleteTitle_other": "Delete these {{count}} items permanently?",
+    "deleteDescription": "Immich erases the files. This cannot be undone.",
+    "deleteConfirm": "Delete permanently",
+    "emptyTitle_one": "Empty the trash (1 item)?",
+    "emptyTitle_other": "Empty the trash ({{count}} items)?",
+    "restoreAllTitle_one": "Restore 1 item?",
+    "restoreAllTitle_other": "Restore all {{count}} items?",
+    "restoreAllDescription": "They go back to the library, at their date.",
+    "note_one": "Items are deleted permanently after {{count}} day.",
+    "note_other": "Items are deleted permanently after {{count}} days.",
+    "emptyState": "The trash is empty."
   }
 }

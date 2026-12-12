@@ -16,12 +16,21 @@ import {
   cx,
 } from '@obscura/ui';
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ChevronLeft, ChevronRight, Download, Heart, Info, MoreHorizontal, Trash2 } from 'lucide-react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  Heart,
+  Info,
+  MoreHorizontal,
+  RotateCcw,
+  Trash2,
+} from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { immich } from '../../../lib/immich';
 import { dayLabel, placeOf, timeLabel } from '../format';
-import { assetQuery, monthQuery, useSetFavorite, useTrash } from '../queries';
+import { assetQuery, monthQuery, useDeleteForever, useRestore, useSetFavorite, useTrash } from '../queries';
 import { InfoPanel } from './InfoPanel';
 import { Stage } from './Stage';
 import { useMediaQuery } from './useMediaQuery';
@@ -41,6 +50,8 @@ interface ViewerProps {
   onNavigate: (assetId: string) => void;
   /** A guest on a shared link: no favourite or trash, download only if the link allows it. */
   guest?: GuestAccess;
+  /** Browsing the trash: restore, or delete for good, instead of favourite and trash. */
+  trash?: boolean;
 }
 
 export interface GuestAccess {
@@ -58,12 +69,16 @@ export default function Viewer({
   onClose,
   onNavigate,
   guest,
+  trash: inTrash = false,
 }: ViewerProps) {
   const { t, i18n } = useTranslation();
   const client = useQueryClient();
   const details = useQuery(assetQuery(assetId));
   const favorite = useSetFavorite();
-  const trash = useTrash();
+  const toTrash = useTrash();
+  const deleteForever = useDeleteForever();
+  const restore = useRestore();
+  const remove = inTrash ? deleteForever : toTrash;
   const [info, setInfo] = useState(false);
   const [chrome, setChrome] = useState(true);
   const [confirming, setConfirming] = useState(false);
@@ -106,9 +121,10 @@ export default function Viewer({
     link.download = details.data?.fileName ?? '';
     link.click();
   };
-  const moveToTrash = async () => {
+  /** Trash (library) or delete for good (trash), or restore: then on to a neighbour. */
+  const leave = async (action: typeof remove | typeof restore) => {
     const after = next ?? previous;
-    await trash.mutateAsync([assetId]);
+    await action.mutateAsync([assetId]);
     setConfirming(false);
     if (after) onNavigate(after.id);
     else onClose();
@@ -121,7 +137,7 @@ export default function Viewer({
       if (e.key === 'ArrowLeft') go(previous);
       else if (e.key === 'ArrowRight') go(next);
       else if (e.key === 'i') setInfo((v) => !v);
-      else if (e.key === 'f' && !guest) toggleFavorite();
+      else if (e.key === 'f' && !guest && !inTrash) toggleFavorite();
       else if ((e.key === 'Delete' || e.key === 'Backspace') && !guest) setConfirming(true);
       else return;
       e.preventDefault();
@@ -144,6 +160,34 @@ export default function Viewer({
       {guest.allowDownload && (
         <IconButton label={t('viewer.download')} icon={<Download />} onClick={download} />
       )}
+    </>
+  ) : inTrash ? (
+    <>
+      <IconButton
+        label={t('trash.restore')}
+        icon={<RotateCcw />}
+        disabled={restore.isPending}
+        onClick={() => void leave(restore)}
+      />
+      <IconButton
+        label={info ? t('viewer.hideInfo') : t('viewer.info')}
+        icon={<Info />}
+        pressed={info}
+        onClick={() => setInfo((v) => !v)}
+      />
+      <Menu>
+        <MenuTrigger asChild>
+          <IconButton label={t('viewer.more')} icon={<MoreHorizontal />} tooltip={false} />
+        </MenuTrigger>
+        <MenuContent inset={compact ? 4 : 0}>
+          <MenuItem icon={<Download />} onSelect={download}>
+            {t('viewer.download')}
+          </MenuItem>
+          <MenuItem icon={<Trash2 />} destructive onSelect={() => setConfirming(true)}>
+            {t('trash.deleteForever')}
+          </MenuItem>
+        </MenuContent>
+      </Menu>
     </>
   ) : (
     <>
@@ -246,15 +290,15 @@ export default function Viewer({
 
         <Dialog open={confirming} onOpenChange={setConfirming}>
           <DialogContent
-            title={t('viewer.trashTitle')}
-            description={t('selection.trashDescription')}
+            title={inTrash ? t('trash.deleteTitle', { count: 1 }) : t('viewer.trashTitle')}
+            description={inTrash ? t('trash.deleteDescription') : t('selection.trashDescription')}
             actions={
               <>
                 <DialogClose asChild>
                   <Button variant="secondary">{t('selection.cancel')}</Button>
                 </DialogClose>
-                <Button variant="danger" disabled={trash.isPending} onClick={() => void moveToTrash()}>
-                  {t('selection.trashConfirm')}
+                <Button variant="danger" disabled={remove.isPending} onClick={() => void leave(remove)}>
+                  {inTrash ? t('trash.deleteConfirm') : t('selection.trashConfirm')}
                 </Button>
               </>
             }

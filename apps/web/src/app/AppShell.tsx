@@ -1,6 +1,6 @@
 import { Glass, TabBar, TabBarItem, Tooltip, cx } from '@obscura/ui';
 import { Link, Outlet, useNavigate, useRouterState } from '@tanstack/react-router';
-import { Folder, Image, ImageSparkles, LogOut, Search, Upload, Users } from 'lucide-react';
+import { Folder, Heart, Image, ImageSparkles, LogOut, Search, Trash2, Upload, Users } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { SearchContext } from '../features/search/context';
 import { SearchOverlay } from '../features/search/SearchOverlay';
@@ -40,10 +40,11 @@ export function AppShell() {
     { to: '/albums', icon: <Folder />, label: t('nav.albums') },
     { to: '/memories', icon: <ImageSparkles />, label: t('nav.memories') },
     { to: '/people', icon: <Users />, label: t('nav.people') },
+    { to: '/favorites', icon: <Heart />, label: t('nav.favorites') },
   ] as const;
   /** Phone: icons for Photos, Albums and Memories at the bottom left, search filling the rest of the
    * bar (thumb reach); people are one tap away from the search. */
-  const tabs = items.filter((item) => item.to !== '/people');
+  const tabs = items.filter((item) => item.to !== '/people' && item.to !== '/favorites');
   const online = useOnline();
   const signOut = () => logout.mutate(undefined, { onSuccess: () => navigate({ to: '/login' }) });
 
@@ -80,6 +81,16 @@ export function AppShell() {
               })}
             </ul>
             <div className={styles.railEnd}>
+              <Tooltip content={t('nav.trash')} side="right">
+                <Link
+                  to="/trash"
+                  aria-label={t('nav.trash')}
+                  aria-current={pathname === '/trash' ? 'page' : undefined}
+                  className={cx(styles.railItem, pathname === '/trash' && styles.railActive)}
+                >
+                  <Trash2 />
+                </Link>
+              </Tooltip>
               <RailImport />
               <Tooltip content={t('auth.logout')} side="right">
                 <button

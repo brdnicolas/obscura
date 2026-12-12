@@ -39,3 +39,23 @@ test('puts a photo in the trash after confirmation', async ({ page }) => {
   await expect(viewer).toBeHidden();
   await expect(tiles(page)).toHaveCount(4);
 });
+
+test('restores a photo from the trash, back in the library', async ({ page }) => {
+  await tiles(page).first().click();
+  const viewer = page.getByRole('dialog', { name: 'Visionneuse' });
+  await viewer.getByRole('button', { name: 'Plus d’actions' }).click();
+  await page.getByRole('menuitem', { name: 'Mettre à la corbeille' }).click();
+  await page.getByRole('button', { name: 'Mettre à la corbeille' }).click();
+  await expect(page).toHaveURL(/asset=00000000-0000-4000-8000-000000000002/);
+
+  await page.goto('/trash');
+  await expect(page.getByRole('heading', { name: 'Corbeille', level: 1 })).toBeVisible();
+  await expect(tiles(page)).toHaveCount(1);
+  await tiles(page).first().click();
+  await viewer.getByRole('button', { name: 'Restaurer' }).click();
+  await expect(viewer).toBeHidden();
+  await expect(page.getByText('La corbeille est vide.')).toBeVisible();
+
+  await page.goto('/');
+  await expect(tiles(page)).toHaveCount(5);
+});

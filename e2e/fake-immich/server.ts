@@ -295,11 +295,20 @@ async function handleOwner(req: IncomingMessage, res: ServerResponse, url: URL) 
 
   if (route === 'GET /server/version') return send(res, 200, { major: 3, minor: 4, patch: 2 });
 
-  if (route === 'GET /timeline/buckets') {
+  /** The timeline's filters: person, favourite, and the trash (which alone lists trashed assets). */
+  const inTimeline = (a: Asset) => {
     const person = q.get('personId');
+    const favorite = q.get('isFavorite');
+    if (person && !a.people.includes(person)) return false;
+    if (favorite !== null && a.isFavorite !== (favorite === 'true')) return false;
+    return a.isTrashed === (q.get('isTrashed') === 'true');
+  };
+
+  if (route === 'GET /server/config') return send(res, 200, { trashDays: 30 });
+
+  if (route === 'GET /timeline/buckets') {
     const counts = new Map<string, number>();
-    for (const a of live().filter((x) => !person || x.people.includes(person)))
-      counts.set(monthOf(a), (counts.get(monthOf(a)) ?? 0) + 1);
+    for (const a of assets.filter(inTimeline)) counts.set(monthOf(a), (counts.get(monthOf(a)) ?? 0) + 1);
     return send(
       res,
       200,
@@ -309,10 +318,9 @@ async function handleOwner(req: IncomingMessage, res: ServerResponse, url: URL) 
     );
   }
   if (route === 'GET /timeline/bucket') {
-    const person = q.get('personId');
-    const list = live()
+    const list = assets
       .filter((a) => monthOf(a) === q.get('timeBucket'))
-      .filter((a) => !person || a.people.includes(person))
+      .filter(inTimeline)
       .sort((a, b) => b.takenAt.localeCompare(a.takenAt));
     return send(res, 200, bucketDto(list));
   }
@@ -331,9 +339,25 @@ async function handleOwner(req: IncomingMessage, res: ServerResponse, url: URL) 
     return send(res, 204);
   }
   if (route === 'DELETE /assets') {
-    const body = (await readJson(req)) as { ids: string[] };
-    for (const a of assets) if (body.ids.includes(a.id)) a.isTrashed = true;
+    const body = (await readJson(req)) as { ids: string[]; force?: boolean };
+    if (body.force) {
+      // Deleting for good only ever happens from the trash.
+      if (assets.some((a) => body.ids.includes(a.id) && !a.isTrashed))
+        return send(res, 500, { message: 'fake: force-deleting an asset outside the trash' });
+      assets = assets.filter((a) => !body.ids.includes(a.id));
+    } else for (const a of assets) if (body.ids.includes(a.id)) a.isTrashed = true;
     return send(res, 204);
+  }
+  if (route === 'POST /trash/restore/assets') {
+    const body = (await readJson(req)) as { ids: string[] };
+    for (const a of assets) if (body.ids.includes(a.id)) a.isTrashed = false;
+    return send(res, 200, { count: body.ids.length });
+  }
+  if (route === 'POST /trash/restore' || route === 'POST /trash/empty') {
+    const trashed = assets.filter((a) => a.isTrashed);
+    if (route === 'POST /trash/restore') for (const a of trashed) a.isTrashed = false;
+    else assets = assets.filter((a) => !a.isTrashed);
+    return send(res, 200, { count: trashed.length });
   }
   if (route === 'POST /assets/bulk-upload-check') {
     const body = (await readJson(req)) as { assets: { id: string; checksum: string }[] };

@@ -79,6 +79,25 @@ const peopleRoute = createRoute({
   component: lazyRouteComponent(() => import('../features/people/PeoplePage'), 'PeoplePage'),
 });
 
+/** `?asset=<id>` opens the viewer over the grid. */
+const assetSearch = (search: Record<string, unknown>): { asset?: string } => ({
+  ...(typeof search.asset === 'string' && search.asset ? { asset: search.asset } : {}),
+});
+
+const favoritesRoute = createRoute({
+  getParentRoute: () => ownerRoute,
+  path: '/favorites',
+  validateSearch: assetSearch,
+  component: lazyRouteComponent(() => import('../features/favorites/FavoritesPage'), 'FavoritesPage'),
+});
+
+const trashRoute = createRoute({
+  getParentRoute: () => ownerRoute,
+  path: '/trash',
+  validateSearch: assetSearch,
+  component: lazyRouteComponent(() => import('../features/trash/TrashPage'), 'TrashPage'),
+});
+
 /** Design-system docs. Open in development; owner-only in production. */
 /** A shared link, for guests: no session, its own data through /guest-api (ADR 0012). */
 const guestRoute = createRoute({
@@ -121,7 +140,7 @@ export const routeTree = rootRoute.addChildren([
   guestRoute,
   loginRoute,
   designRoute.addChildren([designCoverRoute, designDocRoute]),
-  ownerRoute.addChildren([photosRoute, albumsRoute, memoriesRoute, peopleRoute]),
+  ownerRoute.addChildren([photosRoute, albumsRoute, memoriesRoute, peopleRoute, favoritesRoute, trashRoute]),
 ]);
 
 export function createAppRouter(queryClient: QueryClient) {

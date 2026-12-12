@@ -53,6 +53,10 @@ pnpm workspaces + Turborepo, TypeScript 6 strict. See `docs/ARCHITECTURE.md` and
   Immich can search (people, places, albums, dates, cameras, tags, types, OCR text, file name; pure
   `criteria.ts`); a picked suggestion becomes a token (`Criterion`) mapped to `TimelineFilter`. People
   (`src/features/people/`): `/people`, `?id=` = their photos (timeline `personId`), the title names the face.
+- Favourites (`/favorites`) and Trash (`/trash`, `features/trash/`) are `PhotoLibrary` with `isFavorite` /
+  `isTrashed` filters; `trash` swaps favourite/trash for restore / delete for good (selection bar and viewer),
+  and the header restores all or empties the trash after confirmation. Phones reach them from the "…" menu.
+  Immich's locked folder is not reachable: it needs a user session elevated with a PIN, which API keys cannot get.
 - Sharing: owner side `albums/ShareDialog.tsx` (folder menu, only when the folder is an album). Guests:
   `/s/$key` (`features/guest/`) + BFF `routes/guest.ts` (`/guest-api/:key/*`, whitelist, never the API
   key, ADR 0012). The guest page swaps `lib/immich.ts`'s live `immich` binding and has its own QueryClient;

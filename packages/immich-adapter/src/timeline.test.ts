@@ -194,6 +194,31 @@ describe('assets', () => {
     ]);
   });
 
+  it('reads the trash, restores, deletes for good and empties it', async () => {
+    const { immich, calls } = client({
+      'GET /api/timeline/buckets': { body: [{ timeBucket: '2024-04-01', count: 2 }] },
+      'POST /api/trash/restore/assets': { body: { count: 1 } },
+      'POST /api/trash/restore': { body: { count: 3 } },
+      'DELETE /api/assets': { status: 204, body: null },
+      'POST /api/trash/empty': { body: { count: 2 } },
+      'GET /api/server/config': { body: { trashDays: 30 } },
+    });
+    expect(await immich.listTimelineMonths({ isTrashed: true })).toEqual([{ month: '2024-04-01', count: 2 }]);
+    expect(new URL(calls[0]!.url).searchParams.get('isTrashed')).toBe('true');
+    await immich.restoreAssets(['p1']);
+    expect(await immich.restoreTrash()).toBe(3);
+    await immich.deleteAssetsForever(['p2']);
+    expect(await immich.emptyTrash()).toBe(2);
+    expect(await immich.getTrashDays()).toBe(30);
+    expect(calls.slice(1).map((c) => [c.method, new URL(c.url).pathname, c.body])).toEqual([
+      ['POST', '/api/trash/restore/assets', { ids: ['p1'] }],
+      ['POST', '/api/trash/restore', undefined],
+      ['DELETE', '/api/assets', { ids: ['p2'], force: true }],
+      ['POST', '/api/trash/empty', undefined],
+      ['GET', '/api/server/config', undefined],
+    ]);
+  });
+
   it('builds media URLs on the client base URL', () => {
     const immich = createImmichClient({ baseUrl: '/api' });
     expect(immich.assetOriginalUrl('a/b')).toBe('/api/assets/a%2Fb/original');

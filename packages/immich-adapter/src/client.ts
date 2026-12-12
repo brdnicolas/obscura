@@ -5,6 +5,10 @@ import {
   createAlbum,
   deleteAlbum,
   deleteAssets,
+  emptyTrash,
+  getServerConfig,
+  restoreAssets,
+  restoreTrash,
   getAllAlbums,
   addAssetsToAlbum,
   checkBulkUpload,
@@ -138,7 +142,7 @@ export function createImmichClient(options: ImmichClientOptions) {
   /** Filters the timeline buckets cannot answer: read through search instead. */
   function needsSearch(filter: TimelineFilter): boolean {
     // Favourite, album and person are bucket parameters; anything else needs search.
-    const bucketFields = new Set(['isFavorite', 'albumId', 'personId']);
+    const bucketFields = new Set(['isFavorite', 'isTrashed', 'albumId', 'personId']);
     return Object.entries(filter).some(([key, value]) => !bucketFields.has(key) && value !== undefined);
   }
 
@@ -328,6 +332,31 @@ export function createImmichClient(options: ImmichClientOptions) {
       await change(() => deleteAssets({ assetBulkDeleteDto: { ids, force: false } }, requestOpts()));
     },
 
+    /** Puts trashed assets back in the library. */
+    async restoreAssets(ids: string[]): Promise<void> {
+      await change(() => restoreAssets({ bulkIdsDto: { ids } }, requestOpts()));
+    },
+
+    /** Puts everything in the trash back in the library; returns how many. */
+    async restoreTrash(): Promise<number> {
+      return (await change(() => restoreTrash(requestOpts()))).count;
+    },
+
+    /** Deletes assets for good (from the trash): Immich removes the files. */
+    async deleteAssetsForever(ids: string[]): Promise<void> {
+      await change(() => deleteAssets({ assetBulkDeleteDto: { ids, force: true } }, requestOpts()));
+    },
+
+    /** Deletes everything in the trash for good; returns how many. */
+    async emptyTrash(): Promise<number> {
+      return (await change(() => emptyTrash(requestOpts()))).count;
+    },
+
+    /** Days an asset stays in the trash before Immich deletes it. */
+    async getTrashDays(): Promise<number> {
+      return (await call(() => getServerConfig(requestOpts()))).trashDays;
+    },
+
     /** URL of an asset image, served through the same base URL (the BFF proxy in the browser). */
     assetThumbnailUrl(assetId: string, size: ThumbnailSize = 'thumbnail'): string {
       return `${baseUrl}/assets/${encodeURIComponent(assetId)}/thumbnail?size=${size}`;
@@ -479,6 +508,7 @@ function timelineQuery(filter: TimelineFilter) {
     visibility: AssetVisibility.Timeline,
     order: AssetOrder.Desc,
     ...(filter.isFavorite !== undefined ? { isFavorite: filter.isFavorite } : {}),
+    ...(filter.isTrashed ? { isTrashed: true } : {}),
     ...(filter.albumId ? { albumId: filter.albumId } : {}),
     ...(filter.personId ? { personId: filter.personId } : {}),
   };

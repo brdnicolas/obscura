@@ -71,7 +71,9 @@
     "photos": "Photos",
     "people": "Personnes",
     "search": "Rechercher",
-    "memories": "Souvenirs"
+    "memories": "Souvenirs",
+    "favorites": "Favoris",
+    "trash": "Corbeille"
   },
   "photos": {
     "title": "Photos",
@@ -271,5 +273,28 @@
     "revokeLink": "Révoquer le lien",
     "revoke": "Révoquer",
     "keep": "Garder"
+  },
+  "favorites": {
+    "title": "Favoris",
+    "empty": "Aucun favori pour l’instant. Touchez le cœur d’une photo pour l’ajouter ici."
+  },
+  "trash": {
+    "title": "Corbeille",
+    "restore": "Restaurer",
+    "restoreAll": "Tout restaurer",
+    "empty": "Vider la corbeille",
+    "deleteForever": "Supprimer définitivement",
+    "deleteTitle_one": "Supprimer définitivement cet élément ?",
+    "deleteTitle_other": "Supprimer définitivement ces {{count}} éléments ?",
+    "deleteDescription": "Immich efface les fichiers. Cette action est irréversible.",
+    "deleteConfirm": "Supprimer définitivement",
+    "emptyTitle_one": "Vider la corbeille (1 élément) ?",
+    "emptyTitle_other": "Vider la corbeille ({{count}} éléments) ?",
+    "restoreAllTitle_one": "Restaurer 1 élément ?",
+    "restoreAllTitle_other": "Restaurer les {{count}} éléments ?",
+    "restoreAllDescription": "Ils retournent dans la photothèque, à leur date.",
+    "note_one": "Les éléments sont supprimés définitivement après {{count}} jour.",
+    "note_other": "Les éléments sont supprimés définitivement après {{count}} jours.",
+    "emptyState": "La corbeille est vide."
   }
 }

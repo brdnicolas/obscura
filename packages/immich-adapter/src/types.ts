@@ -29,6 +29,8 @@ export type AssetKind = 'image' | 'video';
 /** Narrows the timeline. Omitted fields mean "everything". */
 export interface TimelineFilter {
   isFavorite?: boolean;
+  /** The trash instead of the library. */
+  isTrashed?: boolean;
   albumId?: string;
   /**
    * Assets in any of these albums, each once (a folder and its sub-albums). Read through search,

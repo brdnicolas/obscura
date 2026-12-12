@@ -37,11 +37,22 @@ interface FakeAsset {
   takenAt: string;
   city?: string;
   isFavorite?: boolean;
+  /** In the trash: only the trash's timeline lists it. */
+  isTrashed?: boolean;
   isImage?: boolean;
   duration?: number;
   people?: string[];
   /** Words a natural-language search finds this asset with. */
   caption?: string;
+}
+
+/** The timeline's own filters: person, favourite, and the trash (only it lists trashed assets). */
+function inTimeline(a: FakeAsset, params: URLSearchParams) {
+  const person = params.get('personId');
+  const favorite = params.get('isFavorite');
+  if (person && !a.people?.includes(person)) return false;
+  if (favorite !== null && (a.isFavorite ?? false) !== (favorite === 'true')) return false;
+  return (a.isTrashed ?? false) === (params.get('isTrashed') === 'true');
 }
 
 function asset(id: string, takenAt: string, extra: Omit<FakeAsset, 'id' | 'takenAt'>): FakeAsset {
@@ -62,7 +73,7 @@ function bucketDto(assets: readonly FakeAsset[]) {
     country: assets.map((a) => (a.city ? 'Japan' : null)),
     livePhotoVideoId: assets.map(() => null),
     createdAt: assets.map((a) => a.takenAt),
-    isTrashed: assets.map(() => false),
+    isTrashed: assets.map((a) => a.isTrashed ?? false),
     ownerId: assets.map(() => 'owner'),
     projectionType: assets.map(() => null),
     visibility: assets.map(() => 'timeline'),
@@ -257,12 +268,12 @@ export function bffHandlers({
     }),
     http.get('*/api/timeline/buckets', ({ request }) =>
       guard(() => {
-        const person = new URL(request.url).searchParams.get('personId');
+        const params = new URL(request.url).searchParams;
         return HttpResponse.json(
           Object.entries(library)
             .map(([month, assets]) => ({
               timeBucket: month,
-              count: assets.filter((a) => !person || a.people?.includes(person)).length,
+              count: assets.filter((a) => inTimeline(a, params)).length,
             }))
             .filter((b) => b.count > 0),
         );
@@ -271,13 +282,23 @@ export function bffHandlers({
     http.get('*/api/timeline/bucket', ({ request }) =>
       guard(() => {
         const params = new URL(request.url).searchParams;
-        const person = params.get('personId');
-        const assets = (library[params.get('timeBucket') ?? ''] ?? []).filter(
-          (a) => !person || a.people?.includes(person),
-        );
+        const assets = (library[params.get('timeBucket') ?? ''] ?? []).filter((a) => inTimeline(a, params));
         return HttpResponse.json(bucketDto(assets));
       }),
     ),
+    http.get('*/api/server/config', () => guard(() => HttpResponse.json({ trashDays: 30 }))),
+    http.post('*/api/trash/restore/assets', async ({ request }) => {
+      onMutation?.('POST /trash/restore/assets', await request.json());
+      return HttpResponse.json({ count: 1 });
+    }),
+    http.post('*/api/trash/restore', () => {
+      onMutation?.('POST /trash/restore', undefined);
+      return HttpResponse.json({ count: 1 });
+    }),
+    http.post('*/api/trash/empty', () => {
+      onMutation?.('POST /trash/empty', undefined);
+      return HttpResponse.json({ count: 1 });
+    }),
     http.get('*/api/assets/:id', ({ params }) =>
       guard(() => {
         const found = all.find((a) => a.id === params.id);
