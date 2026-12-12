@@ -40,6 +40,15 @@ starts with another one, but logs a warning: upgrade Immich only once Obscura su
 
 ## Install with Docker
 
+**Windows with Docker Desktop**: one PowerShell command downloads, builds, asks for the Immich address,
+an API key and a password, and starts Obscura on http://localhost:3500 (run it again to update):
+
+```powershell
+irm https://raw.githubusercontent.com/brdnicolas/obscura/main/scripts/install-windows.ps1 | iex
+```
+
+**Elsewhere**, step by step:
+
 Obscura runs next to Immich, on the same Docker network, and reaches it as `http://immich-server:2283`.
 
 1. **Build the image** from a clone of this repository:
