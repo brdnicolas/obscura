@@ -8,8 +8,8 @@
 services:
   obscura:
     container_name: obscura
-    image: ghcr.io/brdnicolas/obscura:latest
-    # Or build from source: build: { context: ../, dockerfile: docker/Dockerfile }
+    # Built from source: docker build -f docker/Dockerfile -t obscura . (no published image yet)
+    image: obscura
     environment:
       IMMICH_URL: http://immich-server:2283
       IMMICH_API_KEY: ${OBSCURA_IMMICH_API_KEY}

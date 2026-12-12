@@ -66,6 +66,12 @@ one origin, as in production.
 pnpm dev:obscura          # builds docker/Dockerfile and runs it next to the dev Immich on http://localhost:3300
 ```
 
+### The design system
+
+http://localhost:5173/design documents the design system: foundations (colours, type, spacing,
+glass, motion), every `packages/ui` component with live demos, and patterns. A new ui component gets
+its page there (`features/design/registry.ts`).
+
 ## Quality
 
 ```sh
@@ -74,3 +80,26 @@ pnpm test:coverage        # immich-adapter must stay at 90%+
 pnpm format               # Prettier; a pre-commit hook runs lint-staged
 pnpm changeset            # describe a user-facing change
 ```
+
+### End-to-end tests
+
+```sh
+pnpm exec playwright install chromium webkit   # once
+pnpm build && pnpm e2e                         # desktop Chrome + iPhone WebKit
+```
+
+They need no Immich: Playwright starts a fake one (`e2e/fake-immich/server.ts`, port 2399) and the
+real BFF serving the build (port 3480). Each test resets the fake library. When the app starts
+calling a new Immich endpoint, add it to the fake: it logs `not implemented` and answers 404.
+Failures leave a trace and a screenshot in `e2e/test-results/`
+(`pnpm exec playwright show-trace <trace.zip>`).
+
+## Immich settings worth knowing
+
+- **Smart search in French**: Immich's default model (`ViT-B-32__openai`) only understands English.
+  Set Administration › Settings › Machine Learning › Smart search to a multilingual model such as
+  `nllb-clip-base-siglip__v1`, then rerun the Smart Search job on all assets.
+- **Faces**: Immich creates a person only after seeing a face on at least 3 photos (`minFaces`). The
+  sample library has one photo per stranger, so the People page stays empty unless you lower it.
+- **Testing on an iPhone**: use the iOS Simulator on `http://127.0.0.1:<port>` (Safari refuses
+  `Secure` cookies on `localhost`), and a new port to skip an old service worker.
