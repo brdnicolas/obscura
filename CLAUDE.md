@@ -61,6 +61,10 @@ pnpm workspaces + Turborepo, TypeScript 6 strict. See `docs/ARCHITECTURE.md` and
   menu around the grid, the photo comes from `data-asset-id`; on a selected photo it acts on the whole selection),
   album tiles, and faces (`people/PersonContextMenu.tsx`: rename, merge via `/people/merge` with a search, hide,
   delete). A face's name in the grid renames it on click. Unselecting the last photo leaves selection mode.
+  "Ajouter à un album…" (photo menu) opens `albums/AddToAlbumDialog.tsx` (searchable, `lib/fold.ts` matching).
+- Album folders: "+" (new sub-album) after "Sélect." through `PhotoLibrary`'s `trailing`, and no fill/fit
+  button (`hideFitButton`). In search, a single picked album shows "Ouvrir l'album" left of esc.
+- Import panel: while sending it lists only files still on their way plus failures (`panelRows`, pure).
 - Shortcut labels: `lib/platform.ts` `shortcutLabel('K')` gives ⌘K on Apple devices, Ctrl K elsewhere.
 - Sharing: owner side `albums/ShareDialog.tsx` (folder menu, only when the folder is an album). Guests:
   `/s/$key` (`features/guest/`) + BFF `routes/guest.ts` (`/guest-api/:key/*`, whitelist, never the API

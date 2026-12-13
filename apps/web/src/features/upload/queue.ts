@@ -44,6 +44,25 @@ export interface UploadDeps {
 const FINISHED: UploadStatus[] = ['done', 'duplicate', 'unsupported', 'failed'];
 export const isFinished = (item: UploadItem) => FINISHED.includes(item.status);
 
+const ROW_ORDER: Record<UploadStatus, number> = {
+  failed: 0,
+  unsupported: 1,
+  duplicate: 2,
+  waiting: 3,
+  hashing: 3,
+  uploading: 3,
+  done: 4,
+};
+
+/**
+ * The files the import panel lists. While sending: only those still on their way, plus failures
+ * (they need a retry); the header counts the rest. Once settled: all of them, problems first.
+ */
+export function panelRows(items: readonly UploadItem[]): UploadItem[] {
+  if (items.every(isFinished)) return [...items].sort((a, b) => ROW_ORDER[a.status] - ROW_ORDER[b.status]);
+  return items.filter((i) => !isFinished(i) || i.status === 'failed');
+}
+
 /**
  * Sends files to Immich a few at a time: hash → ask Immich if it already has it → send with
  * progress → add to the target album. Network failures are retried with a growing pause; a file

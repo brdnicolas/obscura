@@ -191,7 +191,9 @@
       "type": "Type",
       "text": "Text in photos",
       "file": "File name"
-    }
+    },
+    "openAlbum": "Open album",
+    "openAlbumNamed": "Open album {{name}}"
   },
   "upload": {
     "open": "Import photos",
@@ -319,5 +321,13 @@
     "openAlbum": "Open",
     "mergeSearch": "Search people",
     "mergeNone": "No one matches."
+  },
+  "addToAlbum": {
+    "menu": "Add to album…",
+    "title_one": "Add to album",
+    "title_other": "Add {{count}} items to an album",
+    "search": "Search albums",
+    "none": "No album matches.",
+    "confirm": "Add"
   }
 }

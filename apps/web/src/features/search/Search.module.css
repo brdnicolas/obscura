@@ -283,3 +283,26 @@
     display: none;
   }
 }
+
+/* "Ouvrir l'album", left of esc, once a single album is picked. */
+.openAlbum {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  height: 32px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--fill-control);
+  color: var(--text-primary);
+  font: var(--weight-medium) var(--text-footnote) var(--font-sans);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.openAlbum:hover {
+  background: var(--fill-hover);
+}
+.openAlbum :global(svg) {
+  width: 14px;
+  height: 14px;
+}

@@ -204,6 +204,16 @@ function AlbumFolder({ albums, segments }: { albums: Album[]; segments: string[]
             <MenuContent onCloseAutoFocus={closeFocus}>{folderItems}</MenuContent>
           </Menu>
         }
+        hideFitButton
+        trailing={
+          <IconButton
+            variant="filled"
+            size="sm"
+            label={t('albums.newSubAlbum')}
+            icon={<Plus />}
+            onClick={() => setCreating(true)}
+          />
+        }
         before={
           <>
             {(node.children.length > 0 || creating) && (

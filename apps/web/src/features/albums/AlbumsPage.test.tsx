@@ -77,6 +77,15 @@ describe('album tree', () => {
     await waitFor(() => expect(router.state.location.search).toMatchObject({ path: 'Famille/Noël 2025' }));
   });
 
+  it('creates a sub-album from the + after Sélect., with no fill/fit button', async () => {
+    const user = userEvent.setup();
+    signedIn();
+    renderApp('/albums?path=Famille');
+    await user.click(await screen.findByRole('button', { name: 'Nouveau sous-album' }));
+    expect(await screen.findByRole('textbox', { name: 'Nouveau sous-album' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Remplir les cases|Adapter les cases/ })).toBeNull();
+  });
+
   it('takes the new tile away on Escape or when left empty', async () => {
     const user = userEvent.setup();
     signedIn();

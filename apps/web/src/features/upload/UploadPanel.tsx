@@ -3,7 +3,7 @@ import { Ban, Check, ChevronDown, ChevronUp, CopyCheck, ImageOff, RotateCw, X } 
 import { useEffect, useMemo, useState } from 'react';
 import { immich } from '../../lib/immich';
 import { useTranslation } from 'react-i18next';
-import { isFinished, type UploadItem, type UploadQueue } from './queue';
+import { isFinished, panelRows, type UploadItem, type UploadQueue } from './queue';
 import styles from './Upload.module.css';
 
 /** Floating glass card with the imports: overall progress, then one line per file. */
@@ -39,8 +39,7 @@ export function UploadPanel({ queue, items }: { queue: UploadQueue; items: Uploa
       ['done', count('done'), t('upload.imported', { count: count('done') })],
     ] as const
   ).filter(([, n]) => n > 0);
-  // Problems first once everything is settled; while sending, keep the order files were added in.
-  const rows = done ? [...items].sort((a, b) => ORDER[a.status] - ORDER[b.status]) : items;
+  const rows = panelRows(items);
 
   const status = (item: UploadItem) => {
     switch (item.status) {
@@ -174,16 +173,6 @@ function Preview({ item, file }: { item: UploadItem; file: File | undefined }) {
     </span>
   );
 }
-
-const ORDER: Record<UploadItem['status'], number> = {
-  failed: 0,
-  unsupported: 1,
-  duplicate: 2,
-  done: 3,
-  uploading: 4,
-  hashing: 5,
-  waiting: 6,
-};
 
 /** Outcome at a glance: white check sent, grey "copy" already there, red for problems. */
 function Badge({ status }: { status: UploadItem['status'] }) {

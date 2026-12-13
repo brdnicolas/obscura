@@ -17,6 +17,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { EyeOff, Images, Merge, Pencil, Trash2 } from 'lucide-react';
 import { useId, useState, type FormEvent, type ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
+import { fold } from '../../lib/fold';
 import { immich } from '../../lib/immich';
 import styles from './People.module.css';
 import { useDeletePerson, useHidePerson, useMergePeople, useRenamePerson } from './queries';
@@ -225,12 +226,4 @@ function DeletePersonDialog({
       />
     </Dialog>
   );
-}
-
-/** Case- and accent-insensitive: "lea" finds "Léa". */
-function fold(text: string) {
-  return text
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase();
 }

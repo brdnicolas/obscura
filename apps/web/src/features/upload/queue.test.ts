@@ -1,6 +1,6 @@
 import type { UploadCheck } from '@obscura/immich-adapter';
 import { describe, expect, it, vi } from 'vitest';
-import { UploadError, createUploadQueue, type UploadDeps } from './queue';
+import { UploadError, createUploadQueue, panelRows, type UploadDeps, type UploadItem } from './queue';
 
 const file = (name: string) => new File([name], name, { type: 'image/jpeg' });
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -147,5 +147,29 @@ describe('upload queue', () => {
     done.clear();
     expect(done.getSnapshot()).toEqual([]);
     done.retry('nope');
+  });
+});
+
+describe('panelRows', () => {
+  const item = (id: string, status: UploadItem['status']): UploadItem => ({
+    id,
+    name: id,
+    size: 1,
+    status,
+    progress: 0,
+  });
+  it('lists only the files still on their way (and failures) while sending', () => {
+    const items = [
+      item('a', 'done'),
+      item('b', 'uploading'),
+      item('c', 'duplicate'),
+      item('d', 'failed'),
+      item('e', 'waiting'),
+    ];
+    expect(panelRows(items).map((i) => i.id)).toEqual(['b', 'd', 'e']);
+  });
+  it('lists every file, problems first, once settled', () => {
+    const items = [item('a', 'done'), item('c', 'duplicate'), item('d', 'failed')];
+    expect(panelRows(items).map((i) => i.id)).toEqual(['d', 'c', 'a']);
   });
 });

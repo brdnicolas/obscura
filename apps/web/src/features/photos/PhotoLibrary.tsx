@@ -83,6 +83,10 @@ export interface PhotoLibraryProps {
   eyebrow?: ReactNode;
   /** Extra header buttons, before Sélectionner (computers; phones use `menuItems`). */
   actions?: ReactNode;
+  /** Computer: buttons after "Sélect." (e.g. an album's "+"). */
+  trailing?: ReactNode;
+  /** Hides the computer's fill/fit button (the phone "…" menu keeps it). */
+  hideFitButton?: boolean;
   /** The page's own items in the phone "…" menu (the same actions as `actions`). */
   menuItems?: ReactNode;
   onMenuCloseAutoFocus?: PageMenuProps['onCloseAutoFocus'];
@@ -105,6 +109,8 @@ export function PhotoLibrary({
   title,
   eyebrow,
   actions,
+  trailing,
+  hideFitButton = false,
   menuItems,
   onMenuCloseAutoFocus,
   before,
@@ -223,7 +229,7 @@ export function PhotoLibrary({
               )}
             </PageMenu>
           )}
-          {total > 0 && (
+          {total > 0 && !hideFitButton && (
             <IconButton
               className={guest ? undefined : desktopOnly}
               variant="filled"
@@ -243,7 +249,7 @@ export function PhotoLibrary({
               {selecting ? t('photos.done') : t('photos.selectShort')}
             </Button>
           )}
-          {!guest && <></>}
+          {!guest && trailing && <span className={desktopGroup}>{trailing}</span>}
         </div>
       </header>
 

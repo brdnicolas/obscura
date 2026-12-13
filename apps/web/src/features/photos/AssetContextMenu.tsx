@@ -11,10 +11,11 @@ import {
   DialogContent,
 } from '@obscura/ui';
 import { useQueryClient } from '@tanstack/react-query';
-import { CircleCheck, Download, Expand, Heart, HeartOff, RotateCcw, Trash2 } from 'lucide-react';
+import { CircleCheck, Download, Expand, FolderPlus, Heart, HeartOff, RotateCcw, Trash2 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { immich } from '../../lib/immich';
+import { AddToAlbumDialog } from '../albums/AddToAlbumDialog';
 import { useMediaQuery } from './viewer/useMediaQuery';
 import { loadedAssets, useDeleteForever, useRestore, useSetFavorite, useTrash } from './queries';
 
@@ -58,6 +59,7 @@ export function AssetContextMenu({
   const deleteForever = useDeleteForever();
   const [target, setTarget] = useState<TimelineAsset | null>(null);
   const [confirming, setConfirming] = useState(false);
+  const [adding, setAdding] = useState(false);
 
   // A right-click on a selected photo acts on the whole selection.
   const ids = target ? (selected.has(target.id) ? [...selected] : [target.id]) : [];
@@ -114,6 +116,9 @@ export function AssetContextMenu({
                 >
                   {allFavorite ? t('viewer.unfavorite') : t('viewer.favorite')}
                 </ContextMenuItem>
+                <ContextMenuItem icon={<FolderPlus />} onSelect={() => setAdding(true)}>
+                  {t('addToAlbum.menu')}
+                </ContextMenuItem>
                 {count === 1 && (
                   <ContextMenuItem icon={<Download />} onSelect={() => download(target.id)}>
                     {t('viewer.download')}
@@ -133,6 +138,7 @@ export function AssetContextMenu({
         )}
       </ContextMenu>
 
+      {adding && <AddToAlbumDialog ids={ids} onClose={() => setAdding(false)} />}
       <Dialog open={confirming} onOpenChange={setConfirming}>
         <DialogContent
           title={trash ? t('trash.deleteTitle', { count }) : t('selection.trashTitle', { count })}

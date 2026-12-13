@@ -17,6 +17,7 @@ import { queryOptions, useQueries, useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import {
   Aperture,
+  ArrowRight,
   Calendar,
   Camera,
   CirclePlay,
@@ -141,6 +142,8 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
   // Types and the place live in the filter row under the field; everything else is a token in it.
   const inRow = (c: Criterion) => c.kind === 'type' || c.kind === 'place';
   const tokens = criteria.filter((c) => !inRow(c));
+  const pickedAlbums = criteria.filter((c): c is Extract<Criterion, { kind: 'album' }> => c.kind === 'album');
+  const album = pickedAlbums.length === 1 ? pickedAlbums[0] : undefined;
   const place = criteria.find((c): c is Extract<Criterion, { kind: 'place' }> => c.kind === 'place');
 
   const typeLabel = (value: Extract<Criterion, { kind: 'type' }>['value']) => t(`search.type.${value}`);
@@ -259,6 +262,19 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
             }}
           />
         </div>
+        {/* One album picked: a way into it, not just its photos here. */}
+        {album && (
+          <Link
+            to="/albums"
+            search={{ path: album.label }}
+            className={styles.openAlbum}
+            aria-label={t('search.openAlbumNamed', { name: album.label })}
+            onClick={onClose}
+          >
+            {t('search.openAlbum')}
+            <ArrowRight aria-hidden />
+          </Link>
+        )}
         {/* "esc" with a keyboard, "Annuler" on a touch screen (as on iOS). */}
         <button type="button" className={styles.close} aria-label={t('search.close')} onClick={onClose}>
           <span className={styles.esc}>esc</span>

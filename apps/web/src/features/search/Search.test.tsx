@@ -114,6 +114,23 @@ describe('search overlay', () => {
     expect(screen.getByRole('button', { name: 'Lieu' })).toBeInTheDocument();
   });
 
+  it('offers a way into a picked album, left of esc', async () => {
+    const user = userEvent.setup();
+    signedIn();
+    const { router } = renderApp('/');
+    await screen.findByRole('heading', { name: 'Photos', level: 1 });
+    await user.keyboard('{Meta>}k{/Meta}');
+    await palette();
+    expect(screen.queryByRole('link', { name: /Ouvrir l’album/ })).toBeNull();
+    await user.type(screen.getByRole('combobox'), 'famil');
+    const list = await screen.findByRole('listbox', { name: 'Suggestions' });
+    await user.click(within(list).getByRole('option', { name: /Famille/ }));
+    await user.click(await screen.findByRole('link', { name: 'Ouvrir l’album Famille' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/albums'));
+    expect(router.state.location.search).toMatchObject({ path: 'Famille' });
+    expect(screen.queryByRole('combobox')).toBeNull();
+  });
+
   it('keeps types in the filter row and removes the last token with Backspace', async () => {
     const user = userEvent.setup();
     signedIn();

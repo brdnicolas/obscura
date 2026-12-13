@@ -35,3 +35,18 @@ test('right-click on a face merges it into someone', async ({ page }) => {
   await dialog.getByRole('button', { name: 'Fusionner' }).click();
   await expect(faces).toHaveCount(1);
 });
+
+test('right-click adds a photo to an album found by search', async ({ page }) => {
+  await tiles(page).first().click({ button: 'right' });
+  await page.getByRole('menuitem', { name: 'Ajouter à un album…' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('searchbox', { name: 'Rechercher un album' }).fill('fam');
+  await dialog
+    .getByRole('option')
+    .getByRole('button', { name: /Famille/ })
+    .click();
+  await dialog.getByRole('button', { name: 'Ajouter', exact: true }).click();
+  await expect(dialog).toBeHidden();
+  await page.goto('/albums?path=Famille');
+  await expect(tiles(page)).toHaveCount(3);
+});

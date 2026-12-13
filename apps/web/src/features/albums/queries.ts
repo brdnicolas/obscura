@@ -66,3 +66,15 @@ export function useRemoveSharedLink(albumId: string) {
     onSuccess: () => client.invalidateQueries({ queryKey: ['shared-links', albumId] }),
   });
 }
+
+/** Puts photos into an existing album; its count and the folder views follow. */
+export function useAddToAlbum() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ albumId, ids }: { albumId: string; ids: string[] }) => immich.addToAlbum(albumId, ids),
+    onSettled: () => {
+      void client.invalidateQueries({ queryKey: ['albums'] });
+      void client.invalidateQueries({ queryKey: ['timeline'] });
+    },
+  });
+}
