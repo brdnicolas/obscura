@@ -1,5 +1,5 @@
 import type { TimelineAsset, TimelineFilter } from '@obscura/immich-adapter';
-import { Button, IconButton, MenuItem, Text } from '@obscura/ui';
+import { Button, ContextMenuItem, IconButton, MenuItem, Text } from '@obscura/ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useRouter, useSearch } from '@tanstack/react-router';
 import {
@@ -13,7 +13,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { LayoutGrid, RectangleHorizontal } from 'lucide-react';
+import { CircleCheck, LayoutGrid, RectangleHorizontal } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { HeaderSearch } from '../search/HeaderSearch';
 import styles from './PhotosPage.module.css';
@@ -87,6 +87,8 @@ export interface PhotoLibraryProps {
   trailing?: ReactNode;
   /** Hides the computer's fill/fit button (the phone "…" menu keeps it). */
   hideFitButton?: boolean;
+  /** Right-click in the page's empty space (computers): items before "Sélectionner". */
+  contextItems?: ReactNode;
   /** The page's own items in the phone "…" menu (the same actions as `actions`). */
   menuItems?: ReactNode;
   onMenuCloseAutoFocus?: PageMenuProps['onCloseAutoFocus'];
@@ -111,6 +113,7 @@ export function PhotoLibrary({
   actions,
   trailing,
   hideFitButton = false,
+  contextItems,
   menuItems,
   onMenuCloseAutoFocus,
   before,
@@ -199,101 +202,116 @@ export function PhotoLibrary({
   };
 
   return (
-    <section className={styles.page}>
-      <header className={styles.top}>
-        <div className={styles.heading}>
-          {eyebrow}
-          <Text variant="largeTitle" as="h1" className={styles.title}>
-            {title}
-          </Text>
-          {visibleMonth ? (
-            <Period month={visibleMonth} filter={filter} />
-          ) : (
-            months.data && (
-              <Text variant="callout" tone="secondary">
-                {t('photos.count', { count: total })}
-              </Text>
-            )
-          )}
-        </div>
-        {!guest && <HeaderSearch />}
-        <div className={styles.actions}>
-          {actions && <span className={desktopGroup}>{actions}</span>}
-          {!guest && (
-            <PageMenu {...(onMenuCloseAutoFocus ? { onCloseAutoFocus: onMenuCloseAutoFocus } : {})}>
-              {menuItems}
-              {total > 0 && (
-                <MenuItem icon={fit ? <LayoutGrid /> : <RectangleHorizontal />} onSelect={toggleFit}>
-                  {fit ? t('photos.fillTiles') : t('photos.fitTiles')}
-                </MenuItem>
+    <>
+      <AssetContextMenu
+        className={styles.contextArea}
+        filter={filter}
+        monthKeys={monthKeys}
+        trash={inTrash}
+        selected={selecting ? selected : NO_SELECTION}
+        disabled={Boolean(guest)}
+        onOpen={(asset) => {
+          openedHere.current = true;
+          void navigate({ to: '.', search: (prev) => ({ ...prev, asset: asset.id }) });
+        }}
+        onSelect={toggle}
+        onDone={clear}
+        pageItems={
+          (contextItems || (!selecting && total > 0)) && (
+            <>
+              {contextItems}
+              {!selecting && total > 0 && (
+                <ContextMenuItem icon={<CircleCheck />} onSelect={() => setSelecting(true)}>
+                  {t('context.select')}
+                </ContextMenuItem>
               )}
-            </PageMenu>
-          )}
-          {total > 0 && !hideFitButton && (
-            <IconButton
-              className={guest ? undefined : desktopOnly}
-              variant="filled"
-              size="sm"
-              label={fit ? t('photos.fillTiles') : t('photos.fitTiles')}
-              icon={fit ? <LayoutGrid /> : <RectangleHorizontal />}
-              onClick={toggleFit}
+            </>
+          )
+        }
+      >
+        <section className={styles.page}>
+          <header className={styles.top}>
+            <div className={styles.heading}>
+              {eyebrow}
+              <Text variant="largeTitle" as="h1" className={styles.title}>
+                {title}
+              </Text>
+              {visibleMonth ? (
+                <Period month={visibleMonth} filter={filter} />
+              ) : (
+                months.data && (
+                  <Text variant="callout" tone="secondary">
+                    {t('photos.count', { count: total })}
+                  </Text>
+                )
+              )}
+            </div>
+            {!guest && <HeaderSearch />}
+            <div className={styles.actions}>
+              {actions && <span className={desktopGroup}>{actions}</span>}
+              {!guest && (
+                <PageMenu {...(onMenuCloseAutoFocus ? { onCloseAutoFocus: onMenuCloseAutoFocus } : {})}>
+                  {menuItems}
+                  {total > 0 && (
+                    <MenuItem icon={fit ? <LayoutGrid /> : <RectangleHorizontal />} onSelect={toggleFit}>
+                      {fit ? t('photos.fillTiles') : t('photos.fitTiles')}
+                    </MenuItem>
+                  )}
+                </PageMenu>
+              )}
+              {total > 0 && !hideFitButton && (
+                <IconButton
+                  className={guest ? undefined : desktopOnly}
+                  variant="filled"
+                  size="sm"
+                  label={fit ? t('photos.fillTiles') : t('photos.fitTiles')}
+                  icon={fit ? <LayoutGrid /> : <RectangleHorizontal />}
+                  onClick={toggleFit}
+                />
+              )}
+              {!guest && total > 0 && (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  {...(selecting ? {} : { 'aria-label': t('photos.select') })}
+                  onClick={() => (selecting ? clear() : setSelecting(true))}
+                >
+                  {selecting ? t('photos.done') : t('photos.selectShort')}
+                </Button>
+              )}
+              {!guest && trailing && <span className={desktopGroup}>{trailing}</span>}
+            </div>
+          </header>
+
+          {before}
+          {months.isPending && (
+            <GridSkeleton
+              label={t('photos.loading')}
+              className={styles.skeletonGrid}
+              tileClassName={styles.skeletonTile}
+              count={32}
             />
           )}
-          {!guest && total > 0 && (
-            <Button
-              size="sm"
-              variant="secondary"
-              {...(selecting ? {} : { 'aria-label': t('photos.select') })}
-              onClick={() => (selecting ? clear() : setSelecting(true))}
-            >
-              {selecting ? t('photos.done') : t('photos.selectShort')}
-            </Button>
+          {months.isError && (
+            <Text role="alert" tone="secondary">
+              {t('photos.error')}
+            </Text>
           )}
-          {!guest && trailing && <span className={desktopGroup}>{trailing}</span>}
-        </div>
-      </header>
-
-      {before}
-      {months.isPending && (
-        <GridSkeleton
-          label={t('photos.loading')}
-          className={styles.skeletonGrid}
-          tileClassName={styles.skeletonTile}
-          count={32}
-        />
-      )}
-      {months.isError && (
-        <Text role="alert" tone="secondary">
-          {t('photos.error')}
-        </Text>
-      )}
-      {months.data?.length === 0 && (empty ?? <Text tone="secondary">{t('photos.empty')}</Text>)}
-      {months.data && months.data.length > 0 && (
-        <AssetContextMenu
-          filter={filter}
-          monthKeys={monthKeys}
-          trash={inTrash}
-          selected={selecting ? selected : NO_SELECTION}
-          disabled={Boolean(guest)}
-          onOpen={(asset) => {
-            openedHere.current = true;
-            void navigate({ to: '.', search: (prev) => ({ ...prev, asset: asset.id }) });
-          }}
-          onSelect={toggle}
-          onDone={clear}
-        >
-          <Timeline
-            months={months.data}
-            filter={filter}
-            fit={fit}
-            onVisibleMonth={setVisibleMonth}
-            isSelected={(id) => (selecting ? selected.has(id) : undefined)}
-            onTileClick={onTileClick}
-            onTileLongPress={(asset) => !guest && toggle(asset.id)}
-            hideFavorites={Boolean(guest) || inTrash}
-          />
-        </AssetContextMenu>
-      )}
+          {months.data?.length === 0 && (empty ?? <Text tone="secondary">{t('photos.empty')}</Text>)}
+          {months.data && months.data.length > 0 && (
+            <Timeline
+              months={months.data}
+              filter={filter}
+              fit={fit}
+              onVisibleMonth={setVisibleMonth}
+              isSelected={(id) => (selecting ? selected.has(id) : undefined)}
+              onTileClick={onTileClick}
+              onTileLongPress={(asset) => !guest && toggle(asset.id)}
+              hideFavorites={Boolean(guest) || inTrash}
+            />
+          )}
+        </section>
+      </AssetContextMenu>
 
       {selecting && (
         <SelectionBar
@@ -326,6 +344,6 @@ export function PhotoLibrary({
           />
         </Suspense>
       )}
-    </section>
+    </>
   );
 }

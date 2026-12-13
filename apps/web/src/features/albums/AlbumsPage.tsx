@@ -1,6 +1,18 @@
 import { buildTree, descendantAlbums, findNode, joinPath, splitPath } from '@obscura/album-tree';
 import type { Album, TimelineFilter } from '@obscura/immich-adapter';
-import { Button, IconButton, Menu, MenuContent, MenuItem, MenuTrigger, Text } from '@obscura/ui';
+import {
+  Button,
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuTrigger,
+  IconButton,
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuTrigger,
+  Text,
+} from '@obscura/ui';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import { FolderPlus, MoreHorizontal, Pencil, Plus, Share } from 'lucide-react';
@@ -97,31 +109,54 @@ function AlbumsRoot({ albums }: { albums: Album[] }) {
   const tree = useMemo(() => buildTree(albums), [albums]);
   const [creating, setCreating] = useState(false);
   return (
-    <Shell
-      title={t('albums.title')}
-      actions={
-        <Button variant="secondary" size="sm" icon={<Plus />} onClick={() => setCreating(true)}>
-          {t('albums.newAlbum')}
-        </Button>
-      }
-    >
-      {tree.children.length === 0 && (
-        <Text tone="secondary" className={styles.emptyLine}>
-          {t('albums.empty')}
-        </Text>
-      )}
-      <AlbumGrid
-        nodes={tree.children}
-        label={t('albums.title')}
-        albums={albums}
-        create={{
-          parent: [],
-          open: creating,
-          onClose: () => setCreating(false),
-          onCreated: (path) => void navigate({ to: '/albums', search: { path: joinPath(path) } }),
+    // Right-click in the empty space: a new album, as on the Finder's desktop.
+    <ContextMenu>
+      <ContextMenuTrigger asChild>
+        <div
+          className={page.contextArea}
+          onContextMenu={(event) => {
+            // Dialogs in portals bubble here through React; album tiles have their own menu.
+            if (!event.currentTarget.contains(event.target as Node)) event.preventDefault();
+          }}
+        >
+          <Shell
+            title={t('albums.title')}
+            actions={
+              <Button variant="secondary" size="sm" icon={<Plus />} onClick={() => setCreating(true)}>
+                {t('albums.newAlbum')}
+              </Button>
+            }
+          >
+            {tree.children.length === 0 && (
+              <Text tone="secondary" className={styles.emptyLine}>
+                {t('albums.empty')}
+              </Text>
+            )}
+            <AlbumGrid
+              nodes={tree.children}
+              label={t('albums.title')}
+              albums={albums}
+              create={{
+                parent: [],
+                open: creating,
+                onClose: () => setCreating(false),
+                onCreated: (path) => void navigate({ to: '/albums', search: { path: joinPath(path) } }),
+              }}
+            />
+          </Shell>
+        </div>
+      </ContextMenuTrigger>
+      <ContextMenuContent
+        onCloseAutoFocus={(event) => {
+          // The new tile's field keeps the focus it took.
+          event.preventDefault();
         }}
-      />
-    </Shell>
+      >
+        <ContextMenuItem icon={<Plus />} onSelect={() => setCreating(true)}>
+          {t('albums.newAlbum')}
+        </ContextMenuItem>
+      </ContextMenuContent>
+    </ContextMenu>
   );
 }
 
@@ -205,6 +240,17 @@ function AlbumFolder({ albums, segments }: { albums: Album[]; segments: string[]
           </Menu>
         }
         hideFitButton
+        contextItems={
+          <ContextMenuItem
+            icon={<FolderPlus />}
+            onSelect={() => {
+              keepFocus.current = true;
+              setCreating(true);
+            }}
+          >
+            {t('albums.newSubAlbum')}
+          </ContextMenuItem>
+        }
         trailing={
           <IconButton
             variant="filled"

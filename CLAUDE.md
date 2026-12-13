@@ -62,6 +62,9 @@ pnpm workspaces + Turborepo, TypeScript 6 strict. See `docs/ARCHITECTURE.md` and
   album tiles, and faces (`people/PersonContextMenu.tsx`: rename, merge via `/people/merge` with a search, hide,
   delete). A face's name in the grid renames it on click. Unselecting the last photo leaves selection mode.
   "Ajouter à un album…" (photo menu) opens `albums/AddToAlbumDialog.tsx` (searchable, `lib/fold.ts` matching).
+  One menu covers a whole `PhotoLibrary` page (`.contextArea`, window-tall on computers): on a photo the photo
+  items, elsewhere the page's `contextItems` + "Sélectionner". `/albums` root: right-click empty space → new album.
+  Selection bar and viewer sit outside that area (portals bubble React events into it otherwise).
 - Album folders: "+" (new sub-album) after "Sélect." through `PhotoLibrary`'s `trailing`, and no fill/fit
   button (`hideFitButton`). In search, a single picked album shows "Ouvrir l'album" left of esc.
 - Import panel: while sending it lists only files still on their way plus failures (`panelRows`, pure).

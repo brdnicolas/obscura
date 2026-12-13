@@ -133,3 +133,9 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+/* The right-click area fills the window on a computer, so empty space below the grid answers too. */
+@media (hover: hover) and (min-width: 768px) {
+  .contextArea {
+    min-height: 100dvh;
+  }
+}

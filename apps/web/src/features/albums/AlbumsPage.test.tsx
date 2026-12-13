@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { renderApp } from '../../test/render-app';
@@ -84,6 +84,23 @@ describe('album tree', () => {
     await user.click(await screen.findByRole('button', { name: 'Nouveau sous-album' }));
     expect(await screen.findByRole('textbox', { name: 'Nouveau sous-album' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Remplir les cases|Adapter les cases/ })).toBeNull();
+  });
+
+  it('right-click in empty space creates an album, or a sub-album and starts selecting in a folder', async () => {
+    const user = userEvent.setup();
+    signedIn();
+    renderApp('/albums');
+    await screen.findByRole('link', { name: /^Famille/ });
+    fireEvent.contextMenu(screen.getByRole('heading', { level: 1, name: 'Albums' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Nouvel album' }));
+    expect(await screen.findByRole('textbox', { name: 'Nouvel album' })).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+
+    await user.click(screen.getByRole('link', { name: /^Famille/ }));
+    fireEvent.contextMenu(await screen.findByRole('heading', { level: 1, name: /Famille/ }));
+    expect(await screen.findByRole('menuitem', { name: 'Nouveau sous-album' })).toBeInTheDocument();
+    await user.click(screen.getByRole('menuitem', { name: 'Sélectionner' }));
+    expect(await screen.findByText('0 sélectionnée')).toBeInTheDocument();
   });
 
   it('takes the new tile away on Escape or when left empty', async () => {

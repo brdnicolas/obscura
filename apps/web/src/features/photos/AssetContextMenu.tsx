@@ -33,6 +33,9 @@ interface AssetContextMenuProps {
   onDone: () => void;
   /** No menu at all (a guest on a shared link). */
   disabled?: boolean;
+  /** Right-click outside a photo (empty space, header): the page's own items (new album, select…). */
+  pageItems?: ReactNode | undefined;
+  className?: string | undefined;
 }
 
 /**
@@ -49,6 +52,8 @@ export function AssetContextMenu({
   onSelect,
   onDone,
   disabled = false,
+  pageItems,
+  className,
 }: AssetContextMenuProps) {
   const { t } = useTranslation();
   const client = useQueryClient();
@@ -80,17 +85,21 @@ export function AssetContextMenu({
       <ContextMenu>
         <ContextMenuTrigger asChild disabled={touch || disabled}>
           <div
+            className={className}
             onContextMenu={(event) => {
+              // Dialogs rendered in portals bubble here through React: not this page's space.
+              if (!event.currentTarget.contains(event.target as Node)) return event.preventDefault();
               const id = (event.target as HTMLElement).closest<HTMLElement>('[data-asset-id]')?.dataset
                 .assetId;
-              const asset = id && loadedAssets(client, monthKeys, filter).find((a) => a.id === id);
-              if (!asset) return event.preventDefault();
-              setTarget(asset);
+              const asset = id ? loadedAssets(client, monthKeys, filter).find((a) => a.id === id) : undefined;
+              if (!asset && !pageItems) return event.preventDefault();
+              setTarget(asset ?? null);
             }}
           >
             {children}
           </div>
         </ContextMenuTrigger>
+        {!target && pageItems && <ContextMenuContent>{pageItems}</ContextMenuContent>}
         {target && (
           <ContextMenuContent>
             <ContextMenuItem icon={<Expand />} onSelect={() => onOpen(target)}>
