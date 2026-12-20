@@ -459,6 +459,20 @@ export function bffHandlers({
         });
       }),
     ),
+    http.get('*/api/search/places', ({ request }) => {
+      const name = new URL(request.url).searchParams.get('name') ?? '';
+      const towns = [
+        {
+          name: 'Lyon',
+          admin1name: 'Auvergne-Rhône-Alpes',
+          admin2name: 'Rhône',
+          latitude: 45.76,
+          longitude: 4.83,
+        },
+        { name: 'Lisbonne', admin1name: 'Lisbonne', latitude: 38.72, longitude: -9.14 },
+      ];
+      return HttpResponse.json(towns.filter((t) => t.name.toLowerCase().startsWith(name.toLowerCase())));
+    }),
     http.put('*/api/assets', async ({ request }) => {
       onMutation?.('PUT', await request.json());
       return new HttpResponse(null, { status: 204 });

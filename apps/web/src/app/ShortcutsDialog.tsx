@@ -54,6 +54,7 @@ export function ShortcutsDialog({
         [keysOf(KEYS.favorite), t('shortcuts.favorite')],
         [keysOf(KEYS.addToAlbum), t('shortcuts.addToAlbum')],
         [keysOf(KEYS.date), t('shortcuts.date')],
+        [keysOf(KEYS.location), t('shortcuts.location')],
         [keysOf(KEYS.download), t('shortcuts.download')],
         [keysOf(KEYS.rotate), t('rotate.right')],
         [keysOf(KEYS.rotateLeft), t('rotate.left')],

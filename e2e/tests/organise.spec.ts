@@ -106,3 +106,25 @@ test('add a face Immich missed: draw a box on the photo and pick the person', as
     viewer.getByRole('list', { name: 'Visages' }).getByRole('button', { name: 'Actions pour Léa' }),
   ).toBeVisible();
 });
+
+test('add a location from the right-click menu', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'right-click is for computers');
+  await signIn(page);
+  const tile = tiles(page).nth(3);
+  await tile.click({ button: 'right' });
+  const menu = page.getByRole('menu');
+  await expect(menu.getByRole('menuitem', { name: /Pivoter/ })).toHaveCount(0);
+  await menu.getByRole('menuitem', { name: 'Ajouter une localisation' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Où a été prise cette photo ?' });
+  await dialog.getByRole('searchbox').fill('par');
+  await dialog.getByRole('button', { name: /Paris/ }).click();
+  const saved = page.waitForResponse(
+    (r) => r.url().endsWith('/api/assets') && r.request().method() === 'PUT' && r.ok(),
+  );
+  await dialog.getByRole('button', { name: 'Placer ici' }).click();
+  await saved;
+  await expect(dialog).toBeHidden();
+  await tile.click();
+  await page.keyboard.press('i');
+  await expect(page.getByRole('dialog', { name: 'Visionneuse' }).getByText(/Paris/)).toBeVisible();
+});

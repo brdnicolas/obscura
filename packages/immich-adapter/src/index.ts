@@ -14,6 +14,7 @@ export type {
   SearchField,
   Tag,
   PersonRef,
+  Place,
   ServerVersion,
   ThumbnailSize,
   TimelineAsset,

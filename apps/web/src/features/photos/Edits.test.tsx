@@ -175,3 +175,45 @@ describe('album covers', () => {
     await waitFor(() => expect(calls).toContainEqual(['PATCH /albums/a2', { albumThumbnailAssetId: 'p1' }]));
   });
 });
+
+describe('locations', () => {
+  it('right-click places a photo in a town found by name (no rotation in that menu)', async () => {
+    const user = userEvent.setup();
+    const calls = signedIn();
+    renderApp('/');
+    fireEvent.contextMenu(await screen.findByRole('button', { name: KYOTO }));
+    const menu = await screen.findByRole('menu');
+    expect(within(menu).queryByRole('menuitem', { name: /Pivoter/ })).toBeNull();
+    await user.click(within(menu).getByRole('menuitem', { name: 'Ajouter une localisation' }));
+
+    const dialog = await screen.findByRole('dialog', { name: 'Où a été prise cette photo ?' });
+    await user.type(within(dialog).getByRole('searchbox'), 'Ly');
+    await user.click(await within(dialog).findByRole('button', { name: /Lyon.*Rhône/ }));
+    await user.click(within(dialog).getByRole('button', { name: 'Placer ici' }));
+    await waitFor(() =>
+      expect(calls).toContainEqual(['PUT', { ids: ['p3'], latitude: 45.76, longitude: 4.83 }]),
+    );
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: /Où a été prise/ })).toBeNull());
+  });
+
+  it('L places the whole selection; an unknown name says so', async () => {
+    const user = userEvent.setup();
+    const calls = signedIn();
+    renderApp('/');
+    await user.keyboard('{Meta>}');
+    await user.click(await screen.findByRole('button', { name: KYOTO }));
+    await user.click(screen.getByRole('button', { name: 'Photo, 3 avril 2024, Tokyo' }));
+    await user.keyboard('{/Meta}');
+    await user.keyboard('l');
+    const dialog = await screen.findByRole('dialog', { name: 'Où ont été prises ces 2 photos ?' });
+    const field = within(dialog).getByRole('searchbox');
+    await user.type(field, 'Zz');
+    expect(await within(dialog).findByText('Aucun lieu de ce nom')).toBeInTheDocument();
+    await user.clear(field);
+    await user.type(field, 'Lis');
+    await user.dblClick(await within(dialog).findByRole('button', { name: /Lisbonne/ }));
+    await waitFor(() =>
+      expect(calls).toContainEqual(['PUT', { ids: ['p3', 'p1'], latitude: 38.72, longitude: -9.14 }]),
+    );
+  });
+});

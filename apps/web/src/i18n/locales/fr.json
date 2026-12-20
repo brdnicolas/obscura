@@ -418,7 +418,8 @@
     "keepChoice": "Valider le premier groupe",
     "or": "ou",
     "notDuplicates": "Pas des doublons",
-    "addFace": "Ajouter un visage"
+    "addFace": "Ajouter un visage",
+    "location": "Ajouter une localisation"
   },
   "rotate": {
     "right": "Pivoter à droite",
@@ -478,5 +479,15 @@
     "deleteAllDescription_other": "Chacun des {{count}} groupes garde sa photo cochée. Tout reste récupérable 30 jours dans la corbeille.",
     "deleteAllConfirm_one": "Supprimer 1 doublon",
     "deleteAllConfirm_other": "Supprimer {{count}} doublons"
+  },
+  "location": {
+    "menu": "Ajouter une localisation",
+    "title_one": "Où a été prise cette photo ?",
+    "title_other": "Où ont été prises ces {{count}} photos ?",
+    "search": "Rechercher une ville",
+    "placeholder": "Ville",
+    "results": "Lieux",
+    "none": "Aucun lieu de ce nom",
+    "confirm": "Placer ici"
   }
 }

@@ -124,6 +124,20 @@ export const trashDaysQuery = queryOptions({
 });
 
 /** New dates move photos between months: refetch every grid and the photos' details. */
+/** Places photos somewhere: their town, map pin and search results change. */
+export function useSetLocation() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ ids, at }: { ids: string[]; at: { latitude: number; longitude: number } }) =>
+      immich.setLocation(ids, at),
+    onSuccess: (_data, { ids }) => {
+      for (const id of ids) void client.invalidateQueries({ queryKey: assetQuery(id).queryKey });
+      void client.invalidateQueries({ queryKey: ['timeline'] });
+      void client.invalidateQueries({ queryKey: ['map'] });
+    },
+  });
+}
+
 export function useSetDate() {
   const client = useQueryClient();
   return useMutation({

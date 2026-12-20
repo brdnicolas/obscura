@@ -36,6 +36,7 @@ export const KEYS = {
   info: { key: 'i' },
   deleteDuplicates: { key: 'Backspace', mod: true },
   addFace: { key: 'p' },
+  location: { key: 'l' },
 } satisfies Record<string, Combo>;
 
 const named: Record<string, string> = {

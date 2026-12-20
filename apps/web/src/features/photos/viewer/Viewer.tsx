@@ -28,6 +28,7 @@ import {
   RotateCcw,
   RotateCcwSquare,
   RotateCwSquare,
+  MapPin,
   ScanFace,
   Trash2,
 } from 'lucide-react';
@@ -54,6 +55,7 @@ import { PickPersonDialog } from '../../people/PickPersonDialog';
 import { useCreatePerson } from '../../people/queries';
 import { FaceEditContext } from './faceEdit';
 import { FaceLayer } from './FaceLayer';
+import { LocationDialog } from '../LocationDialog';
 import { InfoPanel } from './InfoPanel';
 import { Stage } from './Stage';
 import { useMediaQuery } from './useMediaQuery';
@@ -107,6 +109,7 @@ export default function Viewer({
   const [confirming, setConfirming] = useState(false);
   const [dating, setDating] = useState(false);
   const [adding, setAdding] = useState(false);
+  const [locating, setLocating] = useState(false);
   const rotate = useRotate();
   const compact = useMediaQuery('(max-width: 767px)');
   const touch = useMediaQuery('(pointer: coarse)');
@@ -177,7 +180,7 @@ export default function Viewer({
   // ⇧D download, Delete trash; Escape closes (the dialog does it).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (confirming || dating || adding || drawing || drawn) return;
+      if (confirming || dating || adding || locating || drawing || drawn) return;
       if ((e.target as HTMLElement | null)?.closest('input, textarea, [role="menu"]')) return;
       const plain = !e.metaKey && !e.ctrlKey && !e.altKey;
       let action: (() => void) | undefined;
@@ -192,6 +195,7 @@ export default function Viewer({
       else if (matches(e, KEYS.favorite)) action = toggleFavorite;
       else if (matches(e, KEYS.addToAlbum)) action = () => setAdding(true);
       else if (matches(e, KEYS.date) && takenAt) action = () => setDating(true);
+      else if (matches(e, KEYS.location)) action = () => setLocating(true);
       else if (matches(e, KEYS.rotate) && isImage) action = () => turn(90);
       else if (matches(e, KEYS.rotateLeft) && isImage) action = () => turn(-90);
       else if (matches(e, KEYS.addFace) && editFaces) action = draw;
@@ -282,6 +286,9 @@ export default function Viewer({
           >
             {t('date.menu')}
           </MenuItem>
+          <MenuItem icon={<MapPin />} onSelect={() => setLocating(true)} {...keyOf(KEYS.location)}>
+            {t('location.menu')}
+          </MenuItem>
           {isImage && (
             <>
               <MenuItem
@@ -316,7 +323,9 @@ export default function Viewer({
   return (
     <Dialog
       open
-      onOpenChange={(open) => !open && !confirming && !dating && !adding && !drawing && !drawn && onClose()}
+      onOpenChange={(open) =>
+        !open && !confirming && !dating && !adding && !locating && !drawing && !drawn && onClose()
+      }
     >
       <DialogFullscreen title={t('viewer.title')} className={styles.viewer}>
         <Stage
@@ -405,6 +414,7 @@ export default function Viewer({
         )}
 
         {adding && <AddToAlbumDialog ids={[assetId]} onClose={() => setAdding(false)} />}
+        {locating && <LocationDialog ids={[assetId]} onClose={() => setLocating(false)} />}
         {drawn && details.data?.width && details.data.height && (
           <PickPersonDialog
             title={t('faces.addTitle')}

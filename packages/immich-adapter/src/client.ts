@@ -46,6 +46,7 @@ import {
   SearchSuggestionType,
   updateAlbumInfo,
   updateAssets,
+  searchPlaces,
   updateMemory,
   updatePeople,
   updatePerson,
@@ -62,6 +63,7 @@ import type {
   Memory,
   Person,
   PersonRef,
+  Place,
   SearchField,
   ServerVersion,
   Tag,
@@ -380,6 +382,27 @@ export function createImmichClient(options: ImmichClientOptions) {
       const dto =
         'to' in when ? { ids, dateTimeOriginal: when.to } : { ids, dateTimeRelative: when.shiftMinutes };
       await change(() => updateAssets({ assetBulkUpdateDto: dto }, requestOpts()));
+    },
+
+    /** Towns whose name starts like `name`, nearest match first (Immich's order). */
+    async searchPlaces(name: string): Promise<Place[]> {
+      const query = name.trim();
+      if (!query) return [];
+      const found = await call(() => searchPlaces({ name: query }, requestOpts()));
+      return found.map((p) => ({
+        name: p.name,
+        area:
+          [p.admin1name, p.admin2name].filter((v): v is string => Boolean(v) && v !== p.name).join(', ') ||
+          null,
+        latitude: p.latitude,
+        longitude: p.longitude,
+      }));
+    },
+
+    /** Places photos at one spot; Immich then names the town, region and country itself. */
+    async setLocation(ids: string[], at: { latitude: number; longitude: number }): Promise<void> {
+      if (ids.length === 0) return;
+      await change(() => updateAssets({ assetBulkUpdateDto: { ids, ...at } }, requestOpts()));
     },
 
     /**

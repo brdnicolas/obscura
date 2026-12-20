@@ -173,3 +173,45 @@ describe('faces, covers, map and duplicates', () => {
     expect(calls[3]?.method).toBe('DELETE');
   });
 });
+
+describe('locations', () => {
+  it('finds towns by name and places photos there', async () => {
+    const { immich, calls } = client({
+      'GET /api/search/places': {
+        body: [
+          {
+            name: 'Lyon',
+            admin1name: 'Auvergne-Rhône-Alpes',
+            admin2name: 'Rhône',
+            latitude: 45.76,
+            longitude: 4.83,
+          },
+          {
+            name: 'Paris',
+            admin1name: 'Île-de-France',
+            admin2name: 'Paris',
+            latitude: 48.85,
+            longitude: 2.35,
+          },
+          { name: 'Nowhere', latitude: 1, longitude: 2 },
+        ],
+      },
+      'PUT /api/assets': { status: 204, body: null },
+    });
+    expect(await immich.searchPlaces('  ')).toEqual([]);
+    const places = await immich.searchPlaces(' Ly ');
+    expect(new URL(calls[0]?.url ?? '').searchParams.get('name')).toBe('Ly');
+    expect(places).toEqual([
+      { name: 'Lyon', area: 'Auvergne-Rhône-Alpes, Rhône', latitude: 45.76, longitude: 4.83 },
+      { name: 'Paris', area: 'Île-de-France', latitude: 48.85, longitude: 2.35 },
+      { name: 'Nowhere', area: null, latitude: 1, longitude: 2 },
+    ]);
+    await immich.setLocation([], { latitude: 1, longitude: 2 });
+    await immich.setLocation(['a', 'b'], { latitude: 45.76, longitude: 4.83 });
+    expect(calls).toHaveLength(2);
+    expect(calls[1]).toMatchObject({
+      method: 'PUT',
+      body: { ids: ['a', 'b'], latitude: 45.76, longitude: 4.83 },
+    });
+  });
+});

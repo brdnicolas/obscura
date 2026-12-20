@@ -418,7 +418,8 @@
     "keepChoice": "Apply the first group",
     "or": "or",
     "notDuplicates": "Not duplicates",
-    "addFace": "Add a face"
+    "addFace": "Add a face",
+    "location": "Add a location"
   },
   "rotate": {
     "right": "Rotate right",
@@ -478,5 +479,15 @@
     "deleteAllDescription_other": "Each of the {{count}} groups keeps its checked photo. Everything can be recovered from the trash for 30 days.",
     "deleteAllConfirm_one": "Delete 1 duplicate",
     "deleteAllConfirm_other": "Delete {{count}} duplicates"
+  },
+  "location": {
+    "menu": "Add a location",
+    "title_one": "Where was this photo taken?",
+    "title_other": "Where were these {{count}} photos taken?",
+    "search": "Search for a town",
+    "placeholder": "Town",
+    "results": "Places",
+    "none": "No place by that name",
+    "confirm": "Place here"
   }
 }

@@ -26,6 +26,7 @@ import {
   RotateCwSquare,
   Trash2,
   X,
+  MapPin,
 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -49,6 +50,7 @@ interface SelectionBarProps {
   onSelectAll?: (() => void) | undefined;
   onAddToAlbum?: (() => void) | undefined;
   onEditDate?: (() => void) | undefined;
+  onLocate?: (() => void) | undefined;
   onDownload?: (() => void) | undefined;
   /** True while zips are being prepared. */
   downloading?: boolean;
@@ -75,6 +77,7 @@ export function SelectionBar({
   onSelectAll,
   onAddToAlbum,
   onEditDate,
+  onLocate,
   onDownload,
   downloading = false,
   onRemoveFromAlbum,
@@ -174,6 +177,11 @@ export function SelectionBar({
           {onEditDate && (
             <MenuItem icon={<CalendarClock />} onSelect={onEditDate} disabled={none} {...keyOf(KEYS.date)}>
               {t('date.menu')}
+            </MenuItem>
+          )}
+          {onLocate && (
+            <MenuItem icon={<MapPin />} onSelect={onLocate} disabled={none} {...keyOf(KEYS.location)}>
+              {t('location.menu')}
             </MenuItem>
           )}
           {onRotate && (

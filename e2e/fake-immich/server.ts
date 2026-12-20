@@ -64,6 +64,13 @@ const seedAlbums = (): Album[] => [
   { id: uuid(102), albumName: 'Famille', assetIds: [uuid(4), uuid(5)] },
 ];
 const SAM = uuid(901);
+/** The fake gazetteer: towns and their coordinates. */
+const TOWNS: Record<string, [number, number]> = {
+  Kyoto: [35.01, 135.77],
+  Tokyo: [35.68, 139.69],
+  Paris: [48.86, 2.35],
+};
+
 const seedPeople = () => [
   { id: LEA, name: 'Léa' },
   { id: SAM, name: '' },
@@ -393,11 +400,7 @@ async function handleOwner(req: IncomingMessage, res: ServerResponse, url: URL) 
   }
 
   if (route === 'GET /map/markers') {
-    const where: Record<string, [number, number]> = {
-      Kyoto: [35.01, 135.77],
-      Tokyo: [35.68, 139.69],
-      Paris: [48.86, 2.35],
-    };
+    const where = TOWNS;
     return send(
       res,
       200,
@@ -482,11 +485,19 @@ async function handleOwner(req: IncomingMessage, res: ServerResponse, url: URL) 
       isFavorite?: boolean;
       dateTimeOriginal?: string;
       dateTimeRelative?: number;
+      latitude?: number;
+      longitude?: number;
     };
     if (body.dateTimeOriginal !== undefined && body.dateTimeRelative !== undefined)
       return send(res, 400, { message: 'fake: dateTimeOriginal and dateTimeRelative together' });
     for (const a of assets.filter((x) => body.ids.includes(x.id))) {
       if (body.isFavorite !== undefined) a.isFavorite = body.isFavorite;
+      // Immich names the town from the coordinates (reverse geocoding).
+      if (body.latitude !== undefined && body.longitude !== undefined)
+        a.city =
+          Object.entries(TOWNS).find(
+            ([, [lat, lon]]) => lat === body.latitude && lon === body.longitude,
+          )?.[0] ?? null;
       // Immich keeps the wall-clock time written with its offset.
       if (body.dateTimeOriginal) a.takenAt = body.dateTimeOriginal.slice(0, 19);
       if (body.dateTimeRelative)
@@ -495,6 +506,22 @@ async function handleOwner(req: IncomingMessage, res: ServerResponse, url: URL) 
           .slice(0, 19);
     }
     return send(res, 204);
+  }
+  if (route === 'GET /search/places') {
+    const name = (url.searchParams.get('name') ?? '').toLowerCase();
+    if (!name) return send(res, 400, { message: 'name should not be empty' });
+    return send(
+      res,
+      200,
+      Object.entries(TOWNS)
+        .filter(([town]) => town.toLowerCase().startsWith(name))
+        .map(([town, [latitude, longitude]]) => ({
+          name: town,
+          admin1name: town === 'Paris' ? 'Île-de-France' : 'Kantō',
+          latitude,
+          longitude,
+        })),
+    );
   }
   if (route === 'POST /download/info') {
     const body = (await readJson(req)) as { assetIds: string[] };

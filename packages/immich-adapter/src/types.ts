@@ -148,6 +148,15 @@ export interface TimelineAsset {
   isLivePhoto: boolean;
 }
 
+/** A town found by name (Immich's own gazetteer), to place photos there. */
+export interface Place {
+  name: string;
+  /** Region, then district, when known (`Île-de-France`, `Paris`). */
+  area: string | null;
+  latitude: number;
+  longitude: number;
+}
+
 export interface PersonRef {
   id: string;
   name: string;

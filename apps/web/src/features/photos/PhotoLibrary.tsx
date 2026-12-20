@@ -37,6 +37,7 @@ import { useMarquee } from '../../lib/marquee';
 import { AddToAlbumDialog } from '../albums/AddToAlbumDialog';
 import { useSetAlbumCover } from '../albums/queries';
 import { DateDialog } from './DateDialog';
+import { LocationDialog } from './LocationDialog';
 import { downloadOriginals } from './download';
 import { PageMenu, type PageMenuProps } from '../../app/PageMenu';
 import { desktopGroup, desktopOnly } from '../../app/responsive';
@@ -157,6 +158,7 @@ export function PhotoLibrary({
   const anchor = useRef<string | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [dating, setDating] = useState<TimelineAsset[] | null>(null);
+  const [locating, setLocating] = useState<string[] | null>(null);
   const [adding, setAdding] = useState<string[] | null>(null);
   const [downloading, setDownloading] = useState(false);
   const pageRef = useRef<HTMLElement>(null);
@@ -254,6 +256,7 @@ export function PhotoLibrary({
     favorite: !inTrash ? () => favorite.mutate({ ids: ids(), isFavorite: !allFavorite }) : undefined,
     addToAlbum: !inTrash ? () => setAdding(ids()) : undefined,
     date: !inTrash ? () => setDating(selectedAssets()) : undefined,
+    location: !inTrash ? () => setLocating(ids()) : undefined,
     download: () => void download(ids()),
     rotate: !inTrash
       ? (by: 90 | -90) =>
@@ -294,6 +297,7 @@ export function PhotoLibrary({
       if (matches(e, KEYS.favorite)) run(act.favorite);
       else if (matches(e, KEYS.addToAlbum)) run(act.addToAlbum);
       else if (matches(e, KEYS.date)) run(act.date);
+      else if (matches(e, KEYS.location)) run(act.location);
       else if (matches(e, KEYS.download)) run(act.download);
       else if (matches(e, KEYS.removeFromAlbum)) run(act.removeFromAlbum);
       else if (matches(e, KEYS.trash)) run(act.trash);
@@ -449,6 +453,7 @@ export function PhotoLibrary({
           downloading={downloading}
           onAddToAlbum={act.addToAlbum}
           onEditDate={act.date}
+          onLocate={act.location}
           onRotate={act.rotate}
           rotating={rotate.isPending}
           onCover={act.cover}
@@ -466,6 +471,7 @@ export function PhotoLibrary({
       <MarqueeBox box={marquee} />
       {adding && <AddToAlbumDialog ids={adding} onClose={() => setAdding(null)} onAdded={clear} />}
       {dating && <DateDialog photos={dating} onClose={() => setDating(null)} onDone={clear} />}
+      {locating && <LocationDialog ids={locating} onClose={() => setLocating(null)} onDone={clear} />}
 
       {openAsset && months.data && (
         <Suspense fallback={null}>

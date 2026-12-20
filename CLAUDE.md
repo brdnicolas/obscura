@@ -79,6 +79,9 @@ pnpm workspaces + Turborepo, TypeScript 6 strict. See `docs/ARCHITECTURE.md` and
   in a folder). Dates: `photos/DateDialog.tsx` shifts several photos by the same amount (`dateTimeRelative`, keeps
   order) or gives them one date (`dateTimeOriginal` with the device's offset; pure helpers in `photos/dates.ts`).
   Several originals download as zips planned by Immich (`/download/info` then `/download/archive`).
+- Location: "Ajouter une localisation" (L; right-click, selection "…", viewer) opens `photos/LocationDialog.tsx`: towns
+  from `/search/places` (exact and prefix names first, `photos/places.ts`), saved with `PUT /assets {latitude, longitude}`;
+  Immich names the town itself. Rotation is not in the right-click menu (R, selection bar, viewer).
 - Shortcut labels: `lib/platform.ts` `shortcutLabel('K')` gives ⌘K on Apple devices, Ctrl K elsewhere.
 - Every key lives in `lib/shortcuts.ts` `KEYS` (handlers use `matches`, menus show `comboLabel`, the "?" sheet
   lists them from there): a new action gets a key there, a hint in its menus, and a row in `ShortcutsDialog`.

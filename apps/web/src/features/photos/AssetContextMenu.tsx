@@ -21,9 +21,8 @@ import {
   Heart,
   HeartOff,
   ImageUp,
+  MapPin,
   RotateCcw,
-  RotateCcwSquare,
-  RotateCwSquare,
   Trash2,
 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
@@ -33,13 +32,13 @@ import { AddToAlbumDialog } from '../albums/AddToAlbumDialog';
 import { useSetAlbumCover } from '../albums/queries';
 import { useMediaQuery } from './viewer/useMediaQuery';
 import { DateDialog } from './DateDialog';
+import { LocationDialog } from './LocationDialog';
 import { downloadOriginals } from './download';
 import {
   loadedAssets,
   useDeleteForever,
   useRemoveFromAlbums,
   useRestore,
-  useRotate,
   useSetFavorite,
   useTrash,
 } from './queries';
@@ -94,12 +93,12 @@ export function AssetContextMenu({
   const restore = useRestore();
   const deleteForever = useDeleteForever();
   const removeFromAlbums = useRemoveFromAlbums();
-  const rotate = useRotate();
   const setCover = useSetAlbumCover();
   const [dating, setDating] = useState<TimelineAsset[] | null>(null);
   const [target, setTarget] = useState<TimelineAsset | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [adding, setAdding] = useState(false);
+  const [locating, setLocating] = useState(false);
 
   // A right-click on a selected photo acts on the whole selection.
   const ids = target ? (selected.has(target.id) ? [...selected] : [target.id]) : [];
@@ -108,10 +107,6 @@ export function AssetContextMenu({
   const allFavorite = target ? assets().every((a) => a.isFavorite) : false;
   const remove = trash ? deleteForever : toTrash;
 
-  const images = () =>
-    assets()
-      .filter((a) => a.kind === 'image')
-      .map((a) => a.id);
   const key = (combo: Combo) => ({ shortcut: comboLabel(combo) });
 
   const afterSelection = () => {
@@ -179,24 +174,9 @@ export function AssetContextMenu({
                 >
                   {t('date.menu')}
                 </ContextMenuItem>
-                {images().length > 0 && (
-                  <>
-                    <ContextMenuItem
-                      icon={<RotateCwSquare />}
-                      onSelect={() => rotate.mutate({ ids: images(), by: 90 })}
-                      {...key(KEYS.rotate)}
-                    >
-                      {t('rotate.right')}
-                    </ContextMenuItem>
-                    <ContextMenuItem
-                      icon={<RotateCcwSquare />}
-                      onSelect={() => rotate.mutate({ ids: images(), by: -90 })}
-                      {...key(KEYS.rotateLeft)}
-                    >
-                      {t('rotate.left')}
-                    </ContextMenuItem>
-                  </>
-                )}
+                <ContextMenuItem icon={<MapPin />} onSelect={() => setLocating(true)} {...key(KEYS.location)}>
+                  {t('location.menu')}
+                </ContextMenuItem>
                 {coverAlbumId && count === 1 && (
                   <ContextMenuItem
                     icon={<ImageUp />}
@@ -242,6 +222,7 @@ export function AssetContextMenu({
       </ContextMenu>
 
       {adding && <AddToAlbumDialog ids={ids} onClose={() => setAdding(false)} />}
+      {locating && <LocationDialog ids={ids} onClose={() => setLocating(false)} onDone={afterSelection} />}
       {dating && <DateDialog photos={dating} onClose={() => setDating(null)} onDone={afterSelection} />}
       <Dialog open={confirming} onOpenChange={setConfirming}>
         <DialogContent
