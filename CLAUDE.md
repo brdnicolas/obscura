@@ -71,6 +71,14 @@ pnpm workspaces + Turborepo, TypeScript 6 strict. See `docs/ARCHITECTURE.md` and
 - Album folders: "+" (new sub-album) after "Sélect." through `PhotoLibrary`'s `trailing`, and no fill/fit
   button (`hideFitButton`). In search, a single picked album shows "Ouvrir l'album" left of esc.
 - Import panel: while sending it lists only files still on their way plus failures (`panelRows`, pure).
+- Keyboard (computers): ⌘/Ctrl A selects all (photos: `allAssets` fetches unloaded months; faces), F favourites,
+  Delete trashes/removes after confirmation, Escape leaves; `?` or the rail's keyboard button opens
+  `app/ShortcutsDialog.tsx` (keep it in step with new keys). Page shortcuts go through `lib/keys.ts` `keyIsTaken`
+  (fields, open dialogs and menus keep their keys).
+- Selection bar: favourite, add to album, trash, and a "…" menu (select all, change date, download, remove from album
+  in a folder). Dates: `photos/DateDialog.tsx` shifts several photos by the same amount (`dateTimeRelative`, keeps
+  order) or gives them one date (`dateTimeOriginal` with the device's offset; pure helpers in `photos/dates.ts`).
+  Several originals download as zips planned by Immich (`/download/info` then `/download/archive`).
 - Shortcut labels: `lib/platform.ts` `shortcutLabel('K')` gives ⌘K on Apple devices, Ctrl K elsewhere.
 - Sharing: owner side `albums/ShareDialog.tsx` (folder menu, only when the folder is an album). Guests:
   `/s/$key` (`features/guest/`) + BFF `routes/guest.ts` (`/guest-api/:key/*`, whitelist, never the API

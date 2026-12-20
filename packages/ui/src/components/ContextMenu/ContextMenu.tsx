@@ -37,9 +37,18 @@ export interface ContextMenuItemProps {
   onSelect?: () => void;
   destructive?: boolean;
   disabled?: boolean;
+  /** The same action's key, shown at the right (e.g. "⌘A"). */
+  shortcut?: string;
 }
 
-export function ContextMenuItem({ icon, children, onSelect, destructive, disabled }: ContextMenuItemProps) {
+export function ContextMenuItem({
+  icon,
+  children,
+  onSelect,
+  destructive,
+  disabled,
+  shortcut,
+}: ContextMenuItemProps) {
   return (
     <Primitive.Item
       className={cx(styles.item, destructive && styles.destructive)}
@@ -48,6 +57,7 @@ export function ContextMenuItem({ icon, children, onSelect, destructive, disable
     >
       {icon}
       <span className={styles.label}>{children}</span>
+      {shortcut && <span className={styles.shortcut}>{shortcut}</span>}
     </Primitive.Item>
   );
 }

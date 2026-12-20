@@ -13,20 +13,27 @@ import {
   useRef,
   useState,
 } from 'react';
-import { CircleCheck, LayoutGrid, RectangleHorizontal } from 'lucide-react';
+import { CheckCheck, CircleCheck, LayoutGrid, RectangleHorizontal } from 'lucide-react';
+import { shortcutLabel } from '../../lib/platform';
 import { useTranslation } from 'react-i18next';
 import { HeaderSearch } from '../search/HeaderSearch';
 import styles from './PhotosPage.module.css';
 import { monthLabel, monthPlaces } from './format';
 import {
+  allAssets,
   loadedAssets,
   monthQuery,
   monthsQuery,
   useDeleteForever,
+  useRemoveFromAlbums,
   useRestore,
   useSetFavorite,
   useTrash,
 } from './queries';
+import { keyIsTaken, withMod } from '../../lib/keys';
+import { AddToAlbumDialog } from '../albums/AddToAlbumDialog';
+import { DateDialog } from './DateDialog';
+import { downloadOriginals } from './download';
 import { PageMenu, type PageMenuProps } from '../../app/PageMenu';
 import { desktopGroup, desktopOnly } from '../../app/responsive';
 import { AssetContextMenu } from './AssetContextMenu';
@@ -131,12 +138,20 @@ export function PhotoLibrary({
   const trash = useTrash();
   const deleteForever = useDeleteForever();
   const restore = useRestore();
+  const removeFromAlbums = useRemoveFromAlbums();
+  const albumIds = !guest && !inTrash && filter.albumIds?.length ? filter.albumIds : null;
 
   const [fit, toggleFit] = useFitGrid();
   const [visibleMonth, setVisibleMonth] = useState<string | undefined>();
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const anchor = useRef<string | null>(null);
+  const [confirming, setConfirming] = useState(false);
+  const [dating, setDating] = useState<TimelineAsset[] | null>(null);
+  const [adding, setAdding] = useState<string[] | null>(null);
+  const [downloading, setDownloading] = useState(false);
+  /** Bumped by every new selection, so a slow "select all" never refills a cleared one. */
+  const selectRun = useRef(0);
   /** True when the viewer was opened from the grid: closing it is then a history "back". */
   const openedHere = useRef(false);
 
@@ -144,21 +159,23 @@ export function PhotoLibrary({
   const monthKeys = useMemo(() => months.data?.map((m) => m.month) ?? [], [months.data]);
 
   const clear = useCallback(() => {
+    selectRun.current += 1;
     setSelecting(false);
     setSelected(new Set());
     anchor.current = null;
   }, []);
 
-  useEffect(() => {
-    if (!selecting) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !openAsset) clear();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [selecting, openAsset, clear]);
+  /** Every photo of the page: those on screen at once, the months not loaded yet as they arrive. */
+  const selectAll = async () => {
+    const run = ++selectRun.current;
+    setSelecting(true);
+    setSelected(new Set(loadedAssets(client, monthKeys, filter).map((a) => a.id)));
+    const all = await allAssets(client, monthKeys, filter);
+    if (run === selectRun.current) setSelected(new Set(all.map((a) => a.id)));
+  };
 
   const toggle = (id: string) => {
+    selectRun.current += 1;
     // Unselecting the last photo leaves selection mode, like Photos.
     if (selected.size === 1 && selected.has(id)) return clear();
     setSelecting(true);
@@ -192,6 +209,41 @@ export function PhotoLibrary({
   const selectedAssets = () => loadedAssets(client, monthKeys, filter).filter((a) => selected.has(a.id));
   const allFavorite = selected.size > 0 && selectedAssets().every((a) => a.isFavorite);
 
+  const download = async (ids: string[]) => {
+    setDownloading(true);
+    try {
+      await downloadOriginals(ids);
+    } finally {
+      setDownloading(false);
+    }
+  };
+
+  // Keyboard (computers): ⌘/Ctrl A selects everything; with a selection, F favourites, Delete
+  // trashes after confirmation, Escape leaves. The viewer has its own keys.
+  useEffect(() => {
+    if (guest || openAsset) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (keyIsTaken(e)) return;
+      const key = e.key.toLowerCase();
+      if (withMod(e) && key === 'a' && !e.altKey && !e.shiftKey) {
+        if (total === 0) return;
+        e.preventDefault();
+        void selectAll();
+      } else if (!selecting || withMod(e) || e.altKey) {
+        return;
+      } else if (key === 'escape') {
+        clear();
+      } else if ((key === 'delete' || key === 'backspace') && selected.size > 0) {
+        e.preventDefault();
+        setConfirming(true);
+      } else if (key === 'f' && !inTrash && selected.size > 0) {
+        favorite.mutate({ ids: [...selected], isFavorite: !allFavorite });
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
   const closeViewer = () => {
     if (openedHere.current) {
       openedHere.current = false;
@@ -216,13 +268,23 @@ export function PhotoLibrary({
         }}
         onSelect={toggle}
         onDone={clear}
+        albumIds={albumIds}
         pageItems={
-          (contextItems || (!selecting && total > 0)) && (
+          (contextItems || total > 0) && (
             <>
               {contextItems}
               {!selecting && total > 0 && (
                 <ContextMenuItem icon={<CircleCheck />} onSelect={() => setSelecting(true)}>
                   {t('context.select')}
+                </ContextMenuItem>
+              )}
+              {total > 0 && selected.size < total && (
+                <ContextMenuItem
+                  icon={<CheckCheck />}
+                  shortcut={shortcutLabel('A')}
+                  onSelect={() => void selectAll()}
+                >
+                  {t('selection.all')}
                 </ContextMenuItem>
               )}
             </>
@@ -317,6 +379,23 @@ export function PhotoLibrary({
         <SelectionBar
           count={selected.size}
           allFavorite={allFavorite}
+          confirming={confirming}
+          onConfirmingChange={setConfirming}
+          onSelectAll={selected.size < total ? () => void selectAll() : undefined}
+          onDownload={() => void download([...selected])}
+          downloading={downloading}
+          {...(inTrash
+            ? {}
+            : {
+                onAddToAlbum: () => setAdding([...selected]),
+                onEditDate: () => setDating(selectedAssets()),
+              })}
+          {...(albumIds
+            ? {
+                onRemoveFromAlbum: () =>
+                  removeFromAlbums.mutate({ albumIds, ids: [...selected] }, { onSuccess: clear }),
+              }
+            : {})}
           onClear={clear}
           onFavorite={(isFavorite) => favorite.mutate({ ids: [...selected], isFavorite })}
           onTrash={async () => {
@@ -328,6 +407,9 @@ export function PhotoLibrary({
             : {})}
         />
       )}
+
+      {adding && <AddToAlbumDialog ids={adding} onClose={() => setAdding(null)} onAdded={clear} />}
+      {dating && <DateDialog photos={dating} onClose={() => setDating(null)} onDone={clear} />}
 
       {openAsset && months.data && (
         <Suspense fallback={null}>

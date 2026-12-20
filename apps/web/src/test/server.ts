@@ -362,6 +362,23 @@ export function bffHandlers({
       onMutation?.(`PUT /albums/${String(params.id)}/assets`, body);
       return guard(() => HttpResponse.json([]));
     }),
+    http.delete('*/api/albums/:id/assets', async ({ params, request }) => {
+      onMutation?.(`DELETE /albums/${String(params.id)}/assets`, await request.json());
+      return guard(() => HttpResponse.json([]));
+    }),
+    http.post('*/api/download/info', async ({ request }) => {
+      const { assetIds } = (await request.json()) as { assetIds: string[] };
+      onMutation?.('POST /download/info', { assetIds });
+      return guard(() =>
+        HttpResponse.json({ totalSize: assetIds.length, archives: [{ assetIds, size: 1 }] }),
+      );
+    }),
+    http.post('*/api/download/archive', async ({ request }) => {
+      onMutation?.('POST /download/archive', await request.json());
+      return guard(
+        () => new HttpResponse(new Blob(['zip']), { headers: { 'content-type': 'application/zip' } }),
+      );
+    }),
     http.get('*/api/shared-links', ({ request }) => {
       const albumId = new URL(request.url).searchParams.get('albumId');
       return guard(() => HttpResponse.json(sharedLinks.filter((l) => l.album.id === albumId)));

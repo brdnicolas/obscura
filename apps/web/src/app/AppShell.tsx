@@ -1,6 +1,17 @@
 import { Glass, TabBar, TabBarItem, Tooltip, cx } from '@obscura/ui';
 import { Link, Outlet, useNavigate, useRouterState } from '@tanstack/react-router';
-import { Folder, Heart, Image, ImageSparkles, LogOut, Search, Trash2, Upload, Users } from 'lucide-react';
+import {
+  Folder,
+  Heart,
+  Image,
+  ImageSparkles,
+  Keyboard,
+  LogOut,
+  Search,
+  Trash2,
+  Upload,
+  Users,
+} from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { SearchContext } from '../features/search/context';
 import { SearchOverlay } from '../features/search/SearchOverlay';
@@ -8,7 +19,9 @@ import { useUpload } from '../features/upload/context';
 import { UploadProvider } from '../features/upload/UploadProvider';
 import { useTranslation } from 'react-i18next';
 import { useLogout } from '../features/auth/queries';
+import { keyIsTaken } from '../lib/keys';
 import { useOnline } from '../lib/pwa';
+import { ShortcutsDialog } from './ShortcutsDialog';
 import styles from './AppShell.module.css';
 
 /**
@@ -22,12 +35,17 @@ export function AppShell() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   // ⌘K (Ctrl+K elsewhere) opens the search over the current screen, and closes it again.
+  // "?" lists every shortcut.
   const [searchOpen, setSearchOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key.toLowerCase() === 'k' && (event.metaKey || event.ctrlKey)) {
         event.preventDefault();
         setSearchOpen((open) => !open);
+      } else if (event.key === '?' && !event.metaKey && !event.ctrlKey && !keyIsTaken(event)) {
+        event.preventDefault();
+        setShortcutsOpen(true);
       }
     };
     window.addEventListener('keydown', onKey);
@@ -92,6 +110,16 @@ export function AppShell() {
                 </Link>
               </Tooltip>
               <RailImport />
+              <Tooltip content={`${t('shortcuts.open')} (?)`} side="right">
+                <button
+                  type="button"
+                  className={styles.railItem}
+                  aria-label={t('shortcuts.open')}
+                  onClick={() => setShortcutsOpen(true)}
+                >
+                  <Keyboard />
+                </button>
+              </Tooltip>
               <Tooltip content={t('auth.logout')} side="right">
                 <button
                   type="button"
@@ -129,6 +157,7 @@ export function AppShell() {
             </button>
           </div>
           <SearchOverlay open={searchOpen} onOpenChange={setSearchOpen} />
+          <ShortcutsDialog open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
         </div>
       </UploadProvider>
     </SearchContext>

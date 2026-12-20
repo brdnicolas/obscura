@@ -11,13 +11,32 @@ import {
   DialogContent,
 } from '@obscura/ui';
 import { useQueryClient } from '@tanstack/react-query';
-import { CircleCheck, Download, Expand, FolderPlus, Heart, HeartOff, RotateCcw, Trash2 } from 'lucide-react';
+import {
+  CalendarClock,
+  CircleCheck,
+  Download,
+  Expand,
+  FolderMinus,
+  FolderPlus,
+  Heart,
+  HeartOff,
+  RotateCcw,
+  Trash2,
+} from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { immich } from '../../lib/immich';
 import { AddToAlbumDialog } from '../albums/AddToAlbumDialog';
 import { useMediaQuery } from './viewer/useMediaQuery';
-import { loadedAssets, useDeleteForever, useRestore, useSetFavorite, useTrash } from './queries';
+import { DateDialog } from './DateDialog';
+import { downloadOriginals } from './download';
+import {
+  loadedAssets,
+  useDeleteForever,
+  useRemoveFromAlbums,
+  useRestore,
+  useSetFavorite,
+  useTrash,
+} from './queries';
 
 interface AssetContextMenuProps {
   children: ReactNode;
@@ -31,6 +50,8 @@ interface AssetContextMenuProps {
   onSelect: (id: string) => void;
   /** After a selection was trashed, restored or deleted. */
   onDone: () => void;
+  /** In an album folder: its albums, to take photos out of them. */
+  albumIds?: string[] | null;
   /** No menu at all (a guest on a shared link). */
   disabled?: boolean;
   /** Right-click outside a photo (empty space, header): the page's own items (new album, select…). */
@@ -51,6 +72,7 @@ export function AssetContextMenu({
   onOpen,
   onSelect,
   onDone,
+  albumIds = null,
   disabled = false,
   pageItems,
   className,
@@ -62,6 +84,8 @@ export function AssetContextMenu({
   const toTrash = useTrash();
   const restore = useRestore();
   const deleteForever = useDeleteForever();
+  const removeFromAlbums = useRemoveFromAlbums();
+  const [dating, setDating] = useState<TimelineAsset[] | null>(null);
   const [target, setTarget] = useState<TimelineAsset | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [adding, setAdding] = useState(false);
@@ -73,11 +97,8 @@ export function AssetContextMenu({
   const allFavorite = target ? assets().every((a) => a.isFavorite) : false;
   const remove = trash ? deleteForever : toTrash;
 
-  const download = (id: string) => {
-    const link = document.createElement('a');
-    link.href = immich.assetOriginalUrl(id);
-    link.download = '';
-    link.click();
+  const afterSelection = () => {
+    if (target && selected.has(target.id)) onDone();
   };
 
   return (
@@ -128,12 +149,21 @@ export function AssetContextMenu({
                 <ContextMenuItem icon={<FolderPlus />} onSelect={() => setAdding(true)}>
                   {t('addToAlbum.menu')}
                 </ContextMenuItem>
-                {count === 1 && (
-                  <ContextMenuItem icon={<Download />} onSelect={() => download(target.id)}>
-                    {t('viewer.download')}
-                  </ContextMenuItem>
-                )}
+                <ContextMenuItem icon={<CalendarClock />} onSelect={() => setDating(assets())}>
+                  {t('date.menu')}
+                </ContextMenuItem>
               </>
+            )}
+            <ContextMenuItem icon={<Download />} onSelect={() => void downloadOriginals(ids)}>
+              {count > 1 ? t('selection.download', { count }) : t('viewer.download')}
+            </ContextMenuItem>
+            {albumIds && (
+              <ContextMenuItem
+                icon={<FolderMinus />}
+                onSelect={() => removeFromAlbums.mutate({ albumIds, ids }, { onSuccess: afterSelection })}
+              >
+                {t('selection.removeFromAlbum')}
+              </ContextMenuItem>
             )}
             <ContextMenuSeparator />
             <ContextMenuItem icon={<Trash2 />} destructive onSelect={() => setConfirming(true)}>
@@ -148,6 +178,7 @@ export function AssetContextMenu({
       </ContextMenu>
 
       {adding && <AddToAlbumDialog ids={ids} onClose={() => setAdding(false)} />}
+      {dating && <DateDialog photos={dating} onClose={() => setDating(null)} onDone={afterSelection} />}
       <Dialog open={confirming} onOpenChange={setConfirming}>
         <DialogContent
           title={trash ? t('trash.deleteTitle', { count }) : t('selection.trashTitle', { count })}

@@ -122,3 +122,52 @@ export const trashDaysQuery = queryOptions({
   queryFn: () => immich.getTrashDays(),
   staleTime: Infinity,
 });
+
+/** New dates move photos between months: refetch every grid and the photos' details. */
+export function useSetDate() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ ids, when }: { ids: string[]; when: { to: string } | { shiftMinutes: number } }) =>
+      immich.setDate(ids, when),
+    onSuccess: (_data, { ids }) => {
+      for (const id of ids) void client.invalidateQueries({ queryKey: assetQuery(id).queryKey });
+      void client.invalidateQueries({ queryKey: ['timeline'] });
+      void client.invalidateQueries({ queryKey: ['memories'] });
+    },
+  });
+}
+
+/**
+ * Out of the albums of an open folder (a photo may sit in a sub-album): they leave that grid and
+ * stay in the library.
+ */
+export function useRemoveFromAlbums() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ albumIds, ids }: { albumIds: string[]; ids: string[] }) => {
+      for (const albumId of albumIds) await immich.removeFromAlbum(albumId, ids);
+    },
+    onSuccess: (_data, { ids }) => {
+      const gone = new Set(ids);
+      client.setQueriesData<TimelineAsset[]>(
+        {
+          predicate: (q) =>
+            q.queryKey[0] === 'timeline' && Boolean((q.queryKey[1] as TimelineFilter)?.albumIds),
+        },
+        (assets) => (isAssetList(assets) ? assets.filter((a) => !gone.has(a.id)) : assets),
+      );
+      void client.invalidateQueries({ queryKey: ['timeline'] });
+      void client.invalidateQueries({ queryKey: ['albums'] });
+    },
+  });
+}
+
+/** Every photo of a set, fetching the months not loaded yet (a few at a time), in timeline order. */
+export async function allAssets(client: QueryClient, months: string[], filter: TimelineFilter = {}) {
+  const lists: TimelineAsset[][] = [];
+  for (let i = 0; i < months.length; i += 6) {
+    const batch = months.slice(i, i + 6);
+    lists.push(...(await Promise.all(batch.map((month) => client.fetchQuery(monthQuery(month, filter))))));
+  }
+  return lists.flat();
+}

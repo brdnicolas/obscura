@@ -188,6 +188,10 @@ function send(res: ServerResponse, status: number, body?: unknown, headers: Reco
     res.writeHead(status, headers).end();
     return;
   }
+  if (Buffer.isBuffer(body)) {
+    res.writeHead(status, headers).end(body);
+    return;
+  }
   const isText = typeof body === 'string';
   res
     .writeHead(status, { 'content-type': isText ? 'image/svg+xml' : 'application/json', ...headers })
@@ -337,10 +341,37 @@ async function handleOwner(req: IncomingMessage, res: ServerResponse, url: URL) 
     return send(res, 200, svg(found.hue), { 'cache-control': 'private, max-age=86400' });
   }
   if (route === 'PUT /assets') {
-    const body = (await readJson(req)) as { ids: string[]; isFavorite?: boolean };
-    for (const a of assets)
-      if (body.ids.includes(a.id) && body.isFavorite !== undefined) a.isFavorite = body.isFavorite;
+    const body = (await readJson(req)) as {
+      ids: string[];
+      isFavorite?: boolean;
+      dateTimeOriginal?: string;
+      dateTimeRelative?: number;
+    };
+    if (body.dateTimeOriginal !== undefined && body.dateTimeRelative !== undefined)
+      return send(res, 400, { message: 'fake: dateTimeOriginal and dateTimeRelative together' });
+    for (const a of assets.filter((x) => body.ids.includes(x.id))) {
+      if (body.isFavorite !== undefined) a.isFavorite = body.isFavorite;
+      // Immich keeps the wall-clock time written with its offset.
+      if (body.dateTimeOriginal) a.takenAt = body.dateTimeOriginal.slice(0, 19);
+      if (body.dateTimeRelative)
+        a.takenAt = new Date(Date.parse(`${a.takenAt}Z`) + body.dateTimeRelative * 60_000)
+          .toISOString()
+          .slice(0, 19);
+    }
     return send(res, 204);
+  }
+  if (route === 'POST /download/info') {
+    const body = (await readJson(req)) as { assetIds: string[] };
+    return send(res, 200, {
+      totalSize: body.assetIds.length,
+      archives: [{ assetIds: body.assetIds, size: 1 }],
+    });
+  }
+  if (route === 'POST /download/archive') {
+    const body = (await readJson(req)) as { assetIds: string[] };
+    return send(res, 200, Buffer.from(`zip:${body.assetIds.join(',')}`), {
+      'content-type': 'application/zip',
+    });
   }
   if (route === 'DELETE /assets') {
     const body = (await readJson(req)) as { ids: string[]; force?: boolean };
@@ -416,6 +447,12 @@ async function handleOwner(req: IncomingMessage, res: ServerResponse, url: URL) 
     if (method === 'DELETE' && !albumPath[2]) {
       albums.splice(albums.indexOf(album), 1);
       return send(res, 204);
+    }
+    if (method === 'DELETE' && albumPath[2]) {
+      const body = (await readJson(req)) as { ids: string[] };
+      const answer = body.ids.map((id) => ({ id, success: album.assetIds.includes(id) }));
+      album.assetIds = album.assetIds.filter((id) => !body.ids.includes(id));
+      return send(res, 200, answer);
     }
     if (method === 'PUT' && albumPath[2]) {
       const body = (await readJson(req)) as { ids: string[] };

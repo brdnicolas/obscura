@@ -103,7 +103,12 @@
     "trashTitle_other": "Move {{count}} items to the trash?",
     "trashDescription": "They stay in Immich’s trash for 30 days, where you can restore them.",
     "trashConfirm": "Move to trash",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "all": "Select all",
+    "download_one": "Download original",
+    "download_other": "Download {{count}} originals",
+    "downloading": "Preparing download…",
+    "removeFromAlbum": "Remove from album"
   },
   "viewer": {
     "title": "Viewer",
@@ -331,5 +336,49 @@
     "search": "Search albums",
     "none": "No album matches.",
     "confirm": "Add"
+  },
+  "date": {
+    "menu": "Change date…",
+    "title_one": "Change date",
+    "title_other": "Change the date of {{count}} items",
+    "current": "Now: {{date}}",
+    "earliest": "Earliest: {{date}}",
+    "mode": "How to change the dates",
+    "shift": "Shift",
+    "same": "Same date",
+    "new": "New date",
+    "newEarliest": "New date of the earliest",
+    "noShift": "Pick another date: the others follow by the same amount.",
+    "shiftAll_one": "Shifted by {{shift}}.",
+    "shiftAll_other": "All {{count}} items move by {{shift}} and keep their order.",
+    "sameAll_one": "It takes this date.",
+    "sameAll_other": "All {{count}} items take this date.",
+    "confirm": "Change",
+    "error": "Immich refused the change. Try again."
+  },
+  "shortcuts": {
+    "title": "Keyboard shortcuts",
+    "open": "Keyboard shortcuts",
+    "general": "Everywhere",
+    "search": "Search",
+    "help": "Show shortcuts",
+    "grid": "Photo and face grids",
+    "selectAll": "Select all",
+    "toggle": "Add to the selection",
+    "range": "Select a range",
+    "favorite": "Favourite",
+    "trash": "Delete the selection",
+    "leave": "Leave selection",
+    "viewer": "Viewer",
+    "browse": "Previous, next",
+    "info": "Info",
+    "close": "Close",
+    "memories": "Memories",
+    "pause": "Pause or play",
+    "click": "click",
+    "esc": "Esc",
+    "delete": "Delete",
+    "space": "Space",
+    "shift": "Shift"
   }
 }

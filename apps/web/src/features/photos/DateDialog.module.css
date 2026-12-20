@@ -1,0 +1,7 @@
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
+.error {
+  color: var(--danger);
+}

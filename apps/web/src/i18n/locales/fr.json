@@ -103,7 +103,12 @@
     "trashTitle_other": "Mettre {{count}} éléments à la corbeille ?",
     "trashDescription": "Ils restent 30 jours dans la corbeille d’Immich, d’où tu peux les restaurer.",
     "trashConfirm": "Mettre à la corbeille",
-    "cancel": "Annuler"
+    "cancel": "Annuler",
+    "all": "Tout sélectionner",
+    "download_one": "Télécharger l’original",
+    "download_other": "Télécharger les {{count}} originaux",
+    "downloading": "Préparation du téléchargement…",
+    "removeFromAlbum": "Retirer de l’album"
   },
   "viewer": {
     "title": "Visionneuse",
@@ -331,5 +336,49 @@
     "search": "Rechercher un album",
     "none": "Aucun album ne correspond.",
     "confirm": "Ajouter"
+  },
+  "date": {
+    "menu": "Modifier la date…",
+    "title_one": "Modifier la date",
+    "title_other": "Modifier la date de {{count}} éléments",
+    "current": "Actuellement : {{date}}",
+    "earliest": "Le plus ancien : {{date}}",
+    "mode": "Comment changer les dates",
+    "shift": "Décaler",
+    "same": "Même date",
+    "new": "Nouvelle date",
+    "newEarliest": "Nouvelle date du plus ancien",
+    "noShift": "Choisis une autre date : les autres suivront du même décalage.",
+    "shiftAll_one": "Décalage de {{shift}}.",
+    "shiftAll_other": "Les {{count}} éléments sont décalés de {{shift}} et gardent leur ordre.",
+    "sameAll_one": "Il prend cette date.",
+    "sameAll_other": "Les {{count}} éléments prennent tous cette date.",
+    "confirm": "Modifier",
+    "error": "Immich a refusé la modification. Réessaie."
+  },
+  "shortcuts": {
+    "title": "Raccourcis clavier",
+    "open": "Raccourcis clavier",
+    "general": "Partout",
+    "search": "Rechercher",
+    "help": "Afficher les raccourcis",
+    "grid": "Grilles de photos et visages",
+    "selectAll": "Tout sélectionner",
+    "toggle": "Ajouter à la sélection",
+    "range": "Sélectionner une série",
+    "favorite": "Mettre en favori",
+    "trash": "Supprimer la sélection",
+    "leave": "Quitter la sélection",
+    "viewer": "Visionneuse",
+    "browse": "Précédente, suivante",
+    "info": "Informations",
+    "close": "Fermer",
+    "memories": "Souvenirs",
+    "pause": "Pause ou lecture",
+    "click": "clic",
+    "esc": "Échap",
+    "delete": "Suppr",
+    "space": "Espace",
+    "shift": "Maj"
   }
 }

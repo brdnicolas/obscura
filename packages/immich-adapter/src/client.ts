@@ -5,6 +5,9 @@ import {
   createAlbum,
   deleteAlbum,
   deleteAssets,
+  downloadArchive,
+  getDownloadInfo,
+  removeAssetFromAlbum,
   mergePeople,
   emptyTrash,
   getServerConfig,
@@ -350,6 +353,18 @@ export function createImmichClient(options: ImmichClientOptions) {
       await change(() => updateAssets({ assetBulkUpdateDto: { ids, isFavorite } }, requestOpts()));
     },
 
+    /**
+     * Changes when photos were taken: all to one moment (`to`, ISO 8601 with its offset, e.g.
+     * `2024-04-12T10:42:00+02:00`), or each one shifted by the same number of minutes, which keeps
+     * their order.
+     */
+    async setDate(ids: string[], when: { to: string } | { shiftMinutes: number }): Promise<void> {
+      if (ids.length === 0) return;
+      const dto =
+        'to' in when ? { ids, dateTimeOriginal: when.to } : { ids, dateTimeRelative: when.shiftMinutes };
+      await change(() => updateAssets({ assetBulkUpdateDto: dto }, requestOpts()));
+    },
+
     /** Moves assets to Immich's trash (recoverable for 30 days), never a hard delete. */
     async trashAssets(ids: string[]): Promise<void> {
       await change(() => deleteAssets({ assetBulkDeleteDto: { ids, force: false } }, requestOpts()));
@@ -404,6 +419,28 @@ export function createImmichClient(options: ImmichClientOptions) {
     async addToAlbum(albumId: string, assetIds: string[]): Promise<void> {
       if (assetIds.length === 0) return;
       await change(() => addAssetsToAlbum({ id: albumId, bulkIdsDto: { ids: assetIds } }, requestOpts()));
+    },
+
+    /** Takes assets out of an album (they stay in the library); those not in it are ignored. */
+    async removeFromAlbum(albumId: string, assetIds: string[]): Promise<void> {
+      if (assetIds.length === 0) return;
+      await change(() => removeAssetFromAlbum({ id: albumId, bulkIdsDto: { ids: assetIds } }, requestOpts()));
+    },
+
+    /**
+     * Originals of several assets as zip files: Immich splits them into archives of at most 4 GiB,
+     * each returned as it is ready.
+     */
+    async *downloadZips(assetIds: string[]): AsyncGenerator<Blob> {
+      if (assetIds.length === 0) return;
+      const { archives } = await call(() =>
+        getDownloadInfo({ downloadInfoDto: { assetIds } }, requestOpts()),
+      );
+      for (const archive of archives) {
+        yield await call(() =>
+          downloadArchive({ downloadArchiveDto: { assetIds: archive.assetIds } }, requestOpts()),
+        );
+      }
     },
 
     /**

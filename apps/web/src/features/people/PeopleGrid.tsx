@@ -1,10 +1,11 @@
 import type { Person } from '@obscura/immich-adapter';
 import { Avatar, Glass, IconButton } from '@obscura/ui';
 import { Link } from '@tanstack/react-router';
-import { UserX, X } from 'lucide-react';
+import { CheckCheck, UserX, X } from 'lucide-react';
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { immich } from '../../lib/immich';
+import { keyIsTaken, withMod } from '../../lib/keys';
 import bar from '../photos/SelectionBar.module.css';
 import styles from './People.module.css';
 import { PersonContextMenu } from './PersonContextMenu';
@@ -52,15 +53,30 @@ export function PeopleGrid({ people, selection, onSelectionChange }: PeopleGridP
     );
   };
 
+  const selectAll = () => onSelectionChange(new Set(people.map((p) => p.id)));
+
+  // ⌘/Ctrl A selects every face; with a selection, Delete removes it (after confirmation), Escape
+  // leaves. A field, menu or dialog keeps its keys (one closing on Escape has already used it).
   useEffect(() => {
-    if (!selecting) return;
     const onKey = (event: KeyboardEvent) => {
-      // A menu or dialog that closes on Escape has already handled it.
-      if (event.key === 'Escape' && !event.defaultPrevented) onSelectionChange(null);
+      if (keyIsTaken(event) || event.altKey) return;
+      const key = event.key.toLowerCase();
+      if (withMod(event) && key === 'a' && !event.shiftKey) {
+        if (people.length === 0) return;
+        event.preventDefault();
+        selectAll();
+      } else if (!selecting || withMod(event)) {
+        return;
+      } else if (key === 'escape') {
+        onSelectionChange(null);
+      } else if ((key === 'delete' || key === 'backspace') && selected.length > 0) {
+        event.preventDefault();
+        setRemoving(selected);
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [selecting, onSelectionChange]);
+  });
 
   return (
     <>
@@ -135,6 +151,9 @@ export function PeopleGrid({ people, selection, onSelectionChange }: PeopleGridP
           <span className={bar.count} aria-live="polite">
             {t('selection.count', { count: selected.length })}
           </span>
+          {selected.length < people.length && (
+            <IconButton label={t('selection.all')} icon={<CheckCheck />} onClick={selectAll} />
+          )}
           <IconButton
             label={t('people.remove')}
             icon={<UserX />}

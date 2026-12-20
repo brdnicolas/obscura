@@ -17,6 +17,7 @@ import {
 } from '@obscura/ui';
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  CalendarClock,
   ChevronLeft,
   ChevronRight,
   Download,
@@ -29,6 +30,8 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { immich } from '../../../lib/immich';
+import { DateDialog } from '../DateDialog';
+import { downloadOriginals } from '../download';
 import { dayLabel, placeOf, timeLabel } from '../format';
 import { assetQuery, monthQuery, useDeleteForever, useRestore, useSetFavorite, useTrash } from '../queries';
 import { InfoPanel } from './InfoPanel';
@@ -82,6 +85,7 @@ export default function Viewer({
   const [info, setInfo] = useState(false);
   const [chrome, setChrome] = useState(true);
   const [confirming, setConfirming] = useState(false);
+  const [dating, setDating] = useState(false);
   const compact = useMediaQuery('(max-width: 767px)');
 
   // The month holding this asset: from the grid's cache, else from the asset's own date.
@@ -115,12 +119,7 @@ export default function Viewer({
 
   const go = (target: TimelineAsset | undefined) => target && onNavigate(target.id);
   const toggleFavorite = () => favorite.mutate({ ids: [assetId], isFavorite: !isFavorite });
-  const download = () => {
-    const link = document.createElement('a');
-    link.href = immich.assetOriginalUrl(assetId);
-    link.download = details.data?.fileName ?? '';
-    link.click();
-  };
+  const download = () => void downloadOriginals([assetId], details.data?.fileName ?? '');
   /** Trash (library) or delete for good (trash), or restore: then on to a neighbour. */
   const leave = async (action: typeof remove | typeof restore) => {
     const after = next ?? previous;
@@ -132,7 +131,7 @@ export default function Viewer({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (confirming || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (confirming || dating || e.metaKey || e.ctrlKey || e.altKey) return;
       if ((e.target as HTMLElement | null)?.closest('input, textarea, [role="menu"]')) return;
       if (e.key === 'ArrowLeft') go(previous);
       else if (e.key === 'ArrowRight') go(next);
@@ -209,6 +208,9 @@ export default function Viewer({
         </MenuTrigger>
         {/* In the phone capsule the button sits 4px (--space-1) inside it: line up with the capsule. */}
         <MenuContent inset={compact ? 4 : 0}>
+          <MenuItem icon={<CalendarClock />} onSelect={() => setDating(true)} disabled={!takenAt}>
+            {t('date.menu')}
+          </MenuItem>
           <MenuItem icon={<Download />} onSelect={download}>
             {t('viewer.download')}
           </MenuItem>
@@ -221,7 +223,7 @@ export default function Viewer({
   );
 
   return (
-    <Dialog open onOpenChange={(open) => !open && !confirming && onClose()}>
+    <Dialog open onOpenChange={(open) => !open && !confirming && !dating && onClose()}>
       <DialogFullscreen title={t('viewer.title')} className={styles.viewer}>
         <Stage
           key={assetId}
@@ -288,6 +290,9 @@ export default function Viewer({
           </Glass>
         )}
 
+        {dating && takenAt && (
+          <DateDialog photos={[{ id: assetId, takenAt }]} onClose={() => setDating(false)} />
+        )}
         <Dialog open={confirming} onOpenChange={setConfirming}>
           <DialogContent
             title={inTrash ? t('trash.deleteTitle', { count: 1 }) : t('viewer.trashTitle')}
