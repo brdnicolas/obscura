@@ -5,6 +5,17 @@ import {
   createAlbum,
   deleteAlbum,
   deleteAssets,
+  deleteDuplicate,
+  deleteFace,
+  editAsset,
+  getAssetDuplicates,
+  getAssetEdits,
+  getFaces,
+  getMapMarkers,
+  reassignFacesById,
+  removeAssetEdits,
+  resolveDuplicates,
+  AssetEditAction,
   downloadArchive,
   getDownloadInfo,
   removeAssetFromAlbum,
@@ -43,6 +54,9 @@ import { toAlbum, toAssetDetails, toTimelineAsset, toTimelineAssets } from './ma
 import type {
   Album,
   AssetDetails,
+  DuplicateGroup,
+  Face,
+  MapMarker,
   Memory,
   Person,
   SearchField,
@@ -365,6 +379,27 @@ export function createImmichClient(options: ImmichClientOptions) {
       await change(() => updateAssets({ assetBulkUpdateDto: dto }, requestOpts()));
     },
 
+    /**
+     * Turns a photo a quarter turn (90 clockwise, -90 the other way), on top of its other edits.
+     * Immich keeps the original and draws new thumbnails a moment later (their thumbhash changes).
+     */
+    async rotate(id: string, by: 90 | -90): Promise<void> {
+      const { edits } = await call(() => getAssetEdits({ id }, requestOpts()));
+      const current = edits.find((e) => e.action === AssetEditAction.Rotate);
+      const before = current && 'angle' in current.parameters ? current.parameters.angle : 0;
+      const angle = (((before + by) % 360) + 360) % 360;
+      const others = edits
+        .filter((e) => e.action !== AssetEditAction.Rotate)
+        .map(({ action, parameters }) => ({ action, parameters }));
+      const next =
+        angle === 0 ? others : [...others, { action: AssetEditAction.Rotate, parameters: { angle } }];
+      await change(() =>
+        next.length === 0
+          ? removeAssetEdits({ id }, requestOpts())
+          : editAsset({ id, assetEditsCreateDto: { edits: next } }, requestOpts()),
+      );
+    },
+
     /** Moves assets to Immich's trash (recoverable for 30 days), never a hard delete. */
     async trashAssets(ids: string[]): Promise<void> {
       await change(() => deleteAssets({ assetBulkDeleteDto: { ids, force: false } }, requestOpts()));
@@ -395,9 +430,15 @@ export function createImmichClient(options: ImmichClientOptions) {
       return (await call(() => getServerConfig(requestOpts()))).trashDays;
     },
 
-    /** URL of an asset image, served through the same base URL (the BFF proxy in the browser). */
-    assetThumbnailUrl(assetId: string, size: ThumbnailSize = 'thumbnail'): string {
-      return `${baseUrl}/assets/${encodeURIComponent(assetId)}/thumbnail?size=${size}`;
+    /**
+     * URL of an asset image, served through the same base URL (the BFF proxy in the browser). The
+     * rotated or cropped version when there is one; `version` (the asset's thumbhash) changes the
+     * URL when the image changes, so caches never show the old one.
+     */
+    assetThumbnailUrl(assetId: string, size: ThumbnailSize = 'thumbnail', version?: string | null): string {
+      const query = new URLSearchParams({ size, edited: 'true' });
+      if (version) query.set('c', version);
+      return `${baseUrl}/assets/${encodeURIComponent(assetId)}/thumbnail?${query}`;
     },
 
     /** Asks Immich which files it already has (SHA-1, hex or base64), before sending them. */
@@ -486,6 +527,83 @@ export function createImmichClient(options: ImmichClientOptions) {
 
     async removeSharedLink(id: string): Promise<void> {
       await call(() => removeSharedLink({ id }, requestOpts()));
+    },
+
+    /** The faces Immich found on a photo. */
+    async listFaces(assetId: string): Promise<Face[]> {
+      const faces = await call(() => getFaces({ id: assetId }, requestOpts()));
+      return faces.map((f) => {
+        const w = f.imageWidth || 1;
+        const h = f.imageHeight || 1;
+        return {
+          id: f.id,
+          person: f.person ? { id: f.person.id, name: f.person.name } : null,
+          box: {
+            left: f.boundingBoxX1 / w,
+            top: f.boundingBoxY1 / h,
+            right: f.boundingBoxX2 / w,
+            bottom: f.boundingBoxY2 / h,
+          },
+        };
+      });
+    },
+
+    /** Gives a face of a photo to someone else (or to someone, when nobody had it). */
+    async assignFace(faceId: string, personId: string): Promise<void> {
+      await change(() => reassignFacesById({ id: personId, faceDto: { id: faceId } }, requestOpts()));
+    },
+
+    /**
+     * Takes a face off a photo: Immich hides it (soft delete), so the next recognition does not bring
+     * it back; the photo stays.
+     */
+    async removeFace(faceId: string): Promise<void> {
+      await change(() => deleteFace({ id: faceId, assetFaceDeleteDto: { force: false } }, requestOpts()));
+    },
+
+    /** The photo an album shows on its tile. */
+    async setAlbumCover(albumId: string, assetId: string): Promise<void> {
+      await change(() =>
+        updateAlbumInfo({ id: albumId, updateAlbumDto: { albumThumbnailAssetId: assetId } }, requestOpts()),
+      );
+    },
+
+    /** Every photo with GPS coordinates (the library, not archived or shared ones). */
+    async listMapMarkers(): Promise<MapMarker[]> {
+      const markers = await call(() => getMapMarkers({ isArchived: false }, requestOpts()));
+      return markers.map((m) => ({ id: m.id, lat: m.lat, lon: m.lon, city: m.city, country: m.country }));
+    },
+
+    /** The map's look, as Immich serves it (a MapLibre style URL). */
+    async getMapStyle(): Promise<string> {
+      return (await call(() => getServerConfig(requestOpts()))).mapDarkStyleUrl;
+    },
+
+    /** Groups of photos Immich found to be duplicates. */
+    async listDuplicates(): Promise<DuplicateGroup[]> {
+      const groups = await call(() => getAssetDuplicates(requestOpts()));
+      return groups.map((g) => ({
+        id: g.duplicateId,
+        assets: g.assets.map(toAssetDetails),
+        suggestedKeep: g.suggestedKeepAssetIds,
+      }));
+    },
+
+    /** Keeps some photos of a duplicate group; the others go to the trash. */
+    async resolveDuplicate(id: string, keep: string[], trash: string[]): Promise<void> {
+      await change(() =>
+        resolveDuplicates(
+          {
+            duplicateResolveDto: { groups: [{ duplicateId: id, keepAssetIds: keep, trashAssetIds: trash }] },
+          },
+          requestOpts(),
+        ),
+      );
+    },
+
+    /** "These are not duplicates": Immich forgets the group, the photos stay. */
+    async dismissDuplicate(id: string): Promise<void> {
+      await change(() => deleteDuplicate({ id }, requestOpts()));
     },
 
     /** Face thumbnail of a recognised person. */

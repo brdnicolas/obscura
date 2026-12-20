@@ -182,7 +182,7 @@ export function Stage({ assetId, kind, thumbhash, alt, onPrevious, onNext, onDis
           <video
             className={styles.video}
             src={immich.assetVideoUrl(assetId)}
-            poster={immich.assetThumbnailUrl(assetId, 'preview')}
+            poster={immich.assetThumbnailUrl(assetId, 'preview', thumbhash)}
             controls
             autoPlay
             playsInline
@@ -192,14 +192,14 @@ export function Stage({ assetId, kind, thumbhash, alt, onPrevious, onNext, onDis
             {hash && <img className={styles.image} src={hash} alt="" aria-hidden draggable={false} />}
             <img
               className={styles.image}
-              src={immich.assetThumbnailUrl(assetId, 'thumbnail')}
+              src={immich.assetThumbnailUrl(assetId, 'thumbnail', thumbhash)}
               alt=""
               aria-hidden
               draggable={false}
             />
             <img
               className={cx(styles.image, styles.preview, loaded && styles.loaded)}
-              src={immich.assetThumbnailUrl(assetId, 'preview')}
+              src={immich.assetThumbnailUrl(assetId, 'preview', thumbhash)}
               alt={alt}
               draggable={false}
               onLoad={() => setLoaded(true)}

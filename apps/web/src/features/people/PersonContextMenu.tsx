@@ -1,6 +1,5 @@
 import type { Person } from '@obscura/immich-adapter';
 import {
-  Avatar,
   Button,
   ContextMenu,
   ContextMenuContent,
@@ -10,19 +9,15 @@ import {
   Dialog,
   DialogClose,
   DialogContent,
-  SearchField,
   TextField,
 } from '@obscura/ui';
 import { useNavigate } from '@tanstack/react-router';
 import { CircleCheck, Images, Merge, Pencil, UserX } from 'lucide-react';
 import { useId, useState, type FormEvent, type ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
-import { fold } from '../../lib/fold';
-import { immich } from '../../lib/immich';
-import styles from './People.module.css';
+import { KEYS, comboLabel } from '../../lib/shortcuts';
+import { PickPersonDialog } from './PickPersonDialog';
 import { useMergePeople, useRenamePerson } from './queries';
-
-type Pending = 'rename' | 'merge' | null;
 
 /**
  * Right-click on a face: see their photos, select, rename, merge with someone, or remove. On a face of
@@ -33,69 +28,76 @@ export function PersonContextMenu({
   people,
   selected,
   onSelect,
+  onRename,
+  onMerge,
   onRemove,
   children,
 }: {
   person: Person;
-  /** Everyone, to pick whom to merge with. */
+  /** Everyone, to know whether anyone else is there to merge with. */
   people: Person[];
   selected: Person[];
   onSelect: () => void;
+  onRename: (person: Person) => void;
+  onMerge: (people: Person[]) => void;
   onRemove: (people: Person[]) => void;
   children: ReactElement;
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const [pending, setPending] = useState<Pending>(null);
-  const name = person.name || t('people.unnamed');
-  const close = () => setPending(null);
   const isSelected = selected.includes(person);
   const many = isSelected && selected.length > 1;
+  const acted = many ? selected : [person];
 
   return (
-    <>
-      <ContextMenu>
-        <ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
-        <ContextMenuContent>
-          {!many && (
-            <>
-              <ContextMenuItem
-                icon={<Images />}
-                onSelect={() => void navigate({ to: '/people', search: { id: person.id } })}
-              >
-                {t('context.openPerson')}
+    <ContextMenu>
+      <ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
+      <ContextMenuContent>
+        {!many && (
+          <>
+            <ContextMenuItem
+              icon={<Images />}
+              onSelect={() => void navigate({ to: '/people', search: { id: person.id } })}
+            >
+              {t('context.openPerson')}
+            </ContextMenuItem>
+            {!isSelected && (
+              <ContextMenuItem icon={<CircleCheck />} onSelect={onSelect}>
+                {t('context.select')}
               </ContextMenuItem>
-              {!isSelected && (
-                <ContextMenuItem icon={<CircleCheck />} onSelect={onSelect}>
-                  {t('context.select')}
-                </ContextMenuItem>
-              )}
-              <ContextMenuItem icon={<Pencil />} onSelect={() => setPending('rename')}>
-                {t('context.rename')}
-              </ContextMenuItem>
-              <ContextMenuItem
-                icon={<Merge />}
-                onSelect={() => setPending('merge')}
-                disabled={people.length < 2}
-              >
-                {t('context.merge')}
-              </ContextMenuItem>
-              <ContextMenuSeparator />
-            </>
-          )}
-          <ContextMenuItem icon={<UserX />} destructive onSelect={() => onRemove(many ? selected : [person])}>
-            {many ? t('people.removeMany', { count: selected.length }) : t('people.remove')}
-          </ContextMenuItem>
-        </ContextMenuContent>
-      </ContextMenu>
-
-      {pending === 'rename' && <RenamePersonDialog person={person} onClose={close} />}
-      {pending === 'merge' && <MergeDialog person={person} people={people} name={name} onClose={close} />}
-    </>
+            )}
+            <ContextMenuItem
+              icon={<Pencil />}
+              onSelect={() => onRename(person)}
+              shortcut={comboLabel(KEYS.rename)}
+            >
+              {t('context.rename')}
+            </ContextMenuItem>
+          </>
+        )}
+        <ContextMenuItem
+          icon={<Merge />}
+          onSelect={() => onMerge(acted)}
+          disabled={people.length < 2}
+          shortcut={comboLabel(KEYS.merge)}
+        >
+          {many ? t('people.mergeMany', { count: selected.length }) : t('context.merge')}
+        </ContextMenuItem>
+        <ContextMenuSeparator />
+        <ContextMenuItem
+          icon={<UserX />}
+          destructive
+          onSelect={() => onRemove(acted)}
+          shortcut={comboLabel(KEYS.trash)}
+        >
+          {many ? t('people.removeMany', { count: selected.length }) : t('people.remove')}
+        </ContextMenuItem>
+      </ContextMenuContent>
+    </ContextMenu>
   );
 }
 
-function RenamePersonDialog({ person, onClose }: { person: Person; onClose: () => void }) {
+export function RenamePersonDialog({ person, onClose }: { person: Person; onClose: () => void }) {
   const { t } = useTranslation();
   const formId = useId();
   const rename = useRenamePerson();
@@ -135,76 +137,26 @@ function RenamePersonDialog({ person, onClose }: { person: Person; onClose: () =
   );
 }
 
-function MergeDialog({
-  person,
-  people,
-  name,
-  onClose,
-}: {
-  person: Person;
-  people: Person[];
-  name: string;
-  onClose: () => void;
-}) {
+/** Merges people into one chosen person (one of them or anyone else): one person, all their faces. */
+export function MergePeopleDialog({ people, onClose }: { people: Person[]; onClose: () => void }) {
   const { t } = useTranslation();
   const merge = useMergePeople();
-  const [into, setInto] = useState<string | null>(null);
-  const [query, setQuery] = useState('');
-  const wanted = fold(query.trim());
-  const others = people.filter((p) => p.id !== person.id && (!wanted || fold(p.name).includes(wanted)));
+  const [first] = people;
+  const title =
+    people.length === 1
+      ? t('context.mergeTitle', { name: first?.name || t('people.unnamed') })
+      : t('people.mergeManyTitle', { count: people.length });
   return (
-    <Dialog open onOpenChange={(open) => !open && !merge.isPending && onClose()}>
-      <DialogContent
-        size="lg"
-        title={t('context.mergeTitle', { name })}
-        description={t('context.mergeDescription')}
-        actions={
-          <>
-            <DialogClose asChild>
-              <Button variant="secondary">{t('selection.cancel')}</Button>
-            </DialogClose>
-            <Button
-              variant="primary"
-              disabled={!into || merge.isPending}
-              onClick={async () => {
-                if (!into) return;
-                await merge.mutateAsync({ into, others: [person.id] });
-                onClose();
-              }}
-            >
-              {t('context.mergeConfirm')}
-            </Button>
-          </>
-        }
-      >
-        <SearchField
-          label={t('context.mergeSearch')}
-          value={query}
-          autoFocus
-          onChange={(e) => setQuery(e.target.value)}
-          className={styles.mergeSearch}
-        />
-        {others.length === 0 && <p className={styles.mergeEmpty}>{t('context.mergeNone')}</p>}
-        <ul className={styles.mergeList} role="listbox" aria-label={t('people.title')}>
-          {others.map((p) => (
-            <li key={p.id} role="option" aria-selected={into === p.id}>
-              <button
-                type="button"
-                className={into === p.id ? `${styles.mergeOption} ${styles.mergeChosen}` : styles.mergeOption}
-                onClick={() => setInto(p.id)}
-              >
-                <Avatar
-                  name={p.name}
-                  src={immich.personThumbnailUrl(p.id)}
-                  size="lg"
-                  selected={into === p.id}
-                />
-                <span>{p.name || t('people.unnamed')}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </DialogContent>
-    </Dialog>
+    <PickPersonDialog
+      title={title}
+      description={t('context.mergeDescription')}
+      confirmLabel={t('context.mergeConfirm')}
+      exclude={people.length === 1 && first ? [first.id] : []}
+      onPick={async (into) => {
+        const others = people.map((p) => p.id).filter((id) => id !== into);
+        if (others.length > 0) await merge.mutateAsync({ into, others });
+      }}
+      onClose={onClose}
+    />
   );
 }

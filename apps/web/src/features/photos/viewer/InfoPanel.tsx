@@ -4,10 +4,11 @@ import { Aperture, Calendar, FileImage, MapPin, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { immich } from '../../../lib/immich';
 import { formatBytes, formatDuration, fullDateLabel } from '../format';
+import { FacesList } from './FacesList';
 import styles from './Viewer.module.css';
 
 /** Metadata as plain rows — grey icon, text — like Photos on macOS. */
-export function InfoPanel({ asset }: { asset: AssetDetails }) {
+export function InfoPanel({ asset, editFaces = false }: { asset: AssetDetails; editFaces?: boolean }) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language;
   const place = [asset.city, asset.state !== asset.city ? asset.state : null, asset.country]
@@ -56,7 +57,13 @@ export function InfoPanel({ asset }: { asset: AssetDetails }) {
             {file.length > 0 && <span className={styles.sub}>{file.join(' · ')}</span>}
           </span>
         </li>
-        {asset.people.length > 0 && (
+        {editFaces && (
+          <li className={styles.facesRow}>
+            <Users aria-hidden />
+            <FacesList assetId={asset.id} version={asset.thumbhash} />
+          </li>
+        )}
+        {!editFaces && asset.people.length > 0 && (
           <li>
             <Users aria-hidden />
             <span className={styles.people}>

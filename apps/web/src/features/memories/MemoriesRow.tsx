@@ -46,7 +46,9 @@ export function MemoryCard({
       data-seen={memory.seen || undefined}
       onClick={() => onOpen(memory.id)}
     >
-      {cover && <img src={immich.assetThumbnailUrl(cover.id, 'preview')} alt="" loading="lazy" />}
+      {cover && (
+        <img src={immich.assetThumbnailUrl(cover.id, 'preview', cover.thumbhash)} alt="" loading="lazy" />
+      )}
       <span className={styles.caption}>
         <span className={styles.ago}>{t('memories.yearsAgo', { count: yearsAgo(memory) })}</span>
         <span className={styles.year}>{memory.year}</span>

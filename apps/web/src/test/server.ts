@@ -96,6 +96,8 @@ interface BffOptions {
   /** Simulates a session that expired on the BFF while the front still thinks it is valid. */
   sessionExpired?: boolean;
   people?: typeof DEFAULT_PEOPLE;
+  /** Groups of duplicate asset ids Immich found (the first is its pick to keep). */
+  duplicates?: { id: string; assets: string[] }[];
   /** Today's memories: year and asset ids. */
   memories?: { id: string; year: number; assets: string[]; seen?: boolean }[];
 }
@@ -128,6 +130,9 @@ function assetDto(a: FakeAsset) {
   };
 }
 
+/** Real thumbhashes: an asset's changes when it is turned, as Immich regenerates it. */
+const THUMBHASHES = ['1QcSHQRnh493V4dIh4eXh1h4kJUI', '3PcNNYSFeXh/d3eld0iHZoZgVwh2'];
+
 export function bffHandlers({
   authenticated = false,
   albums = DEFAULT_ALBUMS,
@@ -139,8 +144,14 @@ export function bffHandlers({
   guestLink,
   people = DEFAULT_PEOPLE,
   memories = [{ id: 'mem1', year: 2021, assets: ['p3', 'p1'] }],
+  duplicates: duplicateGroups = [],
 }: BffOptions = {}) {
   const peopleList = people.map((p) => ({ ...p }));
+  let duplicates = duplicateGroups.map((g) => ({ ...g }));
+  const edits = new Map<string, unknown[]>();
+  const turns = new Map<string, number>();
+  const faceOwners = new Map<string, string>();
+  const removedFaces = new Set<string>();
   const albumList = (albums as ReturnType<typeof album>[]).map((a) => ({ ...a }));
   let session = authenticated;
   const guard = (body: () => Response) =>
@@ -286,7 +297,112 @@ export function bffHandlers({
         return HttpResponse.json(bucketDto(assets));
       }),
     ),
-    http.get('*/api/server/config', () => guard(() => HttpResponse.json({ trashDays: 30 }))),
+    http.get('*/api/server/config', () =>
+      guard(() => HttpResponse.json({ trashDays: 30, mapDarkStyleUrl: 'https://tiles.example/dark.json' })),
+    ),
+    http.get('*/api/assets/:id/edits', ({ params }) =>
+      guard(() => HttpResponse.json({ assetId: params.id, edits: edits.get(String(params.id)) ?? [] })),
+    ),
+    http.put('*/api/assets/:id/edits', async ({ params, request }) => {
+      const body = (await request.json()) as { edits: unknown[] };
+      onMutation?.(`PUT /assets/${String(params.id)}/edits`, body);
+      edits.set(String(params.id), body.edits);
+      turns.set(String(params.id), (turns.get(String(params.id)) ?? 0) + 1);
+      return HttpResponse.json({ assetId: params.id, edits: body.edits });
+    }),
+    http.delete('*/api/assets/:id/edits', ({ params }) => {
+      onMutation?.(`DELETE /assets/${String(params.id)}/edits`, undefined);
+      edits.delete(String(params.id));
+      turns.set(String(params.id), (turns.get(String(params.id)) ?? 0) + 1);
+      return new HttpResponse(null, { status: 204 });
+    }),
+    // Faces: one per person on the photo, side by side.
+    http.get('*/api/faces', ({ request }) =>
+      guard(() => {
+        const id = new URL(request.url).searchParams.get('id');
+        const found = all.find((a) => a.id === id);
+        const faces = (found?.people ?? [])
+          .map((personId, i) => ({ personId, i, faceId: `face-${id}-${personId}` }))
+          .filter(({ faceId }) => !removedFaces.has(faceId))
+          .map(({ personId, i, faceId }) => {
+            const owner = faceOwners.get(faceId) ?? personId;
+            const person = peopleList.find((p) => p.id === owner);
+            return {
+              id: faceId,
+              imageWidth: 4000,
+              imageHeight: 3000,
+              boundingBoxX1: 400 + i * 1200,
+              boundingBoxY1: 600,
+              boundingBoxX2: 1200 + i * 1200,
+              boundingBoxY2: 1600,
+              sourceType: 'machine-learning',
+              person: person ? { ...person, birthDate: null } : null,
+            };
+          });
+        return HttpResponse.json(faces);
+      }),
+    ),
+    http.put('*/api/faces/:personId', async ({ params, request }) => {
+      const body = (await request.json()) as { id: string };
+      onMutation?.(`PUT /faces/${String(params.personId)}`, body);
+      faceOwners.set(body.id, String(params.personId));
+      return HttpResponse.json(peopleList.find((p) => p.id === params.personId));
+    }),
+    http.delete('*/api/faces/:id', async ({ params, request }) => {
+      onMutation?.(`DELETE /faces/${String(params.id)}`, await request.json());
+      removedFaces.add(String(params.id));
+      return new HttpResponse(null, { status: 204 });
+    }),
+    http.get('*/api/map/markers', () =>
+      guard(() =>
+        HttpResponse.json(
+          all
+            .filter((a) => a.city && !a.isTrashed)
+            .map((a, i) => ({
+              id: a.id,
+              lat: 35 + i * 0.01,
+              lon: 135.7 + i * 0.01,
+              city: a.city,
+              country: 'Japan',
+              state: null,
+            })),
+        ),
+      ),
+    ),
+    http.get('*/api/duplicates', () =>
+      guard(() =>
+        HttpResponse.json(
+          duplicates.map((group) => ({
+            duplicateId: group.id,
+            suggestedKeepAssetIds: group.assets.slice(0, 1),
+            assets: group.assets.flatMap((id) => {
+              const found = all.find((a) => a.id === id);
+              return found
+                ? [
+                    {
+                      ...assetDto(found),
+                      originalFileName: `${id}.jpg`,
+                      originalMimeType: 'image/jpeg',
+                      people: [],
+                    },
+                  ]
+                : [];
+            }),
+          })),
+        ),
+      ),
+    ),
+    http.post('*/api/duplicates/resolve', async ({ request }) => {
+      const body = (await request.json()) as { groups: { duplicateId: string }[] };
+      onMutation?.('POST /duplicates/resolve', body);
+      duplicates = duplicates.filter((g) => !body.groups.some((r) => r.duplicateId === g.id));
+      return HttpResponse.json(body.groups.map((g) => ({ id: g.duplicateId, success: true })));
+    }),
+    http.delete('*/api/duplicates/:id', ({ params }) => {
+      onMutation?.(`DELETE /duplicates/${String(params.id)}`, undefined);
+      duplicates = duplicates.filter((g) => g.id !== params.id);
+      return new HttpResponse(null, { status: 204 });
+    }),
     http.post('*/api/trash/restore/assets', async ({ request }) => {
       onMutation?.('POST /trash/restore/assets', await request.json());
       return HttpResponse.json({ count: 1 });
@@ -313,7 +429,7 @@ export function bffHandlers({
           height: 3000,
           isFavorite: found.isFavorite ?? false,
           duration: found.duration ?? null,
-          thumbhash: null,
+          thumbhash: turns.has(found.id) ? THUMBHASHES[(turns.get(found.id) ?? 0) % 2] : null,
           people: [{ id: 'pe1', name: 'Camille' }],
           exifInfo: {
             make: 'Sony',
@@ -420,11 +536,12 @@ export function bffHandlers({
       return HttpResponse.json(created, { status: 201 });
     }),
     http.patch('*/api/albums/:id', async ({ request, params }) => {
-      const body = (await request.json()) as { albumName: string };
+      const body = (await request.json()) as { albumName?: string; albumThumbnailAssetId?: string };
       onMutation?.(`PATCH /albums/${String(params.id)}`, body);
       const found = albumList.find((a) => a.id === params.id);
       if (!found) return HttpResponse.json({ message: 'Not found' }, { status: 404 });
-      found.albumName = body.albumName;
+      if (body.albumName !== undefined) found.albumName = body.albumName;
+      if (body.albumThumbnailAssetId !== undefined) found.albumThumbnailAssetId = body.albumThumbnailAssetId;
       return HttpResponse.json(found);
     }),
     http.delete('*/api/albums/:id', ({ params }) => {

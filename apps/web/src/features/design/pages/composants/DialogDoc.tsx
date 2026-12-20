@@ -94,6 +94,13 @@ export default function DialogDoc() {
             { name: 'description', type: 'ReactNode', description: 'Précision sous le titre.' },
             { name: 'actions', type: 'ReactNode', description: 'Boutons, alignés à droite.' },
             { name: 'children', type: 'ReactNode', description: 'Contenu libre (champs…).' },
+            {
+              name: 'size',
+              type: "'md' | 'lg' | 'xl'",
+              default: "'md'",
+              description:
+                'md : 420 px, une confirmation. lg : 600 px, une palette. xl : 720 px, une fiche (raccourcis).',
+            },
           ]}
         />
       </DocSection>

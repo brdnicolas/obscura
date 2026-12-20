@@ -1,0 +1,65 @@
+import { expect, test, type Page } from '@playwright/test';
+import { isPhone, resetLibrary, signIn, tiles } from './helpers';
+
+test.beforeEach(async ({ page }) => {
+  await resetLibrary(page);
+});
+
+const bar = (page: Page) => page.getByRole('toolbar', { name: 'Actions sur la sélection' });
+
+test('drag a rectangle over photos to select them, as on the desktop', async ({ page }) => {
+  test.skip(isPhone(page), 'A mouse gesture: phones select by tapping.');
+  await signIn(page);
+  await expect(tiles(page)).toHaveCount(5);
+  const first = await tiles(page).nth(0).boundingBox();
+  const third = await tiles(page).nth(2).boundingBox();
+  if (!first || !third) throw new Error('tiles not laid out');
+  // From the gap left of the first tile to the middle of the third.
+  await page.mouse.move(first.x - 4, first.y + 4);
+  await page.mouse.down();
+  await page.mouse.move(first.x + first.width / 2, first.y + first.height / 2, { steps: 4 });
+  await page.mouse.move(third.x + third.width / 2, third.y + third.height / 2, { steps: 8 });
+  await page.mouse.up();
+  await expect(bar(page).getByText('3 sélectionnées')).toBeVisible();
+  // The click that ends the drag did not open the viewer.
+  await expect(page.getByRole('dialog', { name: 'Visionneuse' })).toBeHidden();
+});
+
+test('turn a photo from the viewer', async ({ page }) => {
+  await signIn(page);
+  await tiles(page).first().click();
+  const viewer = page.getByRole('dialog', { name: 'Visionneuse' });
+  await expect(viewer).toBeVisible();
+  await viewer.getByRole('button', { name: 'Plus d’actions' }).click();
+  const turn = page.getByRole('menuitem', { name: 'Pivoter à droite' });
+  await expect(turn).toBeVisible();
+  const done = page.waitForResponse(
+    (r) => r.url().includes('/edits') && r.request().method() === 'PUT' && r.ok(),
+  );
+  await turn.click();
+  await done;
+  await expect(viewer).toBeVisible();
+});
+
+test('the map lists the photos with a place', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
+  await signIn(page, '/map');
+  await expect(page.getByText('4 photos localisées')).toBeVisible();
+  await expect(page.locator('canvas.maplibregl-canvas')).toBeVisible();
+  // MapLibre's worker must load from the build (it looks for it next to its own file otherwise).
+  await page.waitForTimeout(1000);
+  expect(errors.filter((e) => /worker/i.test(e))).toEqual([]);
+});
+
+test('resolve duplicates: keep one, the other goes to the trash', async ({ page }) => {
+  await signIn(page, '/duplicates');
+  const group = page.getByRole('listitem', { name: '2 photos semblables' });
+  await expect(group).toBeVisible();
+  await group.getByRole('button', { name: 'Mettre 1 photo à la corbeille' }).click();
+  await expect(page.getByText(/Aucun doublon/)).toBeVisible();
+  await page.goto('/');
+  await expect(tiles(page)).toHaveCount(4);
+});

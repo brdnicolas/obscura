@@ -1,12 +1,14 @@
 import { Glass, TabBar, TabBarItem, Tooltip, cx } from '@obscura/ui';
 import { Link, Outlet, useNavigate, useRouterState } from '@tanstack/react-router';
 import {
+  CopyCheck,
   Folder,
   Heart,
   Image,
   ImageSparkles,
   Keyboard,
   LogOut,
+  Map as MapIcon,
   Search,
   Trash2,
   Upload,
@@ -20,6 +22,7 @@ import { UploadProvider } from '../features/upload/UploadProvider';
 import { useTranslation } from 'react-i18next';
 import { useLogout } from '../features/auth/queries';
 import { keyIsTaken } from '../lib/keys';
+import { KEYS, matches } from '../lib/shortcuts';
 import { useOnline } from '../lib/pwa';
 import { ShortcutsDialog } from './ShortcutsDialog';
 import styles from './AppShell.module.css';
@@ -43,6 +46,9 @@ export function AppShell() {
       if (event.key.toLowerCase() === 'k' && (event.metaKey || event.ctrlKey)) {
         event.preventDefault();
         setSearchOpen((open) => !open);
+      } else if (event.key === '/' && !event.metaKey && !event.ctrlKey && !keyIsTaken(event)) {
+        event.preventDefault();
+        setSearchOpen(true);
       } else if (event.key === '?' && !event.metaKey && !event.ctrlKey && !keyIsTaken(event)) {
         event.preventDefault();
         setShortcutsOpen(true);
@@ -59,16 +65,18 @@ export function AppShell() {
     { to: '/memories', icon: <ImageSparkles />, label: t('nav.memories') },
     { to: '/people', icon: <Users />, label: t('nav.people') },
     { to: '/favorites', icon: <Heart />, label: t('nav.favorites') },
+    { to: '/map', icon: <MapIcon />, label: t('nav.map') },
   ] as const;
   /** Phone: icons for Photos, Albums and Memories at the bottom left, search filling the rest of the
    * bar (thumb reach); people are one tap away from the search. */
-  const tabs = items.filter((item) => item.to !== '/people' && item.to !== '/favorites');
+  const tabs = items.filter((item) => item.to === '/' || item.to === '/albums' || item.to === '/memories');
   const online = useOnline();
   const signOut = () => logout.mutate(undefined, { onSuccess: () => navigate({ to: '/login' }) });
 
   return (
     <SearchContext value={openSearch}>
       <UploadProvider>
+        <UploadKey />
         <div className={styles.shell}>
           {!online && (
             <Glass radius="pill" className={styles.offline} role="status">
@@ -99,6 +107,16 @@ export function AppShell() {
               })}
             </ul>
             <div className={styles.railEnd}>
+              <Tooltip content={t('nav.duplicates')} side="right">
+                <Link
+                  to="/duplicates"
+                  aria-label={t('nav.duplicates')}
+                  aria-current={pathname === '/duplicates' ? 'page' : undefined}
+                  className={cx(styles.railItem, pathname === '/duplicates' && styles.railActive)}
+                >
+                  <CopyCheck />
+                </Link>
+              </Tooltip>
               <Tooltip content={t('nav.trash')} side="right">
                 <Link
                   to="/trash"
@@ -175,4 +193,19 @@ function RailImport() {
       </button>
     </Tooltip>
   );
+}
+
+/** U opens the file picker, on any owner page (the upload queue lives under the shell). */
+function UploadKey() {
+  const { pick } = useUpload();
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (keyIsTaken(event) || !matches(event, KEYS.upload)) return;
+      event.preventDefault();
+      pick();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [pick]);
+  return null;
 }

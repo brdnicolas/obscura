@@ -192,3 +192,50 @@
     max-height: calc(100dvh - 200px);
   }
 }
+
+/* Faces on the photo, in the info panel: each opens its own menu. */
+.faces {
+  display: grid;
+  gap: var(--space-1);
+  /* The buttons' own padding stays outside: crops line up with the text above. */
+  margin: calc(-1 * var(--space-1));
+  padding: 0;
+  list-style: none;
+}
+.face {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-1);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.face:hover,
+.face[data-state='open'] {
+  background: var(--fill-control);
+}
+.faceCrop {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-color: var(--surface-3);
+  background-repeat: no-repeat;
+}
+.faceUnknown {
+  color: var(--text-secondary);
+}
+/* The row's icon sits on the first face's centre line (28px crop). */
+.meta .facesRow > svg {
+  margin-top: 6px;
+}
+/* With no face found the list draws nothing: the row goes too. */
+.facesRow:not(:has(ul)) {
+  display: none;
+}

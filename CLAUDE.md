@@ -80,6 +80,17 @@ pnpm workspaces + Turborepo, TypeScript 6 strict. See `docs/ARCHITECTURE.md` and
   order) or gives them one date (`dateTimeOriginal` with the device's offset; pure helpers in `photos/dates.ts`).
   Several originals download as zips planned by Immich (`/download/info` then `/download/archive`).
 - Shortcut labels: `lib/platform.ts` `shortcutLabel('K')` gives ⌘K on Apple devices, Ctrl K elsewhere.
+- Every key lives in `lib/shortcuts.ts` `KEYS` (handlers use `matches`, menus show `comboLabel`, the "?" sheet
+  lists them from there): a new action gets a key there, a hint in its menus, and a row in `ShortcutsDialog`.
+  Menu hints are `aria-hidden` (names stay the label) and hidden on touch screens.
+- Drag selection (computers): `lib/marquee.ts` `useMarquee` on a container whose items carry `data-select-id`
+  (photo grid, faces, album tiles); `[data-no-marquee]` (scrubber), headers, fields and dialogs never start one.
+- Rotation, faces, map, duplicates (ADR 0014): `R`/`⇧R` turn through Immich edits (`useRotate` waits for the new
+  thumbhash; thumbnails use `edited=true&c=<thumbhash>`). The owner's info panel lists faces (`viewer/FacesList.tsx`:
+  reassign through `people/PickPersonDialog.tsx`, remove). `/map` (`features/map/`, MapLibre, Immich's map style)
+  and `/duplicates` (`features/duplicates/`, Enter keeps the first group's choice, ⇧Enter dismisses it), reached
+  from the rail and the phone "…" menu. A folder that is one album sets its cover from a photo (`C`). On `/albums`
+  the top-level tiles are selected like photos and deleted together.
 - Sharing: owner side `albums/ShareDialog.tsx` (folder menu, only when the folder is an album). Guests:
   `/s/$key` (`features/guest/`) + BFF `routes/guest.ts` (`/guest-api/:key/*`, whitelist, never the API
   key, ADR 0012). The guest page swaps `lib/immich.ts`'s live `immich` binding and has its own QueryClient;
@@ -111,6 +122,10 @@ pnpm workspaces + Turborepo, TypeScript 6 strict. See `docs/ARCHITECTURE.md` and
 
 ## Pitfalls
 
+- jsdom has no WebGL: tests of the map mock `maplibre-gl` (see `map/MapPage.test.tsx`). The e2e fake serves a
+  tile-less style at `/map-style.json`.
+- After adding a dependency, pnpm may leave `node_modules/.bin/vitest` shims in packages pointing at an old
+  store path ("Cannot find module …/vitest.mjs"): reinstall (`pnpm install --force`) rather than editing them.
 - e2e: a new Immich endpoint the app calls must be added to `e2e/fake-immich/server.ts` (it logs
   "not implemented" and answers 404). The fake refuses guest requests that carry the owner API key and
   shared links created without `allowUpload: false`. The e2e BFF is on :3480, the fake on :2399.

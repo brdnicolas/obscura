@@ -114,7 +114,11 @@ export function MenuItem({ icon, children, onSelect, destructive, disabled, shor
     >
       {icon}
       <span className={styles.label}>{children}</span>
-      {shortcut && <span className={styles.shortcut}>{shortcut}</span>}
+      {shortcut && (
+        <span className={styles.shortcut} aria-hidden>
+          {shortcut}
+        </span>
+      )}
     </DropdownMenu.Item>
   );
 }

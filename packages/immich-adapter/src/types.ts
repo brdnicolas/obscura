@@ -182,3 +182,27 @@ export interface AssetDetails {
   longitude: number | null;
   people: PersonRef[];
 }
+
+/** A face found on a photo: where it is (fractions of the image, 0–1) and whose it is. */
+export interface Face {
+  id: string;
+  /** Null for a face Immich found but grouped with nobody yet. */
+  person: PersonRef | null;
+  box: { left: number; top: number; right: number; bottom: number };
+}
+
+/** A photo with a known place, for the map. */
+export interface MapMarker {
+  id: string;
+  lat: number;
+  lon: number;
+  city: string | null;
+  country: string | null;
+}
+
+/** Photos Immich thinks are the same, and the ones it suggests keeping. */
+export interface DuplicateGroup {
+  id: string;
+  assets: AssetDetails[];
+  suggestedKeep: string[];
+}

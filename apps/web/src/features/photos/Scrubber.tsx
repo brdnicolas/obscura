@@ -94,6 +94,7 @@ export function Scrubber({ layout, margin }: ScrubberProps) {
     <div
       ref={track}
       className={styles.track}
+      data-no-marquee
       data-dragging={drag !== null || undefined}
       data-scrolling={scrolling || undefined}
       role="slider"

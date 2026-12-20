@@ -24,12 +24,14 @@ import {
   MenuContent,
   MenuItem,
   MenuTrigger,
+  cx,
 } from '@obscura/ui';
 import { Link, useNavigate } from '@tanstack/react-router';
-import { FolderOpen, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
+import { Check, CircleCheck, FolderOpen, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { immich } from '../../lib/immich';
+import { KEYS, comboLabel } from '../../lib/shortcuts';
 import styles from './AlbumsPage.module.css';
 import { useCreateAlbum, useDeleteAlbums, useRenameAlbums } from './queries';
 
@@ -37,7 +39,26 @@ import { useCreateAlbum, useDeleteAlbums, useRenameAlbums } from './queries';
  * A folder of the tree, immersive: its cover (or the first one below it) fills the tile and the name
  * sits inside it, over a soft shade. "…" in the corner renames it in place or deletes it.
  */
-export function AlbumCard({ node, albums }: { node: TreeNode<Album>; albums: Album[] }) {
+/** Picking tiles on the albums page: clicks select while selecting, or with ⌘ / Shift. */
+export interface AlbumSelection {
+  selected: ReadonlySet<string> | null;
+  /** Returns true when the click picked the tile instead of opening it. */
+  onTileClick: (node: TreeNode<Album>, event: React.MouseEvent) => boolean;
+  /** Right-click "Sélectionner". */
+  onSelect: (node: TreeNode<Album>) => void;
+  /** Right-click on a tile of a larger selection: delete them all. */
+  onDeleteSelection: () => void;
+}
+
+export function AlbumCard({
+  node,
+  albums,
+  selection,
+}: {
+  node: TreeNode<Album>;
+  albums: Album[];
+  selection?: AlbumSelection | undefined;
+}) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [renaming, setRenaming] = useState(false);
@@ -52,6 +73,9 @@ export function AlbumCard({ node, albums }: { node: TreeNode<Album>; albums: Alb
     nested > 0 && t('albums.albums', { count: nested }),
   ].filter(Boolean);
   const media = cover ? <img src={immich.assetThumbnailUrl(cover)} alt="" loading="lazy" /> : null;
+  const selecting = Boolean(selection?.selected);
+  const isSelected = selection?.selected?.has(node.key) ?? false;
+  const many = isSelected && (selection?.selected?.size ?? 0) > 1;
 
   return (
     <li className={styles.card}>
@@ -67,8 +91,22 @@ export function AlbumCard({ node, albums }: { node: TreeNode<Album>; albums: Alb
           {/* Right-click: the same actions as "…", plus open. */}
           <ContextMenu>
             <ContextMenuTrigger asChild>
-              <Link to="/albums" search={{ path: joinPath(node.path) }} className={styles.tile}>
+              <Link
+                to="/albums"
+                search={{ path: joinPath(node.path) }}
+                className={cx(
+                  styles.tile,
+                  selecting && styles.tilePicking,
+                  isSelected && styles.tileSelected,
+                )}
+                data-select-id={node.key}
+                {...(selecting ? { 'aria-pressed': isSelected } : {})}
+                onClick={(event) => {
+                  if (selection?.onTileClick(node, event)) event.preventDefault();
+                }}
+              >
                 {media}
+                {selecting && <span className={styles.check}>{isSelected && <Check aria-hidden />}</span>}
                 <div className={styles.caption}>
                   <h2 className={styles.name}>{node.name}</h2>
                   <span className={styles.meta}>{meta.join(' · ')}</span>
@@ -82,28 +120,46 @@ export function AlbumCard({ node, albums }: { node: TreeNode<Album>; albums: Alb
                 event.preventDefault();
               }}
             >
-              <ContextMenuItem
-                icon={<FolderOpen />}
-                onSelect={() => void navigate({ to: '/albums', search: { path: joinPath(node.path) } })}
-              >
-                {t('context.openAlbum')}
-              </ContextMenuItem>
-              <ContextMenuItem
-                icon={<Pencil />}
-                onSelect={() => {
-                  keepFocus.current = true;
-                  setRenaming(true);
-                }}
-              >
-                {t('albums.rename')}
-              </ContextMenuItem>
-              <ContextMenuSeparator />
-              <ContextMenuItem icon={<Trash2 />} destructive onSelect={() => setDeleting(true)}>
-                {t('albums.delete')}
-              </ContextMenuItem>
+              {many ? (
+                <ContextMenuItem
+                  icon={<Trash2 />}
+                  destructive
+                  onSelect={() => selection?.onDeleteSelection()}
+                  shortcut={comboLabel(KEYS.trash)}
+                >
+                  {t('albums.deleteSelection', { count: selection?.selected?.size ?? 0 })}
+                </ContextMenuItem>
+              ) : (
+                <>
+                  <ContextMenuItem
+                    icon={<FolderOpen />}
+                    onSelect={() => void navigate({ to: '/albums', search: { path: joinPath(node.path) } })}
+                  >
+                    {t('context.openAlbum')}
+                  </ContextMenuItem>
+                  {selection && !isSelected && (
+                    <ContextMenuItem icon={<CircleCheck />} onSelect={() => selection.onSelect(node)}>
+                      {t('context.select')}
+                    </ContextMenuItem>
+                  )}
+                  <ContextMenuItem
+                    icon={<Pencil />}
+                    onSelect={() => {
+                      keepFocus.current = true;
+                      setRenaming(true);
+                    }}
+                  >
+                    {t('albums.rename')}
+                  </ContextMenuItem>
+                  <ContextMenuSeparator />
+                  <ContextMenuItem icon={<Trash2 />} destructive onSelect={() => setDeleting(true)}>
+                    {t('albums.delete')}
+                  </ContextMenuItem>
+                </>
+              )}
             </ContextMenuContent>
           </ContextMenu>
-          <div className={styles.cardActions}>
+          <div className={cx(styles.cardActions, selecting && styles.hidden)}>
             <Menu>
               <MenuTrigger asChild>
                 <IconButton
@@ -138,7 +194,7 @@ export function AlbumCard({ node, albums }: { node: TreeNode<Album>; albums: Alb
           </div>
         </>
       )}
-      <DeleteAlbumDialog node={node} open={deleting} onOpenChange={setDeleting} />
+      <DeleteAlbumDialog nodes={[node]} open={deleting} onOpenChange={setDeleting} />
     </li>
   );
 }
@@ -208,23 +264,37 @@ function InlineRename({
   );
 }
 
-function DeleteAlbumDialog({
-  node,
+/** Deletes folders and everything under them, after confirmation. Photos stay in the library. */
+export function DeleteAlbumDialog({
+  nodes,
   open,
   onOpenChange,
+  onDeleted,
 }: {
-  node: TreeNode<Album>;
+  nodes: TreeNode<Album>[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onDeleted?: () => void;
 }) {
   const { t } = useTranslation();
   const remove = useDeleteAlbums();
-  const ids = descendantAlbums(node).map((a) => a.id);
+  const ids = [...new Set(nodes.flatMap((node) => descendantAlbums(node).map((a) => a.id)))];
+  const [first] = nodes;
   return (
     <Dialog open={open} onOpenChange={(next) => !remove.isPending && onOpenChange(next)}>
       <DialogContent
-        title={t('albums.deleteTitle', { name: node.name })}
-        description={ids.length > 1 ? t('albums.deleteMany', { count: ids.length }) : t('albums.deleteOne')}
+        title={
+          nodes.length === 1 && first
+            ? t('albums.deleteTitle', { name: first.name })
+            : t('albums.deleteSelectionTitle', { count: nodes.length })
+        }
+        description={
+          nodes.length > 1
+            ? t('albums.deleteSelectionMany', { count: ids.length })
+            : ids.length > 1
+              ? t('albums.deleteMany', { count: ids.length })
+              : t('albums.deleteOne')
+        }
         actions={
           <>
             <DialogClose asChild>
@@ -238,6 +308,7 @@ function DeleteAlbumDialog({
               onClick={async () => {
                 await remove.mutateAsync(ids);
                 onOpenChange(false);
+                onDeleted?.();
               }}
             >
               {t('albums.delete')}
@@ -250,6 +321,9 @@ function DeleteAlbumDialog({
 }
 
 interface AlbumGridProps {
+  /** Tiles can be picked (the top level). */
+  selection?: AlbumSelection | undefined;
+  ref?: React.Ref<HTMLUListElement>;
   nodes: TreeNode<Album>[];
   /** Every album, for rename plans. */
   albums: Album[];
@@ -258,11 +332,11 @@ interface AlbumGridProps {
   create?: { parent: string[]; open: boolean; onClose: () => void; onCreated: (path: string[]) => void };
 }
 
-export function AlbumGrid({ nodes, albums, label, create }: AlbumGridProps) {
+export function AlbumGrid({ nodes, albums, label, create, selection, ref }: AlbumGridProps) {
   return (
-    <ul className={styles.grid} aria-label={label}>
+    <ul ref={ref} className={styles.grid} aria-label={label}>
       {nodes.map((node) => (
-        <AlbumCard key={node.key} node={node} albums={albums} />
+        <AlbumCard key={node.key} node={node} albums={albums} selection={selection} />
       ))}
       {create?.open && <NewAlbumCard albums={albums} {...create} />}
     </ul>

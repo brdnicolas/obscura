@@ -1,6 +1,6 @@
 import { IconButton, Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '@obscura/ui';
 import { useNavigate } from '@tanstack/react-router';
-import { Heart, ImageUp, LogOut, MoreHorizontal, Trash2 } from 'lucide-react';
+import { CopyCheck, Heart, ImageUp, LogOut, Map as MapIcon, MoreHorizontal, Trash2 } from 'lucide-react';
 import type { ComponentProps, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import styles from './PageMenu.module.css';
@@ -38,6 +38,12 @@ export function PageMenu({ children, onCloseAutoFocus }: PageMenuProps) {
         {children && <MenuSeparator />}
         <MenuItem icon={<Heart />} onSelect={() => void navigate({ to: '/favorites' })}>
           {t('nav.favorites')}
+        </MenuItem>
+        <MenuItem icon={<MapIcon />} onSelect={() => void navigate({ to: '/map' })}>
+          {t('nav.map')}
+        </MenuItem>
+        <MenuItem icon={<CopyCheck />} onSelect={() => void navigate({ to: '/duplicates' })}>
+          {t('nav.duplicates')}
         </MenuItem>
         <MenuItem icon={<Trash2 />} onSelect={() => void navigate({ to: '/trash' })}>
           {t('nav.trash')}

@@ -171,3 +171,57 @@ export async function allAssets(client: QueryClient, months: string[], filter: T
   }
   return lists.flat();
 }
+
+const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/**
+ * Turns photos a quarter turn. Immich draws the new thumbnails in the background: wait (a few
+ * seconds at most) until their thumbhash changes, then refresh, so the grid shows the turned image.
+ */
+export function useRotate({ poll = 500, tries = 16 } = {}) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ ids, by }: { ids: string[]; by: 90 | -90 }) => {
+      const before = new Map(
+        (await Promise.all(ids.map((id) => immich.getAsset(id)))).map((a) => [a.id, a.thumbhash]),
+      );
+      for (const id of ids) await immich.rotate(id, by);
+      for (let i = 0; i < tries; i += 1) {
+        await pause(poll);
+        const after = await Promise.all(ids.map((id) => immich.getAsset(id)));
+        if (after.every((a) => a.thumbhash !== before.get(a.id))) break;
+      }
+    },
+    onSettled: (_data, _error, { ids }) => {
+      for (const id of ids) void client.invalidateQueries({ queryKey: assetQuery(id).queryKey });
+      void client.invalidateQueries({ queryKey: ['timeline'] });
+      void client.invalidateQueries({ queryKey: ['memories'] });
+    },
+  });
+}
+
+/** The faces on one photo. */
+export const facesQuery = (assetId: string) =>
+  queryOptions({ queryKey: ['faces', assetId], queryFn: () => immich.listFaces(assetId) });
+
+/** A face changes hands or leaves the photo: its faces, its details and the people change. */
+function useFaceChange<T>(run: (input: T) => Promise<void>, assetId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: run,
+    onSettled: () => {
+      void client.invalidateQueries({ queryKey: ['faces', assetId] });
+      void client.invalidateQueries({ queryKey: assetQuery(assetId).queryKey });
+      void client.invalidateQueries({ queryKey: ['people'] });
+    },
+  });
+}
+
+export const useAssignFace = (assetId: string) =>
+  useFaceChange(
+    ({ faceId, personId }: { faceId: string; personId: string }) => immich.assignFace(faceId, personId),
+    assetId,
+  );
+
+export const useRemoveFace = (assetId: string) =>
+  useFaceChange((faceId: string) => immich.removeFace(faceId), assetId);

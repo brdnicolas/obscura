@@ -20,12 +20,17 @@ import {
   FolderPlus,
   Heart,
   HeartOff,
+  ImageUp,
   RotateCcw,
+  RotateCcwSquare,
+  RotateCwSquare,
   Trash2,
 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { type Combo, KEYS, comboLabel } from '../../lib/shortcuts';
 import { AddToAlbumDialog } from '../albums/AddToAlbumDialog';
+import { useSetAlbumCover } from '../albums/queries';
 import { useMediaQuery } from './viewer/useMediaQuery';
 import { DateDialog } from './DateDialog';
 import { downloadOriginals } from './download';
@@ -34,6 +39,7 @@ import {
   useDeleteForever,
   useRemoveFromAlbums,
   useRestore,
+  useRotate,
   useSetFavorite,
   useTrash,
 } from './queries';
@@ -52,6 +58,8 @@ interface AssetContextMenuProps {
   onDone: () => void;
   /** In an album folder: its albums, to take photos out of them. */
   albumIds?: string[] | null;
+  /** An album folder that is one album: a photo can become its cover. */
+  coverAlbumId?: string | undefined;
   /** No menu at all (a guest on a shared link). */
   disabled?: boolean;
   /** Right-click outside a photo (empty space, header): the page's own items (new album, select…). */
@@ -73,6 +81,7 @@ export function AssetContextMenu({
   onSelect,
   onDone,
   albumIds = null,
+  coverAlbumId,
   disabled = false,
   pageItems,
   className,
@@ -85,6 +94,8 @@ export function AssetContextMenu({
   const restore = useRestore();
   const deleteForever = useDeleteForever();
   const removeFromAlbums = useRemoveFromAlbums();
+  const rotate = useRotate();
+  const setCover = useSetAlbumCover();
   const [dating, setDating] = useState<TimelineAsset[] | null>(null);
   const [target, setTarget] = useState<TimelineAsset | null>(null);
   const [confirming, setConfirming] = useState(false);
@@ -96,6 +107,12 @@ export function AssetContextMenu({
   const assets = () => loadedAssets(client, monthKeys, filter).filter((a) => ids.includes(a.id));
   const allFavorite = target ? assets().every((a) => a.isFavorite) : false;
   const remove = trash ? deleteForever : toTrash;
+
+  const images = () =>
+    assets()
+      .filter((a) => a.kind === 'image')
+      .map((a) => a.id);
+  const key = (combo: Combo) => ({ shortcut: comboLabel(combo) });
 
   const afterSelection = () => {
     if (target && selected.has(target.id)) onDone();
@@ -135,6 +152,7 @@ export function AssetContextMenu({
               <ContextMenuItem
                 icon={<RotateCcw />}
                 onSelect={() => restore.mutate(ids, { onSuccess: onDone })}
+                {...key(KEYS.restore)}
               >
                 {count > 1 ? t('context.restoreMany', { count }) : t('trash.restore')}
               </ContextMenuItem>
@@ -143,30 +161,76 @@ export function AssetContextMenu({
                 <ContextMenuItem
                   icon={allFavorite ? <HeartOff /> : <Heart />}
                   onSelect={() => favorite.mutate({ ids, isFavorite: !allFavorite })}
+                  {...key(KEYS.favorite)}
                 >
                   {allFavorite ? t('viewer.unfavorite') : t('viewer.favorite')}
                 </ContextMenuItem>
-                <ContextMenuItem icon={<FolderPlus />} onSelect={() => setAdding(true)}>
+                <ContextMenuItem
+                  icon={<FolderPlus />}
+                  onSelect={() => setAdding(true)}
+                  {...key(KEYS.addToAlbum)}
+                >
                   {t('addToAlbum.menu')}
                 </ContextMenuItem>
-                <ContextMenuItem icon={<CalendarClock />} onSelect={() => setDating(assets())}>
+                <ContextMenuItem
+                  icon={<CalendarClock />}
+                  onSelect={() => setDating(assets())}
+                  {...key(KEYS.date)}
+                >
                   {t('date.menu')}
                 </ContextMenuItem>
+                {images().length > 0 && (
+                  <>
+                    <ContextMenuItem
+                      icon={<RotateCwSquare />}
+                      onSelect={() => rotate.mutate({ ids: images(), by: 90 })}
+                      {...key(KEYS.rotate)}
+                    >
+                      {t('rotate.right')}
+                    </ContextMenuItem>
+                    <ContextMenuItem
+                      icon={<RotateCcwSquare />}
+                      onSelect={() => rotate.mutate({ ids: images(), by: -90 })}
+                      {...key(KEYS.rotateLeft)}
+                    >
+                      {t('rotate.left')}
+                    </ContextMenuItem>
+                  </>
+                )}
+                {coverAlbumId && count === 1 && (
+                  <ContextMenuItem
+                    icon={<ImageUp />}
+                    onSelect={() => setCover.mutate({ albumId: coverAlbumId, assetId: target.id })}
+                    {...key(KEYS.cover)}
+                  >
+                    {t('albums.setCover')}
+                  </ContextMenuItem>
+                )}
               </>
             )}
-            <ContextMenuItem icon={<Download />} onSelect={() => void downloadOriginals(ids)}>
+            <ContextMenuItem
+              icon={<Download />}
+              onSelect={() => void downloadOriginals(ids)}
+              {...key(KEYS.download)}
+            >
               {count > 1 ? t('selection.download', { count }) : t('viewer.download')}
             </ContextMenuItem>
             {albumIds && (
               <ContextMenuItem
                 icon={<FolderMinus />}
                 onSelect={() => removeFromAlbums.mutate({ albumIds, ids }, { onSuccess: afterSelection })}
+                {...key(KEYS.removeFromAlbum)}
               >
                 {t('selection.removeFromAlbum')}
               </ContextMenuItem>
             )}
             <ContextMenuSeparator />
-            <ContextMenuItem icon={<Trash2 />} destructive onSelect={() => setConfirming(true)}>
+            <ContextMenuItem
+              icon={<Trash2 />}
+              destructive
+              onSelect={() => setConfirming(true)}
+              {...key(KEYS.trash)}
+            >
               {trash
                 ? t('trash.deleteForever')
                 : count > 1

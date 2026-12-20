@@ -23,7 +23,17 @@ const WHITELIST: RegExp[] = [
 ];
 const ORIGINAL = new RegExp(`^/assets/${ASSET_ID}/original$`);
 /** Query parameters a guest may set; `key` is always ours, the rest is dropped. */
-const ALLOWED_QUERY = new Set(['albumId', 'timeBucket', 'visibility', 'order', 'size', 'withCoordinates']);
+const ALLOWED_QUERY = new Set([
+  'albumId',
+  'timeBucket',
+  'visibility',
+  'order',
+  'size',
+  'withCoordinates',
+  // Thumbnails: the rotated or cropped version, and a cache key that changes with the image.
+  'edited',
+  'c',
+]);
 const PASSTHROUGH_RESPONSE = [
   'content-type',
   'content-length',

@@ -57,6 +57,7 @@ interface Album {
   id: string;
   albumName: string;
   assetIds: string[];
+  cover?: string;
 }
 const seedAlbums = (): Album[] => [
   { id: uuid(101), albumName: 'Voyages/Japon', assetIds: [uuid(1), uuid(2), uuid(3)] },
@@ -82,13 +83,33 @@ let assets = seedAssets();
 let albums = seedAlbums();
 let people = seedPeople();
 let links: Link[] = [];
+/** Edits per asset (rotation) and how many times each was changed: its thumbhash follows. */
+let edits = new Map<string, unknown[]>();
+let turns = new Map<string, number>();
+/** Faces given to someone else, and faces taken off their photo. */
+let faceOwners = new Map<string, string>();
+let removedFaces = new Set<string>();
+/** Two photos Immich took for the same picture. */
+let duplicates = [{ id: 'dup-1', assetIds: [uuid(1), uuid(2)] }];
 /** Back to the seed library: each test starts from the same state. */
 function reset() {
   assets = seedAssets();
   albums = seedAlbums();
   people = seedPeople();
   links = [];
+  edits = new Map();
+  turns = new Map();
+  faceOwners = new Map();
+  removedFaces = new Set();
+  duplicates = [{ id: 'dup-1', assetIds: [uuid(1), uuid(2)] }];
 }
+const THUMBHASHES = ['1QcSHQRnh493V4dIh4eXh1h4kJUI', '3PcNNYSFeXh/d3eld0iHZoZgVwh2'];
+/** A map style with no tiles: MapLibre draws a plain background, nothing leaves the machine. */
+const MAP_STYLE = {
+  version: 8,
+  sources: {},
+  layers: [{ id: 'background', type: 'background', paint: { 'background-color': '#111111' } }],
+};
 
 // ── helpers ──────────────────────────────────────────────────────────────────────────────────
 
@@ -101,7 +122,7 @@ function albumDto(album: Album) {
     id: album.id,
     albumName: album.albumName,
     assetCount: inside.length,
-    albumThumbnailAssetId: inside[0]?.id ?? null,
+    albumThumbnailAssetId: album.cover ?? inside[0]?.id ?? null,
     albumUsers: [],
     createdAt: '2026-12-10T00:00:00.000Z',
     updatedAt: '2026-12-10T00:00:00.000Z',
@@ -122,7 +143,7 @@ function assetDto(a: Asset) {
     originalMimeType: 'image/jpeg',
     width: 3000,
     height: 2000,
-    thumbhash: null,
+    thumbhash: turns.has(a.id) ? THUMBHASHES[(turns.get(a.id) ?? 0) % 2] : null,
     isFavorite: a.isFavorite,
     isTrashed: a.isTrashed,
     duration: null,
@@ -312,7 +333,115 @@ async function handleOwner(req: IncomingMessage, res: ServerResponse, url: URL) 
     return a.isTrashed === (q.get('isTrashed') === 'true');
   };
 
-  if (route === 'GET /server/config') return send(res, 200, { trashDays: 30 });
+  if (route === 'GET /server/config')
+    return send(res, 200, { trashDays: 30, mapDarkStyleUrl: `http://127.0.0.1:${PORT}/map-style.json` });
+
+  const editsPath = /^\/assets\/([^/]+)\/edits$/.exec(path);
+  if (editsPath) {
+    const id = editsPath[1] ?? '';
+    if (method === 'GET') return send(res, 200, { assetId: id, edits: edits.get(id) ?? [] });
+    if (method === 'PUT') {
+      const body = (await readJson(req)) as { edits: unknown[] };
+      edits.set(id, body.edits);
+    } else edits.delete(id);
+    turns.set(id, (turns.get(id) ?? 0) + 1);
+    return method === 'PUT' ? send(res, 200, { assetId: id, edits: edits.get(id) }) : send(res, 204);
+  }
+
+  // Faces: one per person on the photo, side by side.
+  if (route === 'GET /faces') {
+    const found = assets.find((a) => a.id === q.get('id'));
+    return send(
+      res,
+      200,
+      (found?.people ?? [])
+        .map((personId, i) => ({ personId, i, id: `${found?.id ?? ''}:${personId}` }))
+        .filter(({ id }) => !removedFaces.has(id))
+        .map(({ personId, i, id }) => ({
+          id,
+          imageWidth: 3000,
+          imageHeight: 2000,
+          boundingBoxX1: 300 + i * 900,
+          boundingBoxY1: 400,
+          boundingBoxX2: 900 + i * 900,
+          boundingBoxY2: 1100,
+          sourceType: 'machine-learning',
+          person: people.find((p) => p.id === (faceOwners.get(id) ?? personId)) ?? null,
+        })),
+    );
+  }
+  const facePath = /^\/faces\/([^/]+)$/.exec(path);
+  if (facePath && method === 'PUT') {
+    const body = (await readJson(req)) as { id: string };
+    faceOwners.set(body.id, decodeURIComponent(facePath[1] ?? ''));
+    return send(
+      res,
+      200,
+      people.find((p) => p.id === facePath[1]),
+    );
+  }
+  if (facePath && method === 'DELETE') {
+    removedFaces.add(decodeURIComponent(facePath[1] ?? ''));
+    return send(res, 204);
+  }
+
+  if (route === 'GET /map/markers') {
+    const where: Record<string, [number, number]> = {
+      Kyoto: [35.01, 135.77],
+      Tokyo: [35.68, 139.69],
+      Paris: [48.86, 2.35],
+    };
+    return send(
+      res,
+      200,
+      live().flatMap((a, i) => {
+        const at = a.city ? where[a.city] : undefined;
+        if (!at || !a.city) return [];
+        return [
+          {
+            id: a.id,
+            lat: at[0] + i * 0.001,
+            lon: at[1],
+            city: a.city,
+            country: a.city === 'Paris' ? 'France' : 'Japan',
+            state: null,
+          },
+        ];
+      }),
+    );
+  }
+
+  if (route === 'GET /duplicates')
+    return send(
+      res,
+      200,
+      duplicates.map((g) => ({
+        duplicateId: g.id,
+        suggestedKeepAssetIds: g.assetIds.slice(0, 1),
+        assets: live()
+          .filter((a) => g.assetIds.includes(a.id))
+          .map(assetDto),
+      })),
+    );
+  if (route === 'POST /duplicates/resolve') {
+    const body = (await readJson(req)) as {
+      groups: { duplicateId: string; keepAssetIds: string[]; trashAssetIds: string[] }[];
+    };
+    for (const group of body.groups) {
+      for (const a of assets) if (group.trashAssetIds.includes(a.id)) a.isTrashed = true;
+      duplicates = duplicates.filter((g) => g.id !== group.duplicateId);
+    }
+    return send(
+      res,
+      200,
+      body.groups.map((g) => ({ id: g.duplicateId, success: true })),
+    );
+  }
+  const duplicatePath = /^\/duplicates\/([^/]+)$/.exec(path);
+  if (duplicatePath && method === 'DELETE') {
+    duplicates = duplicates.filter((g) => g.id !== duplicatePath[1]);
+    return send(res, 204);
+  }
 
   if (route === 'GET /timeline/buckets') {
     const counts = new Map<string, number>();
@@ -440,8 +569,9 @@ async function handleOwner(req: IncomingMessage, res: ServerResponse, url: URL) 
     const album = albums.find((a) => a.id === albumPath[1]);
     if (!album) return send(res, 404, { message: 'Not found' });
     if (method === 'PATCH' && !albumPath[2]) {
-      const body = (await readJson(req)) as { albumName?: string };
+      const body = (await readJson(req)) as { albumName?: string; albumThumbnailAssetId?: string };
       if (body.albumName) album.albumName = body.albumName;
+      if (body.albumThumbnailAssetId) album.cover = body.albumThumbnailAssetId;
       return send(res, 200, albumDto(album));
     }
     if (method === 'DELETE' && !albumPath[2]) {
@@ -594,6 +724,9 @@ createServer((req, res) => {
       reset();
       return send(res, 204);
     }
+    // Fetched by the browser itself (MapLibre), like Immich's tile server.
+    if (url.pathname === '/map-style.json')
+      return send(res, 200, MAP_STYLE, { 'access-control-allow-origin': '*' });
     if (key) {
       // The guest zone must never carry the owner key (ADR 0012): fail loudly if it does.
       if (apiKey) return send(res, 500, { message: 'e2e: owner API key sent with a shared-link key' });

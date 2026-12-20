@@ -103,7 +103,7 @@ describe('createImmichClient', () => {
 
   it('builds thumbnail URLs on the configured base', () => {
     const client = createImmichClient({ baseUrl: '/api' });
-    expect(client.assetThumbnailUrl('a/b')).toBe('/api/assets/a%2Fb/thumbnail?size=thumbnail');
-    expect(client.assetThumbnailUrl('x', 'preview')).toBe('/api/assets/x/thumbnail?size=preview');
+    expect(client.assetThumbnailUrl('a/b')).toBe('/api/assets/a%2Fb/thumbnail?size=thumbnail&edited=true');
+    expect(client.assetThumbnailUrl('x', 'preview')).toBe('/api/assets/x/thumbnail?size=preview&edited=true');
   });
 });

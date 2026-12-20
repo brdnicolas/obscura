@@ -6,6 +6,7 @@ import {
   ContextMenuContent,
   ContextMenuItem,
   ContextMenuTrigger,
+  Glass,
   IconButton,
   Menu,
   MenuContent,
@@ -15,14 +16,19 @@ import {
 } from '@obscura/ui';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate, useSearch } from '@tanstack/react-router';
-import { FolderPlus, MoreHorizontal, Pencil, Plus, Share } from 'lucide-react';
-import { useMemo, useRef, useState } from 'react';
+import { CheckCheck, FolderPlus, MoreHorizontal, Pencil, Plus, Share, Trash2, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PageMenu } from '../../app/PageMenu';
+import { keyIsTaken } from '../../lib/keys';
+import { KEYS, comboLabel, matches } from '../../lib/shortcuts';
 import { PhotoLibrary } from '../photos/PhotoLibrary';
 import { HeaderSearch } from '../search/HeaderSearch';
 import page from '../photos/PhotosPage.module.css';
-import { AlbumGrid } from './AlbumCard';
+import { type AlbumSelection, AlbumGrid, DeleteAlbumDialog } from './AlbumCard';
+import bar from '../photos/SelectionBar.module.css';
+import { MarqueeBox } from '../../lib/MarqueeBox';
+import { useMarquee } from '../../lib/marquee';
 import { RenameDialog } from './AlbumDialogs';
 import styles from './AlbumsPage.module.css';
 import { Breadcrumb } from './Breadcrumb';
@@ -108,55 +114,183 @@ function AlbumsRoot({ albums }: { albums: Album[] }) {
   const navigate = useNavigate();
   const tree = useMemo(() => buildTree(albums), [albums]);
   const [creating, setCreating] = useState(false);
+  const [selected, setSelected] = useState<ReadonlySet<string> | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const anchor = useRef<string | null>(null);
+  const gridRef = useRef<HTMLUListElement>(null);
+  const marqueeBase = useRef<Set<string>>(new Set());
+  const nodes = tree.children;
+  const keys = nodes.map((n) => n.key);
+  // Folders deleted elsewhere leave the selection.
+  const picked = nodes.filter((n) => selected?.has(n.key));
+
+  const update = (next: Set<string>) => setSelected(next.size > 0 ? next : null);
+  const clear = () => {
+    anchor.current = null;
+    setSelected(null);
+  };
+  const toggle = (key: string) => {
+    const next = new Set(picked.map((n) => n.key));
+    if (!next.delete(key)) next.add(key);
+    anchor.current = key;
+    update(next);
+  };
+  const range = (to: string) => {
+    const a = keys.indexOf(anchor.current ?? to);
+    const b = keys.indexOf(to);
+    anchor.current = to;
+    update(
+      new Set([...picked.map((n) => n.key), ...keys.slice(Math.min(a < 0 ? b : a, b), Math.max(a, b) + 1)]),
+    );
+  };
+  const selection: AlbumSelection = {
+    selected,
+    onTileClick: (node, event) => {
+      if (event.shiftKey && (selected || anchor.current)) range(node.key);
+      else if (selected || event.metaKey || event.ctrlKey) toggle(node.key);
+      else return false;
+      return true;
+    },
+    onSelect: (node) => toggle(node.key),
+    onDeleteSelection: () => setDeleting(true),
+  };
+
+  const marquee = useMarquee(gridRef, {
+    enabled: true,
+    onStart: (additive) => {
+      marqueeBase.current = additive ? new Set(picked.map((n) => n.key)) : new Set();
+    },
+    onChange: (ids) => setSelected(new Set([...marqueeBase.current, ...ids])),
+    onEnd: (ids) => {
+      if (marqueeBase.current.size === 0 && ids.size === 0) clear();
+    },
+  });
+
+  useAlbumKeys({ newAlbum: () => setCreating(true) });
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (keyIsTaken(event)) return;
+      const run = (action: () => void) => {
+        event.preventDefault();
+        action();
+      };
+      if (matches(event, KEYS.selectAll) && keys.length > 0) run(() => setSelected(new Set(keys)));
+      else if (!selected) return;
+      else if (matches(event, KEYS.deselectAll) || event.key === 'Escape') run(clear);
+      else if (matches(event, KEYS.trash) && picked.length > 0) run(() => setDeleting(true));
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
   return (
-    // Right-click in the empty space: a new album, as on the Finder's desktop.
-    <ContextMenu>
-      <ContextMenuTrigger asChild>
-        <div
-          className={page.contextArea}
-          onContextMenu={(event) => {
-            // Dialogs in portals bubble here through React; album tiles have their own menu.
-            if (!event.currentTarget.contains(event.target as Node)) event.preventDefault();
+    <>
+      {/* Right-click in the empty space: a new album, as on the Finder's desktop. */}
+      <ContextMenu>
+        <ContextMenuTrigger asChild>
+          <div
+            className={page.contextArea}
+            onContextMenu={(event) => {
+              // Dialogs in portals bubble here through React; album tiles have their own menu.
+              if (!event.currentTarget.contains(event.target as Node)) event.preventDefault();
+            }}
+          >
+            <Shell
+              title={t('albums.title')}
+              actions={
+                <>
+                  <Button variant="secondary" size="sm" icon={<Plus />} onClick={() => setCreating(true)}>
+                    {t('albums.newAlbum')}
+                  </Button>
+                  {nodes.length > 0 && (
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      {...(selected ? {} : { 'aria-label': t('photos.select') })}
+                      onClick={() => (selected ? clear() : setSelected(new Set()))}
+                    >
+                      {selected ? t('photos.done') : t('photos.selectShort')}
+                    </Button>
+                  )}
+                </>
+              }
+            >
+              {nodes.length === 0 && (
+                <Text tone="secondary" className={styles.emptyLine}>
+                  {t('albums.empty')}
+                </Text>
+              )}
+              <AlbumGrid
+                ref={gridRef}
+                nodes={nodes}
+                label={t('albums.title')}
+                albums={albums}
+                selection={selection}
+                create={{
+                  parent: [],
+                  open: creating,
+                  onClose: () => setCreating(false),
+                  onCreated: (path) => void navigate({ to: '/albums', search: { path: joinPath(path) } }),
+                }}
+              />
+            </Shell>
+          </div>
+        </ContextMenuTrigger>
+        <ContextMenuContent
+          onCloseAutoFocus={(event) => {
+            // The new tile's field keeps the focus it took.
+            event.preventDefault();
           }}
         >
-          <Shell
-            title={t('albums.title')}
-            actions={
-              <Button variant="secondary" size="sm" icon={<Plus />} onClick={() => setCreating(true)}>
-                {t('albums.newAlbum')}
-              </Button>
-            }
+          <ContextMenuItem
+            icon={<Plus />}
+            onSelect={() => setCreating(true)}
+            shortcut={comboLabel(KEYS.newAlbum)}
           >
-            {tree.children.length === 0 && (
-              <Text tone="secondary" className={styles.emptyLine}>
-                {t('albums.empty')}
-              </Text>
-            )}
-            <AlbumGrid
-              nodes={tree.children}
-              label={t('albums.title')}
-              albums={albums}
-              create={{
-                parent: [],
-                open: creating,
-                onClose: () => setCreating(false),
-                onCreated: (path) => void navigate({ to: '/albums', search: { path: joinPath(path) } }),
-              }}
+            {t('albums.newAlbum')}
+          </ContextMenuItem>
+          {nodes.length > 0 && (
+            <ContextMenuItem
+              icon={<CheckCheck />}
+              onSelect={() => setSelected(new Set(keys))}
+              shortcut={comboLabel(KEYS.selectAll)}
+            >
+              {t('selection.all')}
+            </ContextMenuItem>
+          )}
+        </ContextMenuContent>
+      </ContextMenu>
+
+      {selected && (
+        <Glass
+          level="regular"
+          radius="pill"
+          className={bar.bar}
+          role="toolbar"
+          aria-label={t('selection.toolbar')}
+        >
+          <IconButton label={t('selection.clear')} icon={<X />} onClick={clear} />
+          <span className={bar.count} aria-live="polite">
+            {t('albums.selected', { count: picked.length })}
+          </span>
+          {picked.length < nodes.length && (
+            <IconButton
+              label={t('selection.all')}
+              icon={<CheckCheck />}
+              onClick={() => setSelected(new Set(keys))}
             />
-          </Shell>
-        </div>
-      </ContextMenuTrigger>
-      <ContextMenuContent
-        onCloseAutoFocus={(event) => {
-          // The new tile's field keeps the focus it took.
-          event.preventDefault();
-        }}
-      >
-        <ContextMenuItem icon={<Plus />} onSelect={() => setCreating(true)}>
-          {t('albums.newAlbum')}
-        </ContextMenuItem>
-      </ContextMenuContent>
-    </ContextMenu>
+          )}
+          <IconButton
+            label={t('albums.deleteSelection', { count: picked.length })}
+            icon={<Trash2 />}
+            disabled={picked.length === 0}
+            onClick={() => setDeleting(true)}
+          />
+        </Glass>
+      )}
+      <MarqueeBox box={marquee} />
+      <DeleteAlbumDialog nodes={picked} open={deleting} onOpenChange={setDeleting} onDeleted={clear} />
+    </>
   );
 }
 
@@ -176,6 +310,21 @@ function AlbumFolder({ albums, segments }: { albums: Album[]; segments: string[]
   // A new object only when this folder re-renders (not on scroll, which stays inside PhotoLibrary).
   const filter: TimelineFilter = { albumIds: ids };
 
+  const own = node?.albums.length === 1 ? node.albums[0] : undefined;
+  // N new sub-album, E rename, S share (a folder that is an album).
+  useAlbumKeys(
+    node
+      ? {
+          newAlbum: () => {
+            keepFocus.current = true;
+            setCreating(true);
+          },
+          rename: () => setRenaming(true),
+          ...(own ? { share: () => setSharing(true) } : {}),
+        }
+      : {},
+  );
+
   if (!node)
     return (
       <Shell title={segments[segments.length - 1] ?? t('albums.title')}>
@@ -187,7 +336,6 @@ function AlbumFolder({ albums, segments }: { albums: Album[]; segments: string[]
     );
 
   const here = joinPath(node.path);
-  const own = node.albums.length === 1 ? node.albums[0] : undefined;
   const folderItems = (
     <>
       <MenuItem
@@ -196,15 +344,16 @@ function AlbumFolder({ albums, segments }: { albums: Album[]; segments: string[]
           keepFocus.current = true;
           setCreating(true);
         }}
+        shortcut={comboLabel(KEYS.newAlbum)}
       >
         {t('albums.newSubAlbum')}
       </MenuItem>
-      <MenuItem icon={<Pencil />} onSelect={() => setRenaming(true)}>
+      <MenuItem icon={<Pencil />} onSelect={() => setRenaming(true)} shortcut={comboLabel(KEYS.rename)}>
         {t('albums.rename')}
       </MenuItem>
       {/* A link shares one Immich album: only a folder that is an album itself. */}
       {own && (
-        <MenuItem icon={<Share />} onSelect={() => setSharing(true)}>
+        <MenuItem icon={<Share />} onSelect={() => setSharing(true)} shortcut={comboLabel(KEYS.share)}>
           {t('share.menu')}
         </MenuItem>
       )}
@@ -220,6 +369,7 @@ function AlbumFolder({ albums, segments }: { albums: Album[]; segments: string[]
       <PhotoLibrary
         key={here}
         filter={filter}
+        coverAlbumId={own?.id}
         title={
           <FolderTitle
             key={here}
@@ -305,4 +455,25 @@ function AlbumFolder({ albums, segments }: { albums: Album[]; segments: string[]
       />
     </>
   );
+}
+
+/** The album pages' own keys (`lib/shortcuts.ts`); a field, dialog or menu keeps its keys. */
+function useAlbumKeys(actions: { newAlbum?: () => void; rename?: () => void; share?: () => void }) {
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (keyIsTaken(event)) return;
+      const action = matches(event, KEYS.newAlbum)
+        ? actions.newAlbum
+        : matches(event, KEYS.rename)
+          ? actions.rename
+          : matches(event, KEYS.share)
+            ? actions.share
+            : undefined;
+      if (!action) return;
+      event.preventDefault();
+      action();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
 }

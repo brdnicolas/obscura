@@ -60,7 +60,8 @@ describe('viewer', () => {
 
     await user.keyboard('i');
     expect(await within(viewer).findByText('Sony α7 IV')).toBeInTheDocument();
-    expect(within(viewer).getByText('Camille')).toBeInTheDocument();
+    // m1 has no face: the owner's faces row (from /faces, see Faces.test.tsx) stays away.
+    expect(within(viewer).queryByRole('list', { name: 'Visages' })).toBeNull();
     expect(within(viewer).getByText(/4000 × 3000/)).toBeInTheDocument();
 
     await user.click(within(viewer).getByRole('button', { name: 'Ajouter aux favoris' }));

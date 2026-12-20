@@ -21,10 +21,13 @@ import {
   ChevronLeft,
   ChevronRight,
   Download,
+  FolderPlus,
   Heart,
   Info,
   MoreHorizontal,
   RotateCcw,
+  RotateCcwSquare,
+  RotateCwSquare,
   Trash2,
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
@@ -33,7 +36,17 @@ import { immich } from '../../../lib/immich';
 import { DateDialog } from '../DateDialog';
 import { downloadOriginals } from '../download';
 import { dayLabel, placeOf, timeLabel } from '../format';
-import { assetQuery, monthQuery, useDeleteForever, useRestore, useSetFavorite, useTrash } from '../queries';
+import {
+  assetQuery,
+  monthQuery,
+  useDeleteForever,
+  useRestore,
+  useRotate,
+  useSetFavorite,
+  useTrash,
+} from '../queries';
+import { type Combo, KEYS, comboLabel, matches } from '../../../lib/shortcuts';
+import { AddToAlbumDialog } from '../../albums/AddToAlbumDialog';
 import { InfoPanel } from './InfoPanel';
 import { Stage } from './Stage';
 import { useMediaQuery } from './useMediaQuery';
@@ -86,7 +99,11 @@ export default function Viewer({
   const [chrome, setChrome] = useState(true);
   const [confirming, setConfirming] = useState(false);
   const [dating, setDating] = useState(false);
+  const [adding, setAdding] = useState(false);
+  const rotate = useRotate();
   const compact = useMediaQuery('(max-width: 767px)');
+  const touch = useMediaQuery('(pointer: coarse)');
+  const keyOf = (combo: Combo) => (touch ? {} : { shortcut: comboLabel(combo) });
 
   // The month holding this asset: from the grid's cache, else from the asset's own date.
   const monthIndex = useMemo(() => {
@@ -108,12 +125,13 @@ export default function Viewer({
   const next = position >= 0 ? ordered[position + 1] : undefined;
 
   const isFavorite = details.data?.isFavorite ?? current?.isFavorite ?? false;
-  const kind = current?.kind ?? details.data?.kind ?? 'image';
+  const kind = details.data?.kind ?? current?.kind ?? 'image';
 
   // Warm up the neighbours so the next swipe is instant.
   useEffect(() => {
     for (const neighbour of [previous, next]) {
-      if (neighbour?.kind === 'image') new Image().src = immich.assetThumbnailUrl(neighbour.id, 'preview');
+      if (neighbour?.kind === 'image')
+        new Image().src = immich.assetThumbnailUrl(neighbour.id, 'preview', neighbour.thumbhash);
     }
   }, [previous, next]);
 
@@ -129,17 +147,34 @@ export default function Viewer({
     else onClose();
   };
 
+  const owner = !guest && !inTrash;
+  const isImage = kind === 'image';
+  const turn = (by: 90 | -90) => rotate.mutate({ ids: [assetId], by });
+
+  // Keys (`lib/shortcuts.ts`): arrows walk, I info, F favourite, A album, D date, R / ⇧R turn,
+  // ⇧D download, Delete trash; Escape closes (the dialog does it).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (confirming || dating || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (confirming || dating || adding) return;
       if ((e.target as HTMLElement | null)?.closest('input, textarea, [role="menu"]')) return;
-      if (e.key === 'ArrowLeft') go(previous);
-      else if (e.key === 'ArrowRight') go(next);
-      else if (e.key === 'i') setInfo((v) => !v);
-      else if (e.key === 'f' && !guest && !inTrash) toggleFavorite();
-      else if ((e.key === 'Delete' || e.key === 'Backspace') && !guest) setConfirming(true);
-      else return;
+      const plain = !e.metaKey && !e.ctrlKey && !e.altKey;
+      let action: (() => void) | undefined;
+      if (plain && e.key === 'ArrowLeft') action = () => go(previous);
+      else if (plain && e.key === 'ArrowRight') action = () => go(next);
+      else if (matches(e, KEYS.info)) action = () => setInfo((v) => !v);
+      else if (matches(e, KEYS.download) && (!guest || guest.allowDownload)) action = download;
+      else if (guest) return;
+      else if (inTrash && matches(e, KEYS.restore)) action = () => void leave(restore);
+      else if (matches(e, KEYS.trash)) action = () => setConfirming(true);
+      else if (!owner) return;
+      else if (matches(e, KEYS.favorite)) action = toggleFavorite;
+      else if (matches(e, KEYS.addToAlbum)) action = () => setAdding(true);
+      else if (matches(e, KEYS.date) && takenAt) action = () => setDating(true);
+      else if (matches(e, KEYS.rotate) && isImage) action = () => turn(90);
+      else if (matches(e, KEYS.rotateLeft) && isImage) action = () => turn(-90);
+      if (!action) return;
       e.preventDefault();
+      action();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -208,13 +243,41 @@ export default function Viewer({
         </MenuTrigger>
         {/* In the phone capsule the button sits 4px (--space-1) inside it: line up with the capsule. */}
         <MenuContent inset={compact ? 4 : 0}>
-          <MenuItem icon={<CalendarClock />} onSelect={() => setDating(true)} disabled={!takenAt}>
+          <MenuItem icon={<FolderPlus />} onSelect={() => setAdding(true)} {...keyOf(KEYS.addToAlbum)}>
+            {t('addToAlbum.menu')}
+          </MenuItem>
+          <MenuItem
+            icon={<CalendarClock />}
+            onSelect={() => setDating(true)}
+            disabled={!takenAt}
+            {...keyOf(KEYS.date)}
+          >
             {t('date.menu')}
           </MenuItem>
-          <MenuItem icon={<Download />} onSelect={download}>
+          {isImage && (
+            <>
+              <MenuItem
+                icon={<RotateCwSquare />}
+                onSelect={() => turn(90)}
+                disabled={rotate.isPending}
+                {...keyOf(KEYS.rotate)}
+              >
+                {rotate.isPending ? t('rotate.busy') : t('rotate.right')}
+              </MenuItem>
+              <MenuItem
+                icon={<RotateCcwSquare />}
+                onSelect={() => turn(-90)}
+                disabled={rotate.isPending}
+                {...keyOf(KEYS.rotateLeft)}
+              >
+                {t('rotate.left')}
+              </MenuItem>
+            </>
+          )}
+          <MenuItem icon={<Download />} onSelect={download} {...keyOf(KEYS.download)}>
             {t('viewer.download')}
           </MenuItem>
-          <MenuItem icon={<Trash2 />} destructive onSelect={() => setConfirming(true)}>
+          <MenuItem icon={<Trash2 />} destructive onSelect={() => setConfirming(true)} {...keyOf(KEYS.trash)}>
             {t('viewer.trash')}
           </MenuItem>
         </MenuContent>
@@ -223,13 +286,13 @@ export default function Viewer({
   );
 
   return (
-    <Dialog open onOpenChange={(open) => !open && !confirming && !dating && onClose()}>
+    <Dialog open onOpenChange={(open) => !open && !confirming && !dating && !adding && onClose()}>
       <DialogFullscreen title={t('viewer.title')} className={styles.viewer}>
         <Stage
           key={assetId}
           assetId={assetId}
           kind={kind}
-          thumbhash={current?.thumbhash ?? details.data?.thumbhash ?? null}
+          thumbhash={details.data?.thumbhash ?? current?.thumbhash ?? null}
           alt={takenAt ? dayLabel(takenAt, i18n.language) : ''}
           onPrevious={previous ? () => go(previous) : undefined}
           onNext={next ? () => go(next) : undefined}
@@ -286,10 +349,11 @@ export default function Viewer({
           <Glass level="thick" className={cx(styles.info, compact && chrome && styles.infoAboveBar)}>
             {details.isPending && <Spinner label={t('viewer.loading')} />}
             {details.isError && <Text tone="secondary">{t('viewer.error')}</Text>}
-            {details.data && <InfoPanel asset={details.data} />}
+            {details.data && <InfoPanel asset={details.data} editFaces={owner} />}
           </Glass>
         )}
 
+        {adding && <AddToAlbumDialog ids={[assetId]} onClose={() => setAdding(false)} />}
         {dating && takenAt && (
           <DateDialog photos={[{ id: assetId, takenAt }]} onClose={() => setDating(false)} />
         )}

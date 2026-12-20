@@ -78,3 +78,13 @@ export function useAddToAlbum() {
     },
   });
 }
+
+/** The photo shown on an album's tile. */
+export function useSetAlbumCover() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ albumId, assetId }: { albumId: string; assetId: string }) =>
+      immich.setAlbumCover(albumId, assetId),
+    onSettled: () => client.invalidateQueries({ queryKey: ['albums'] }),
+  });
+}

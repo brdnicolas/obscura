@@ -84,7 +84,8 @@ export default function StoryPlayer({ memories, startId, onClose }: StoryPlayerP
   // Warm up the next photo.
   const upcoming = memory?.assets[assetIndex + 1] ?? memories[memoryIndex + 1]?.assets[0];
   useEffect(() => {
-    if (upcoming?.kind === 'image') new Image().src = immich.assetThumbnailUrl(upcoming.id, 'preview');
+    if (upcoming?.kind === 'image')
+      new Image().src = immich.assetThumbnailUrl(upcoming.id, 'preview', upcoming.thumbhash);
   }, [upcoming]);
 
   useEffect(() => {
@@ -119,7 +120,7 @@ export default function StoryPlayer({ memories, startId, onClose }: StoryPlayerP
           {asset.kind === 'video' ? (
             <video
               src={immich.assetVideoUrl(asset.id)}
-              poster={immich.assetThumbnailUrl(asset.id, 'preview')}
+              poster={immich.assetThumbnailUrl(asset.id, 'preview', asset.thumbhash)}
               autoPlay
               muted
               playsInline
@@ -135,7 +136,7 @@ export default function StoryPlayer({ memories, startId, onClose }: StoryPlayerP
               onEnded={() => go(1)}
             />
           ) : (
-            <img src={immich.assetThumbnailUrl(asset.id, 'preview')} alt="" />
+            <img src={immich.assetThumbnailUrl(asset.id, 'preview', asset.thumbhash)} alt="" />
           )}
         </div>
 

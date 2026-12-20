@@ -45,7 +45,7 @@ export function SearchResults({ filter, onOpen }: { filter: TimelineFilter; onOp
         {results.data.slice(0, shown).map((a) => (
           <li key={a.id}>
             <Thumbnail
-              src={immich.assetThumbnailUrl(a.id)}
+              src={immich.assetThumbnailUrl(a.id, 'thumbnail', a.thumbhash)}
               alt={label(a)}
               favorite={a.isFavorite}
               ratio={a.ratio}

@@ -98,6 +98,20 @@ const trashRoute = createRoute({
   component: lazyRouteComponent(() => import('../features/trash/TrashPage'), 'TrashPage'),
 });
 
+const mapRoute = createRoute({
+  getParentRoute: () => ownerRoute,
+  path: '/map',
+  validateSearch: assetSearch,
+  component: lazyRouteComponent(() => import('../features/map/MapPage'), 'MapPage'),
+});
+
+const duplicatesRoute = createRoute({
+  getParentRoute: () => ownerRoute,
+  path: '/duplicates',
+  validateSearch: assetSearch,
+  component: lazyRouteComponent(() => import('../features/duplicates/DuplicatesPage'), 'DuplicatesPage'),
+});
+
 /** Design-system docs. Open in development; owner-only in production. */
 /** A shared link, for guests: no session, its own data through /guest-api (ADR 0012). */
 const guestRoute = createRoute({
@@ -140,7 +154,16 @@ export const routeTree = rootRoute.addChildren([
   guestRoute,
   loginRoute,
   designRoute.addChildren([designCoverRoute, designDocRoute]),
-  ownerRoute.addChildren([photosRoute, albumsRoute, memoriesRoute, peopleRoute, favoritesRoute, trashRoute]),
+  ownerRoute.addChildren([
+    photosRoute,
+    albumsRoute,
+    memoriesRoute,
+    peopleRoute,
+    favoritesRoute,
+    trashRoute,
+    mapRoute,
+    duplicatesRoute,
+  ]),
 ]);
 
 export function createAppRouter(queryClient: QueryClient) {

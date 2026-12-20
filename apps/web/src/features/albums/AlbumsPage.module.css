@@ -262,3 +262,36 @@ a.tile:hover img {
 .titleError {
   color: var(--danger);
 }
+/* Picking tiles, like photos: a check in the corner, a ring and a slight shrink when chosen. */
+.tilePicking {
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+.tileSelected {
+  transform: scale(0.96);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.check {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgb(20 19 18 / 0.35);
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.85);
+}
+.tileSelected .check {
+  background: var(--accent);
+  box-shadow: none;
+  color: var(--text-on-accent);
+}
+.check svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 3;
+}
+.hidden {
+  display: none;
+}

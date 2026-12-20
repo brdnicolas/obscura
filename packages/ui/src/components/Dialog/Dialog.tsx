@@ -12,8 +12,8 @@ export interface DialogContentProps {
   children?: ReactNode;
   /** Buttons, right-aligned at the bottom. */
   actions?: ReactNode;
-  /** md: 420px confirmation (default). lg: 600px, e.g. a search palette. */
-  size?: 'md' | 'lg';
+  /** md: 420px confirmation (default). lg: 600px, e.g. a search palette. xl: 720px, a reference sheet. */
+  size?: 'md' | 'lg' | 'xl';
 }
 
 /** Centred panel over a scrim. Focus is trapped and restored; Escape closes it. */
@@ -22,7 +22,7 @@ export function DialogContent({ title, description, children, actions, size = 'm
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay className={styles.overlay} />
       <DialogPrimitive.Content
-        className={size === 'lg' ? `${styles.content} ${styles.lg}` : styles.content}
+        className={size === 'md' ? styles.content : `${styles.content} ${styles[size]}`}
         {...(description ? {} : { 'aria-describedby': undefined })}
       >
         <DialogPrimitive.Title className={styles.title}>{title}</DialogPrimitive.Title>

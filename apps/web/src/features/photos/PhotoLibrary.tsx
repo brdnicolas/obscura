@@ -14,7 +14,6 @@ import {
   useState,
 } from 'react';
 import { CheckCheck, CircleCheck, LayoutGrid, RectangleHorizontal } from 'lucide-react';
-import { shortcutLabel } from '../../lib/platform';
 import { useTranslation } from 'react-i18next';
 import { HeaderSearch } from '../search/HeaderSearch';
 import styles from './PhotosPage.module.css';
@@ -27,11 +26,16 @@ import {
   useDeleteForever,
   useRemoveFromAlbums,
   useRestore,
+  useRotate,
   useSetFavorite,
   useTrash,
 } from './queries';
-import { keyIsTaken, withMod } from '../../lib/keys';
+import { keyIsTaken } from '../../lib/keys';
+import { KEYS, comboLabel, matches } from '../../lib/shortcuts';
+import { MarqueeBox } from '../../lib/MarqueeBox';
+import { useMarquee } from '../../lib/marquee';
 import { AddToAlbumDialog } from '../albums/AddToAlbumDialog';
+import { useSetAlbumCover } from '../albums/queries';
 import { DateDialog } from './DateDialog';
 import { downloadOriginals } from './download';
 import { PageMenu, type PageMenuProps } from '../../app/PageMenu';
@@ -107,6 +111,8 @@ export interface PhotoLibraryProps {
   guest?: GuestAccess;
   /** The trash: restore or delete for good instead of favourite and trash. */
   trash?: boolean;
+  /** An album folder that is one album: a photo can become its cover. */
+  coverAlbumId?: string | undefined;
 }
 
 /**
@@ -127,6 +133,7 @@ export function PhotoLibrary({
   empty,
   guest,
   trash: inTrash = false,
+  coverAlbumId,
 }: PhotoLibraryProps) {
   const { t } = useTranslation();
   const months = useQuery(monthsQuery(filter));
@@ -139,6 +146,8 @@ export function PhotoLibrary({
   const deleteForever = useDeleteForever();
   const restore = useRestore();
   const removeFromAlbums = useRemoveFromAlbums();
+  const rotate = useRotate();
+  const setCover = useSetAlbumCover();
   const albumIds = !guest && !inTrash && filter.albumIds?.length ? filter.albumIds : null;
 
   const [fit, toggleFit] = useFitGrid();
@@ -150,6 +159,9 @@ export function PhotoLibrary({
   const [dating, setDating] = useState<TimelineAsset[] | null>(null);
   const [adding, setAdding] = useState<string[] | null>(null);
   const [downloading, setDownloading] = useState(false);
+  const pageRef = useRef<HTMLElement>(null);
+  /** What a drag adds to: the selection before it (⌘/Shift), or nothing. */
+  const marqueeBase = useRef<Set<string>>(new Set());
   /** Bumped by every new selection, so a slow "select all" never refills a cleared one. */
   const selectRun = useRef(0);
   /** True when the viewer was opened from the grid: closing it is then a history "back". */
@@ -173,6 +185,22 @@ export function PhotoLibrary({
     const all = await allAssets(client, monthKeys, filter);
     if (run === selectRun.current) setSelected(new Set(all.map((a) => a.id)));
   };
+
+  // Dragging a rectangle with the mouse selects the photos under it (computers).
+  const marquee = useMarquee(pageRef, {
+    enabled: !guest,
+    onStart: (additive) => {
+      selectRun.current += 1;
+      marqueeBase.current = additive && selecting ? new Set(selected) : new Set();
+    },
+    onChange: (ids) => {
+      setSelecting(true);
+      setSelected(new Set([...marqueeBase.current, ...ids]));
+    },
+    onEnd: (ids) => {
+      if (marqueeBase.current.size === 0 && ids.size === 0) clear();
+    },
+  });
 
   const toggle = (id: string) => {
     selectRun.current += 1;
@@ -218,27 +246,61 @@ export function PhotoLibrary({
     }
   };
 
-  // Keyboard (computers): ⌘/Ctrl A selects everything; with a selection, F favourites, Delete
-  // trashes after confirmation, Escape leaves. The viewer has its own keys.
+  const ids = () => [...selected];
+  const has = selected.size > 0;
+  const single = selected.size === 1 ? ids()[0] : undefined;
+  /** What the selection can do here; the bar, the keys and the menus share these. */
+  const act = {
+    favorite: !inTrash ? () => favorite.mutate({ ids: ids(), isFavorite: !allFavorite }) : undefined,
+    addToAlbum: !inTrash ? () => setAdding(ids()) : undefined,
+    date: !inTrash ? () => setDating(selectedAssets()) : undefined,
+    download: () => void download(ids()),
+    rotate: !inTrash
+      ? (by: 90 | -90) =>
+          rotate.mutate({
+            ids: selectedAssets()
+              .filter((a) => a.kind === 'image')
+              .map((a) => a.id),
+            by,
+          })
+      : undefined,
+    trash: () => setConfirming(true),
+    restore: inTrash ? () => restore.mutate(ids(), { onSuccess: clear }) : undefined,
+    removeFromAlbum: albumIds
+      ? () => removeFromAlbums.mutate({ albumIds, ids: ids() }, { onSuccess: clear })
+      : undefined,
+    cover:
+      coverAlbumId && single
+        ? () => setCover.mutate({ albumId: coverAlbumId, assetId: single }, { onSuccess: clear })
+        : undefined,
+  };
+
+  // Keyboard (computers), from `lib/shortcuts.ts`: ⌘/Ctrl A selects everything, G switches the
+  // layout; with a selection every action of the bar has its key. The viewer has its own keys.
   useEffect(() => {
     if (guest || openAsset) return;
     const onKey = (e: KeyboardEvent) => {
       if (keyIsTaken(e)) return;
-      const key = e.key.toLowerCase();
-      if (withMod(e) && key === 'a' && !e.altKey && !e.shiftKey) {
-        if (total === 0) return;
+      const run = (action: (() => void) | undefined) => {
+        if (!action) return;
         e.preventDefault();
-        void selectAll();
-      } else if (!selecting || withMod(e) || e.altKey) {
-        return;
-      } else if (key === 'escape') {
-        clear();
-      } else if ((key === 'delete' || key === 'backspace') && selected.size > 0) {
-        e.preventDefault();
-        setConfirming(true);
-      } else if (key === 'f' && !inTrash && selected.size > 0) {
-        favorite.mutate({ ids: [...selected], isFavorite: !allFavorite });
-      }
+        action();
+      };
+      if (matches(e, KEYS.selectAll)) return total > 0 && run(() => void selectAll());
+      if (matches(e, KEYS.layout) && total > 0) return run(toggleFit);
+      if (!selecting) return;
+      if (matches(e, KEYS.deselectAll) || e.key === 'Escape') return run(clear);
+      if (!has) return;
+      if (matches(e, KEYS.favorite)) run(act.favorite);
+      else if (matches(e, KEYS.addToAlbum)) run(act.addToAlbum);
+      else if (matches(e, KEYS.date)) run(act.date);
+      else if (matches(e, KEYS.download)) run(act.download);
+      else if (matches(e, KEYS.removeFromAlbum)) run(act.removeFromAlbum);
+      else if (matches(e, KEYS.trash)) run(act.trash);
+      else if (matches(e, KEYS.cover)) run(act.cover);
+      else if (inTrash && matches(e, KEYS.restore)) run(act.restore);
+      else if (matches(e, KEYS.rotate)) run(act.rotate && (() => act.rotate?.(90)));
+      else if (matches(e, KEYS.rotateLeft)) run(act.rotate && (() => act.rotate?.(-90)));
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -269,6 +331,7 @@ export function PhotoLibrary({
         onSelect={toggle}
         onDone={clear}
         albumIds={albumIds}
+        coverAlbumId={coverAlbumId}
         pageItems={
           (contextItems || total > 0) && (
             <>
@@ -281,7 +344,7 @@ export function PhotoLibrary({
               {total > 0 && selected.size < total && (
                 <ContextMenuItem
                   icon={<CheckCheck />}
-                  shortcut={shortcutLabel('A')}
+                  shortcut={comboLabel(KEYS.selectAll)}
                   onSelect={() => void selectAll()}
                 >
                   {t('selection.all')}
@@ -291,7 +354,7 @@ export function PhotoLibrary({
           )
         }
       >
-        <section className={styles.page}>
+        <section className={styles.page} ref={pageRef}>
           <header className={styles.top}>
             <div className={styles.heading}>
               {eyebrow}
@@ -382,32 +445,25 @@ export function PhotoLibrary({
           confirming={confirming}
           onConfirmingChange={setConfirming}
           onSelectAll={selected.size < total ? () => void selectAll() : undefined}
-          onDownload={() => void download([...selected])}
+          onDownload={act.download}
           downloading={downloading}
-          {...(inTrash
-            ? {}
-            : {
-                onAddToAlbum: () => setAdding([...selected]),
-                onEditDate: () => setDating(selectedAssets()),
-              })}
-          {...(albumIds
-            ? {
-                onRemoveFromAlbum: () =>
-                  removeFromAlbums.mutate({ albumIds, ids: [...selected] }, { onSuccess: clear }),
-              }
-            : {})}
+          onAddToAlbum={act.addToAlbum}
+          onEditDate={act.date}
+          onRotate={act.rotate}
+          rotating={rotate.isPending}
+          onCover={act.cover}
+          onRemoveFromAlbum={act.removeFromAlbum}
           onClear={clear}
-          onFavorite={(isFavorite) => favorite.mutate({ ids: [...selected], isFavorite })}
+          onFavorite={(isFavorite) => favorite.mutate({ ids: ids(), isFavorite })}
           onTrash={async () => {
-            await (inTrash ? deleteForever : trash).mutateAsync([...selected]);
+            await (inTrash ? deleteForever : trash).mutateAsync(ids());
             clear();
           }}
-          {...(inTrash
-            ? { trash: { onRestore: () => restore.mutate([...selected], { onSuccess: clear }) } }
-            : {})}
+          trash={inTrash ? { onRestore: () => restore.mutate(ids(), { onSuccess: clear }) } : undefined}
         />
       )}
 
+      <MarqueeBox box={marquee} />
       {adding && <AddToAlbumDialog ids={adding} onClose={() => setAdding(null)} onAdded={clear} />}
       {dating && <DateDialog photos={dating} onClose={() => setDating(null)} onDone={clear} />}
 

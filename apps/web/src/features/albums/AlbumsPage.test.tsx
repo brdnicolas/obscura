@@ -28,7 +28,7 @@ describe('album tree', () => {
     expect(within(items[1]!).getByText('2 albums')).toBeInTheDocument();
     expect(items[1]!.querySelector('img')).toHaveAttribute(
       'src',
-      '/api/assets/cover-2/thumbnail?size=thumbnail',
+      '/api/assets/cover-2/thumbnail?size=thumbnail&edited=true',
     );
   });
 

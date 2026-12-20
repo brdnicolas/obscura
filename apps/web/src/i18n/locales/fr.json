@@ -62,7 +62,15 @@
     "alsoRenames_one": "Renomme aussi {{count}} sous-album",
     "alsoRenames_other": "Renomme aussi {{count}} sous-albums",
     "renameInPlaceHint": "Entrée pour valider, Échap pour annuler.",
-    "renameClick": "Cliquer pour renommer"
+    "renameClick": "Cliquer pour renommer",
+    "deleteSelection_one": "Supprimer l’album",
+    "deleteSelection_other": "Supprimer {{count}} albums",
+    "deleteSelectionTitle_one": "Supprimer 1 album ?",
+    "deleteSelectionTitle_other": "Supprimer {{count}} albums ?",
+    "selected_one": "{{count}} album sélectionné",
+    "selected_other": "{{count}} albums sélectionnés",
+    "setCover": "Utiliser comme couverture",
+    "deleteSelectionMany": "Ces albums et ce qu’ils contiennent ({{count}} albums en tout) sont supprimés. Leurs photos restent dans la bibliothèque."
   },
   "nav": {
     "albums": "Albums",
@@ -73,7 +81,9 @@
     "search": "Rechercher",
     "memories": "Souvenirs",
     "favorites": "Favoris",
-    "trash": "Corbeille"
+    "trash": "Corbeille",
+    "map": "Carte",
+    "duplicates": "Doublons"
   },
   "photos": {
     "title": "Photos",
@@ -159,7 +169,11 @@
     "removeTitleMany": "Retirer {{count}} personnes ?",
     "removeDescription": "Elles disparaissent d’Obscura et ne reviendront pas aux prochains imports. Les photos restent dans la photothèque. Immich les garde masquées : tu peux les réafficher depuis sa page Personnes.",
     "removeConfirm": "Retirer",
-    "removeFailed": "Certaines personnes n’ont pas pu être retirées. Réessaie."
+    "removeFailed": "Certaines personnes n’ont pas pu être retirées. Réessaie.",
+    "mergeMany_one": "Fusionner {{count}} personne…",
+    "mergeMany_other": "Fusionner {{count}} personnes…",
+    "mergeManyTitle_one": "Fusionner {{count}} personne avec…",
+    "mergeManyTitle_other": "Fusionner {{count}} personnes avec…"
   },
   "search": {
     "title": "Rechercher",
@@ -362,7 +376,7 @@
     "general": "Partout",
     "search": "Rechercher",
     "help": "Afficher les raccourcis",
-    "grid": "Grilles de photos et visages",
+    "grid": "Photos sélectionnées",
     "selectAll": "Tout sélectionner",
     "toggle": "Ajouter à la sélection",
     "range": "Sélectionner une série",
@@ -379,6 +393,78 @@
     "esc": "Échap",
     "delete": "Suppr",
     "space": "Espace",
-    "shift": "Maj"
+    "shift": "Maj",
+    "upload": "Importer des photos",
+    "select": "Sélection",
+    "deselectAll": "Tout désélectionner",
+    "drag": "glisser",
+    "dragLabel": "Sélectionner à la souris",
+    "addToAlbum": "Ajouter à un album",
+    "date": "Modifier la date",
+    "download": "Télécharger",
+    "removeFromAlbum": "Retirer de l’album",
+    "restore": "Restaurer (corbeille)",
+    "layout": "Remplir ou ajuster les cases",
+    "sameKeys": "idem",
+    "sameKeysLabel": "Comme la sélection",
+    "albums": "Albums",
+    "share": "Partager l’album",
+    "people": "Visages",
+    "renamePerson": "Renommer",
+    "merge": "Fusionner",
+    "removePeople": "Retirer la sélection",
+    "duplicates": "Doublons",
+    "keepChoice": "Valider le premier groupe",
+    "or": "ou",
+    "notDuplicates": "Pas des doublons"
+  },
+  "rotate": {
+    "right": "Pivoter à droite",
+    "left": "Pivoter à gauche",
+    "busy": "Rotation…"
+  },
+  "faces": {
+    "title": "Visages",
+    "unknown": "Visage inconnu",
+    "actionsFor": "Actions pour {{name}}",
+    "reassign": "Ce n’est pas cette personne…",
+    "assign": "Qui est-ce ?…",
+    "remove": "Retirer ce visage",
+    "reassignTitle": "Ce visage n’est pas {{name}}",
+    "assignTitle": "Qui est sur ce visage ?",
+    "assignConfirm": "Attribuer",
+    "removeTitle": "Retirer ce visage ?",
+    "removeDescription": "La photo reste dans la bibliothèque ; seul ce visage n’y est plus reconnu.",
+    "removeConfirm": "Retirer"
+  },
+  "map": {
+    "title": "Carte",
+    "count_one": "{{count}} photo localisée",
+    "count_other": "{{count}} photos localisées",
+    "error": "La carte n’a pas pu se charger.",
+    "picked": "Photos de cet endroit",
+    "closePanel": "Fermer",
+    "openPhoto": "Ouvrir la photo prise à {{place}}",
+    "unknownPlace": "un lieu inconnu"
+  },
+  "duplicates": {
+    "title": "Doublons",
+    "count_zero": "Aucun groupe",
+    "count_one": "{{count}} groupe à trier",
+    "count_other": "{{count}} groupes à trier",
+    "loading": "Chargement des doublons",
+    "error": "Les doublons n’ont pas pu se charger.",
+    "empty": "Aucun doublon : Immich n’a trouvé aucune photo en double.",
+    "group_one": "{{count}} photo semblable",
+    "group_other": "{{count}} photos semblables",
+    "keeping": "{{name}} : gardée (cliquer pour la mettre à la corbeille)",
+    "trashing": "{{name}} : à la corbeille (cliquer pour la garder)",
+    "keepOne": "Gardez au moins une photo.",
+    "summary_one": "{{kept}} gardée, {{count}} à la corbeille",
+    "summary_other": "{{kept}} gardée(s), {{count}} à la corbeille",
+    "dismiss": "Ce ne sont pas des doublons",
+    "keepAll": "Tout garder",
+    "apply_one": "Mettre 1 photo à la corbeille",
+    "apply_other": "Mettre {{count}} photos à la corbeille"
   }
 }

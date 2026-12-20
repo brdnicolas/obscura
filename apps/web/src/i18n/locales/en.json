@@ -62,7 +62,15 @@
     "alsoRenames_one": "Also renames {{count}} sub-album",
     "alsoRenames_other": "Also renames {{count}} sub-albums",
     "renameInPlaceHint": "Enter to confirm, Escape to cancel.",
-    "renameClick": "Click to rename"
+    "renameClick": "Click to rename",
+    "deleteSelection_one": "Delete album",
+    "deleteSelection_other": "Delete {{count}} albums",
+    "deleteSelectionTitle_one": "Delete 1 album?",
+    "deleteSelectionTitle_other": "Delete {{count}} albums?",
+    "selected_one": "{{count}} album selected",
+    "selected_other": "{{count}} albums selected",
+    "setCover": "Use as cover",
+    "deleteSelectionMany": "These albums and everything inside them ({{count}} albums in all) are deleted. Their photos stay in the library."
   },
   "nav": {
     "albums": "Albums",
@@ -73,7 +81,9 @@
     "search": "Search",
     "memories": "Memories",
     "favorites": "Favourites",
-    "trash": "Trash"
+    "trash": "Trash",
+    "map": "Map",
+    "duplicates": "Duplicates"
   },
   "photos": {
     "title": "Photos",
@@ -159,7 +169,11 @@
     "removeTitleMany": "Remove {{count}} people?",
     "removeDescription": "They disappear from Obscura and will not come back with the next imports. The photos stay in the library. Immich keeps them hidden: you can show them again from its People page.",
     "removeConfirm": "Remove",
-    "removeFailed": "Some people could not be removed. Try again."
+    "removeFailed": "Some people could not be removed. Try again.",
+    "mergeMany_one": "Merge {{count}} person…",
+    "mergeMany_other": "Merge {{count}} people…",
+    "mergeManyTitle_one": "Merge {{count}} person into…",
+    "mergeManyTitle_other": "Merge {{count}} people into…"
   },
   "search": {
     "title": "Search",
@@ -362,7 +376,7 @@
     "general": "Everywhere",
     "search": "Search",
     "help": "Show shortcuts",
-    "grid": "Photo and face grids",
+    "grid": "Selected photos",
     "selectAll": "Select all",
     "toggle": "Add to the selection",
     "range": "Select a range",
@@ -379,6 +393,78 @@
     "esc": "Esc",
     "delete": "Delete",
     "space": "Space",
-    "shift": "Shift"
+    "shift": "Shift",
+    "upload": "Import photos",
+    "select": "Selection",
+    "deselectAll": "Deselect all",
+    "drag": "drag",
+    "dragLabel": "Select with the mouse",
+    "addToAlbum": "Add to an album",
+    "date": "Change the date",
+    "download": "Download",
+    "removeFromAlbum": "Remove from album",
+    "restore": "Restore (trash)",
+    "layout": "Fill or fit the tiles",
+    "sameKeys": "same",
+    "sameKeysLabel": "Same as a selection",
+    "albums": "Albums",
+    "share": "Share the album",
+    "people": "Faces",
+    "renamePerson": "Rename",
+    "merge": "Merge",
+    "removePeople": "Remove the selection",
+    "duplicates": "Duplicates",
+    "keepChoice": "Apply the first group",
+    "or": "or",
+    "notDuplicates": "Not duplicates"
+  },
+  "rotate": {
+    "right": "Rotate right",
+    "left": "Rotate left",
+    "busy": "Rotating…"
+  },
+  "faces": {
+    "title": "Faces",
+    "unknown": "Unknown face",
+    "actionsFor": "Actions for {{name}}",
+    "reassign": "Not this person…",
+    "assign": "Who is this?…",
+    "remove": "Remove this face",
+    "reassignTitle": "This face isn’t {{name}}",
+    "assignTitle": "Who is this face?",
+    "assignConfirm": "Assign",
+    "removeTitle": "Remove this face?",
+    "removeDescription": "The photo stays in the library; only this face is no longer recognised.",
+    "removeConfirm": "Remove"
+  },
+  "map": {
+    "title": "Map",
+    "count_one": "{{count}} photo with a place",
+    "count_other": "{{count}} photos with a place",
+    "error": "The map couldn’t load.",
+    "picked": "Photos from this place",
+    "closePanel": "Close",
+    "openPhoto": "Open the photo taken in {{place}}",
+    "unknownPlace": "an unknown place"
+  },
+  "duplicates": {
+    "title": "Duplicates",
+    "count_zero": "No groups",
+    "count_one": "{{count}} group to sort",
+    "count_other": "{{count}} groups to sort",
+    "loading": "Loading duplicates",
+    "error": "Duplicates couldn’t load.",
+    "empty": "No duplicates: Immich found no photo twice.",
+    "group_one": "{{count}} similar photo",
+    "group_other": "{{count}} similar photos",
+    "keeping": "{{name}}: kept (click to trash it)",
+    "trashing": "{{name}}: to the trash (click to keep it)",
+    "keepOne": "Keep at least one photo.",
+    "summary_one": "{{kept}} kept, {{count}} to the trash",
+    "summary_other": "{{kept}} kept, {{count}} to the trash",
+    "dismiss": "Not duplicates",
+    "keepAll": "Keep all",
+    "apply_one": "Move 1 photo to the trash",
+    "apply_other": "Move {{count}} photos to the trash"
   }
 }

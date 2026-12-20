@@ -5,10 +5,13 @@ import { CheckCheck, UserX, X } from 'lucide-react';
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { immich } from '../../lib/immich';
-import { keyIsTaken, withMod } from '../../lib/keys';
+import { keyIsTaken } from '../../lib/keys';
+import { KEYS, matches } from '../../lib/shortcuts';
+import { MarqueeBox } from '../../lib/MarqueeBox';
+import { useMarquee } from '../../lib/marquee';
 import bar from '../photos/SelectionBar.module.css';
 import styles from './People.module.css';
-import { PersonContextMenu } from './PersonContextMenu';
+import { MergePeopleDialog, PersonContextMenu, RenamePersonDialog } from './PersonContextMenu';
 import { GridName } from './PersonName';
 import { RemovePeopleDialog } from './RemovePeopleDialog';
 
@@ -26,6 +29,8 @@ interface PeopleGridProps {
 export function PeopleGrid({ people, selection, onSelectionChange }: PeopleGridProps) {
   const { t } = useTranslation();
   const [removing, setRemoving] = useState<Person[] | null>(null);
+  const [renaming, setRenaming] = useState<Person | null>(null);
+  const [merging, setMerging] = useState<Person[] | null>(null);
   const anchor = useRef<string | null>(null);
   // From the list: someone who left it (removed, merged) is no longer selected.
   const selecting = selection !== null;
@@ -53,25 +58,40 @@ export function PeopleGrid({ people, selection, onSelectionChange }: PeopleGridP
     );
   };
 
+  // Dragging a rectangle with the mouse picks the faces under it.
+  const listRef = useRef<HTMLUListElement>(null);
+  const marqueeBase = useRef<Set<string>>(new Set());
+  const marquee = useMarquee(listRef, {
+    enabled: true,
+    onStart: (additive) => {
+      marqueeBase.current = additive ? new Set(selected.map((p) => p.id)) : new Set();
+    },
+    onChange: (ids) => onSelectionChange(new Set([...marqueeBase.current, ...ids])),
+    onEnd: (ids) => {
+      if (marqueeBase.current.size === 0 && ids.size === 0) onSelectionChange(null);
+    },
+  });
+
   const selectAll = () => onSelectionChange(new Set(people.map((p) => p.id)));
 
   // ⌘/Ctrl A selects every face; with a selection, Delete removes it (after confirmation), Escape
   // leaves. A field, menu or dialog keeps its keys (one closing on Escape has already used it).
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (keyIsTaken(event) || event.altKey) return;
-      const key = event.key.toLowerCase();
-      if (withMod(event) && key === 'a' && !event.shiftKey) {
-        if (people.length === 0) return;
+      if (keyIsTaken(event)) return;
+      const run = (action: () => void) => {
         event.preventDefault();
-        selectAll();
-      } else if (!selecting || withMod(event)) {
-        return;
-      } else if (key === 'escape') {
-        onSelectionChange(null);
-      } else if ((key === 'delete' || key === 'backspace') && selected.length > 0) {
-        event.preventDefault();
-        setRemoving(selected);
+        action();
+      };
+      if (matches(event, KEYS.selectAll) && people.length > 0) run(selectAll);
+      else if (!selecting) return;
+      else if (matches(event, KEYS.deselectAll) || event.key === 'Escape') run(() => onSelectionChange(null));
+      else if (selected.length === 0) return;
+      else if (matches(event, KEYS.trash)) run(() => setRemoving(selected));
+      else if (matches(event, KEYS.merge) && people.length > 1) run(() => setMerging(selected));
+      else if (matches(event, KEYS.rename) && selected.length === 1 && selected[0]) {
+        const [one] = selected;
+        run(() => setRenaming(one));
       }
     };
     window.addEventListener('keydown', onKey);
@@ -80,7 +100,7 @@ export function PeopleGrid({ people, selection, onSelectionChange }: PeopleGridP
 
   return (
     <>
-      <ul className={styles.grid} aria-label={t('people.title')}>
+      <ul ref={listRef} className={styles.grid} aria-label={t('people.title')}>
         {people.map((p) => {
           const name = p.name || t('people.unnamed');
           const isSelected = selected.includes(p);
@@ -100,6 +120,8 @@ export function PeopleGrid({ people, selection, onSelectionChange }: PeopleGridP
                 people={people}
                 selected={selected}
                 onSelect={() => toggle(p.id)}
+                onRename={setRenaming}
+                onMerge={setMerging}
                 onRemove={setRemoving}
               >
                 {selecting ? (
@@ -108,6 +130,7 @@ export function PeopleGrid({ people, selection, onSelectionChange }: PeopleGridP
                     className={`${styles.person} ${styles.pick}`}
                     aria-pressed={isSelected}
                     aria-label={name}
+                    data-select-id={p.id}
                     onClick={(event) => (event.shiftKey ? selectRange(p.id) : toggle(p.id))}
                   >
                     {avatar}
@@ -122,6 +145,7 @@ export function PeopleGrid({ people, selection, onSelectionChange }: PeopleGridP
                       search={{ id: p.id }}
                       className={styles.personLink}
                       aria-label={name}
+                      data-select-id={p.id}
                       onClick={(event: MouseEvent) => {
                         if (!event.metaKey && !event.ctrlKey) return;
                         event.preventDefault();
@@ -161,6 +185,17 @@ export function PeopleGrid({ people, selection, onSelectionChange }: PeopleGridP
             onClick={() => setRemoving(selected)}
           />
         </Glass>
+      )}
+      <MarqueeBox box={marquee} />
+      {renaming && <RenamePersonDialog person={renaming} onClose={() => setRenaming(null)} />}
+      {merging && (
+        <MergePeopleDialog
+          people={merging}
+          onClose={() => {
+            setMerging(null);
+            if (merging.length > 1) clear();
+          }}
+        />
       )}
       {removing && <RemovePeopleDialog people={removing} onClose={() => setRemoving(null)} onDone={clear} />}
     </>

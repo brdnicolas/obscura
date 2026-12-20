@@ -165,10 +165,11 @@ function Tile({
 
   return (
     <Thumbnail
-      src={immich.assetThumbnailUrl(asset.id)}
+      src={immich.assetThumbnailUrl(asset.id, 'thumbnail', asset.thumbhash)}
       alt={t(asset.kind === 'video' ? 'photos.altVideo' : 'photos.altPhoto', { details })}
       favorite={!hideFavorites && asset.isFavorite}
       data-asset-id={asset.id}
+      data-select-id={asset.id}
       className={styles.tile}
       {...(hash ? { placeholder: hash } : {})}
       ratio={asset.ratio}

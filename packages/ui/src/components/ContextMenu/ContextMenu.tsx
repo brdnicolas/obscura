@@ -57,7 +57,11 @@ export function ContextMenuItem({
     >
       {icon}
       <span className={styles.label}>{children}</span>
-      {shortcut && <span className={styles.shortcut}>{shortcut}</span>}
+      {shortcut && (
+        <span className={styles.shortcut} aria-hidden>
+          {shortcut}
+        </span>
+      )}
     </Primitive.Item>
   );
 }
