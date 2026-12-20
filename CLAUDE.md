@@ -59,12 +59,15 @@ pnpm workspaces + Turborepo, TypeScript 6 strict. See `docs/ARCHITECTURE.md` and
   Immich's locked folder is not reachable: it needs a user session elevated with a PIN, which API keys cannot get.
 - Right-click (computers only; ui `ContextMenu`, styled like `Menu`): photos (`photos/AssetContextMenu.tsx`, one
   menu around the grid, the photo comes from `data-asset-id`; on a selected photo it acts on the whole selection),
-  album tiles, and faces (`people/PersonContextMenu.tsx`: rename, merge via `/people/merge` with a search, hide,
-  delete). A face's name in the grid renames it on click. Unselecting the last photo leaves selection mode.
+  album tiles, and faces (`people/PersonContextMenu.tsx`: rename, merge via `/people/merge` with a search,
+  remove). A face's name in the grid renames it on click. Unselecting the last photo leaves selection mode.
   "Ajouter à un album…" (photo menu) opens `albums/AddToAlbumDialog.tsx` (searchable, `lib/fold.ts` matching).
   One menu covers a whole `PhotoLibrary` page (`.contextArea`, window-tall on computers): on a photo the photo
   items, elsewhere the page's `contextItems` + "Sélectionner". `/albums` root: right-click empty space → new album.
   Selection bar and viewer sit outside that area (portals bubble React events into it otherwise).
+- Faces are selected like photos (`people/PeopleGrid.tsx`: "Sélect.", ⌘-click, shift range, right-click) and removed
+  together. "Retirer" hides people in Immich (`hidePeople`, one `PUT /people`). Never `DELETE /people`: it only detaches
+  the faces, and Immich's next recognition run (any import with a face) groups them into new people again.
 - Album folders: "+" (new sub-album) after "Sélect." through `PhotoLibrary`'s `trailing`, and no fill/fit
   button (`hideFitButton`). In search, a single picked album shows "Ouvrir l'album" left of esc.
 - Import panel: while sending it lists only files still on their way plus failures (`panelRows`, pure).

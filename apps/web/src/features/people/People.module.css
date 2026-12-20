@@ -15,6 +15,25 @@
 .personLink {
   border-radius: var(--radius-pill);
 }
+/* While selecting, the face and its name are one button. */
+.pick {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.pickName {
+  max-width: 100%;
+  padding: var(--space-1) var(--space-2);
+  overflow: hidden;
+  font-size: var(--text-callout);
+  font-weight: var(--weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 /* The name under a face: a button that looks like plain text until hovered. */
 .gridName,
 .gridNameInput {

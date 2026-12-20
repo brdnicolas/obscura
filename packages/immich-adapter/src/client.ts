@@ -5,7 +5,6 @@ import {
   createAlbum,
   deleteAlbum,
   deleteAssets,
-  deletePerson,
   mergePeople,
   emptyTrash,
   getServerConfig,
@@ -32,6 +31,7 @@ import {
   updateAlbumInfo,
   updateAssets,
   updateMemory,
+  updatePeople,
   updatePerson,
   type SearchFilter,
 } from '@immich/sdk';
@@ -280,14 +280,20 @@ export function createImmichClient(options: ImmichClientOptions) {
       await change(() => mergePeople({ mergePersonDto: { ids: [into, ...others] } }, requestOpts()));
     },
 
-    /** Hides a person from People and from search suggestions (Immich keeps the faces). */
-    async hidePerson(id: string): Promise<void> {
-      await change(() => updatePerson({ id, personUpdateDto: { isHidden: true } }, requestOpts()));
-    },
-
-    /** Deletes a person: the photos stay, their faces are no longer linked to anyone. */
-    async deletePerson(id: string): Promise<void> {
-      await change(() => deletePerson({ id, personDeleteDto: {} }, requestOpts()));
+    /**
+     * Hides people from People and from search suggestions, for good: Immich keeps their faces on
+     * them. Deleting them instead (`DELETE /people`) only detaches the faces, and the next import
+     * with a face in it groups the detached ones again: the same people come back.
+     */
+    async hidePeople(ids: string[]): Promise<void> {
+      const results = await change(() =>
+        updatePeople(
+          { peopleUpdateDto: { people: ids.map((id) => ({ id, isHidden: true })) } },
+          requestOpts(),
+        ),
+      );
+      const failed = results.filter((r) => !r.success).length;
+      if (failed > 0) throw new Error(`Immich could not hide ${failed} of ${ids.length} people`);
     },
 
     /** Today's "this day N years ago" memories, oldest year first. */

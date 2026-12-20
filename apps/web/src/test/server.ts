@@ -443,18 +443,20 @@ export function bffHandlers({
       }
       return HttpResponse.json(body.ids.slice(1).map((id) => ({ id, success: true })));
     }),
-    http.delete('*/api/people/:id', async ({ params, request }) => {
-      onMutation?.(`DELETE /people/${String(params.id)}`, await request.json());
-      const i = peopleList.findIndex((p) => p.id === params.id);
-      if (i >= 0) peopleList.splice(i, 1);
-      return new HttpResponse(null, { status: 204 });
+    http.put('*/api/people', async ({ request }) => {
+      const body = (await request.json()) as { people: { id: string; isHidden?: boolean }[] };
+      onMutation?.('PUT /people', body);
+      for (const { id, isHidden } of body.people) {
+        const i = peopleList.findIndex((p) => p.id === id);
+        if (isHidden && i >= 0) peopleList.splice(i, 1);
+      }
+      return HttpResponse.json(body.people.map(({ id }) => ({ id, success: true })));
     }),
     http.put('*/api/people/:id', async ({ params, request }) => {
-      const body = (await request.json()) as { name?: string; isHidden?: boolean };
+      const body = (await request.json()) as { name?: string };
       onMutation?.(`PUT /people/${String(params.id)}`, body);
       const person = peopleList.find((p) => p.id === params.id);
       if (person && body.name !== undefined) person.name = body.name;
-      if (person && body.isHidden) peopleList.splice(peopleList.indexOf(person), 1);
       return guard(() => HttpResponse.json(person));
     }),
     http.get('*/api/memories', ({ request }) =>

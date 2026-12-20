@@ -40,12 +40,11 @@ export function useMergePeople() {
   });
 }
 
-export function useHidePerson() {
+/**
+ * Takes people out of Obscura. They are hidden in Immich, not deleted: deleted people come back with
+ * the next import (see the adapter's `hidePeople`), hidden ones stay away and can be shown again there.
+ */
+export function useRemovePeople() {
   const refresh = useRefreshPeople();
-  return useMutation({ mutationFn: (id: string) => immich.hidePerson(id), onSettled: refresh });
-}
-
-export function useDeletePerson() {
-  const refresh = useRefreshPeople();
-  return useMutation({ mutationFn: (id: string) => immich.deletePerson(id), onSettled: refresh });
+  return useMutation({ mutationFn: (ids: string[]) => immich.hidePeople(ids), onSettled: refresh });
 }

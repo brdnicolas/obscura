@@ -164,30 +164,47 @@ describe('people', () => {
 });
 
 describe('people actions', () => {
-  it('merges people into one, hides and deletes a person', async () => {
-    const other = '22222222-2222-4222-8222-222222222222';
-    const person = {
-      id: P1,
-      name: 'Léa',
-      isFavorite: false,
-      isHidden: true,
-      thumbnailPath: '',
-      updatedAt: '',
-    };
+  const other = '22222222-2222-4222-8222-222222222222';
+
+  it('merges people into one and hides several at once', async () => {
     const fake = fakeFetch({
       'POST /api/people/merge': { body: [{ id: other, success: true }] },
-      [`PUT /api/people/${P1}`]: { body: person },
-      [`DELETE /api/people/${P1}`]: { status: 204, body: null },
+      'PUT /api/people': {
+        body: [
+          { id: P1, success: true },
+          { id: other, success: true },
+        ],
+      },
     });
     const immich = createImmichClient({ baseUrl: 'http://bff/api', fetch: fake.fetch });
     await immich.mergePeople(P1, [other]);
-    await immich.hidePerson(P1);
-    await immich.deletePerson(P1);
+    await immich.hidePeople([P1, other]);
     expect(fake.calls.map((c) => [c.method, new URL(c.url).pathname, c.body])).toEqual([
       ['POST', '/api/people/merge', { ids: [P1, other] }],
-      ['PUT', `/api/people/${P1}`, { isHidden: true }],
-      ['DELETE', `/api/people/${P1}`, {}],
+      [
+        'PUT',
+        '/api/people',
+        {
+          people: [
+            { id: P1, isHidden: true },
+            { id: other, isHidden: true },
+          ],
+        },
+      ],
     ]);
+  });
+
+  it('fails when Immich refuses some of them (it still answers 200)', async () => {
+    const fake = fakeFetch({
+      'PUT /api/people': {
+        body: [
+          { id: P1, success: true },
+          { id: other, success: false, error: 'unknown' },
+        ],
+      },
+    });
+    const immich = createImmichClient({ baseUrl: 'http://bff/api', fetch: fake.fetch });
+    await expect(immich.hidePeople([P1, other])).rejects.toThrow('1 of 2');
   });
 });
 

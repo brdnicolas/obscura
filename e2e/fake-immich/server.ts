@@ -502,21 +502,25 @@ async function handleOwner(req: IncomingMessage, res: ServerResponse, url: URL) 
       others.map((id) => ({ id, success: true })),
     );
   }
+  if (route === 'PUT /people') {
+    const body = (await readJson(req)) as { people: { id: string; isHidden?: boolean }[] };
+    const hidden = body.people.filter((p) => p.isHidden).map((p) => p.id);
+    people = people.filter((p) => !hidden.includes(p.id));
+    return send(
+      res,
+      200,
+      body.people.map(({ id }) => ({ id, success: true })),
+    );
+  }
   const personPath = /^\/people\/([^/]+)(\/thumbnail)?$/.exec(path);
   if (personPath) {
     const person = people.find((p) => p.id === personPath[1]);
     if (!person) return send(res, 404, { message: 'Not found' });
     if (personPath[2]) return send(res, 200, svg(200, person.name.slice(0, 1) || '?'));
     if (method === 'PUT') {
-      const body = (await readJson(req)) as { name?: string; isHidden?: boolean };
+      const body = (await readJson(req)) as { name?: string };
       if (body.name !== undefined) person.name = body.name;
-      if (body.isHidden) people = people.filter((p) => p !== person);
       return send(res, 200, person);
-    }
-    if (method === 'DELETE') {
-      people = people.filter((p) => p !== person);
-      for (const a of assets) a.people = a.people.filter((id) => id !== person.id);
-      return send(res, 204);
     }
   }
   if (route === 'GET /memories') {

@@ -50,3 +50,14 @@ test('right-click adds a photo to an album found by search', async ({ page }) =>
   await page.goto('/albums?path=Famille');
   await expect(tiles(page)).toHaveCount(3);
 });
+
+test('removes several faces at once', async ({ page }) => {
+  await page.goto('/people');
+  await expect(page.getByRole('list', { name: 'Personnes' }).getByRole('link')).toHaveCount(2);
+  await page.getByRole('button', { name: 'Sélectionner' }).click();
+  await page.getByRole('button', { name: 'Léa' }).click();
+  await page.getByRole('button', { name: 'Sans nom' }).click();
+  await page.getByRole('button', { name: 'Retirer des personnes' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Retirer' }).click();
+  await expect(page.getByText('Aucun visage reconnu pour le moment.')).toBeVisible();
+});

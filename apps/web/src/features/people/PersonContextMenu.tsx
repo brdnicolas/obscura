@@ -14,64 +14,83 @@ import {
   TextField,
 } from '@obscura/ui';
 import { useNavigate } from '@tanstack/react-router';
-import { EyeOff, Images, Merge, Pencil, Trash2 } from 'lucide-react';
+import { CircleCheck, Images, Merge, Pencil, UserX } from 'lucide-react';
 import { useId, useState, type FormEvent, type ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fold } from '../../lib/fold';
 import { immich } from '../../lib/immich';
 import styles from './People.module.css';
-import { useDeletePerson, useHidePerson, useMergePeople, useRenamePerson } from './queries';
+import { useMergePeople, useRenamePerson } from './queries';
 
-type Pending = 'rename' | 'merge' | 'delete' | null;
+type Pending = 'rename' | 'merge' | null;
 
-/** Right-click on a face: see their photos, rename, merge with someone, hide, or delete. */
+/**
+ * Right-click on a face: see their photos, select, rename, merge with someone, or remove. On a face of
+ * a larger selection it acts on all of them.
+ */
 export function PersonContextMenu({
   person,
   people,
+  selected,
+  onSelect,
+  onRemove,
   children,
 }: {
   person: Person;
   /** Everyone, to pick whom to merge with. */
   people: Person[];
+  selected: Person[];
+  onSelect: () => void;
+  onRemove: (people: Person[]) => void;
   children: ReactElement;
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const hide = useHidePerson();
   const [pending, setPending] = useState<Pending>(null);
   const name = person.name || t('people.unnamed');
   const close = () => setPending(null);
+  const isSelected = selected.includes(person);
+  const many = isSelected && selected.length > 1;
 
   return (
     <>
       <ContextMenu>
         <ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
         <ContextMenuContent>
-          <ContextMenuItem
-            icon={<Images />}
-            onSelect={() => void navigate({ to: '/people', search: { id: person.id } })}
-          >
-            {t('context.openPerson')}
-          </ContextMenuItem>
-          <ContextMenuItem icon={<Pencil />} onSelect={() => setPending('rename')}>
-            {t('context.rename')}
-          </ContextMenuItem>
-          <ContextMenuItem icon={<Merge />} onSelect={() => setPending('merge')} disabled={people.length < 2}>
-            {t('context.merge')}
-          </ContextMenuItem>
-          <ContextMenuItem icon={<EyeOff />} onSelect={() => hide.mutate(person.id)}>
-            {t('context.hide')}
-          </ContextMenuItem>
-          <ContextMenuSeparator />
-          <ContextMenuItem icon={<Trash2 />} destructive onSelect={() => setPending('delete')}>
-            {t('context.delete')}
+          {!many && (
+            <>
+              <ContextMenuItem
+                icon={<Images />}
+                onSelect={() => void navigate({ to: '/people', search: { id: person.id } })}
+              >
+                {t('context.openPerson')}
+              </ContextMenuItem>
+              {!isSelected && (
+                <ContextMenuItem icon={<CircleCheck />} onSelect={onSelect}>
+                  {t('context.select')}
+                </ContextMenuItem>
+              )}
+              <ContextMenuItem icon={<Pencil />} onSelect={() => setPending('rename')}>
+                {t('context.rename')}
+              </ContextMenuItem>
+              <ContextMenuItem
+                icon={<Merge />}
+                onSelect={() => setPending('merge')}
+                disabled={people.length < 2}
+              >
+                {t('context.merge')}
+              </ContextMenuItem>
+              <ContextMenuSeparator />
+            </>
+          )}
+          <ContextMenuItem icon={<UserX />} destructive onSelect={() => onRemove(many ? selected : [person])}>
+            {many ? t('people.removeMany', { count: selected.length }) : t('people.remove')}
           </ContextMenuItem>
         </ContextMenuContent>
       </ContextMenu>
 
       {pending === 'rename' && <RenamePersonDialog person={person} onClose={close} />}
       {pending === 'merge' && <MergeDialog person={person} people={people} name={name} onClose={close} />}
-      {pending === 'delete' && <DeletePersonDialog person={person} name={name} onClose={close} />}
     </>
   );
 }
@@ -186,44 +205,6 @@ function MergeDialog({
           ))}
         </ul>
       </DialogContent>
-    </Dialog>
-  );
-}
-
-function DeletePersonDialog({
-  person,
-  name,
-  onClose,
-}: {
-  person: Person;
-  name: string;
-  onClose: () => void;
-}) {
-  const { t } = useTranslation();
-  const remove = useDeletePerson();
-  return (
-    <Dialog open onOpenChange={(open) => !open && !remove.isPending && onClose()}>
-      <DialogContent
-        title={t('context.deleteTitle', { name })}
-        description={t('context.deleteDescription')}
-        actions={
-          <>
-            <DialogClose asChild>
-              <Button variant="secondary">{t('selection.cancel')}</Button>
-            </DialogClose>
-            <Button
-              variant="danger"
-              disabled={remove.isPending}
-              onClick={async () => {
-                await remove.mutateAsync(person.id);
-                onClose();
-              }}
-            >
-              {t('context.deleteConfirm')}
-            </Button>
-          </>
-        }
-      />
     </Dialog>
   );
 }
