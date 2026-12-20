@@ -591,10 +591,21 @@ export function createImmichClient(options: ImmichClientOptions) {
 
     /** Keeps some photos of a duplicate group; the others go to the trash. */
     async resolveDuplicate(id: string, keep: string[], trash: string[]): Promise<void> {
+      await this.resolveDuplicates([{ id, keep, trash }]);
+    },
+
+    /** Several groups in one request: in each, kept photos stay and the others go to the trash. */
+    async resolveDuplicates(groups: { id: string; keep: string[]; trash: string[] }[]): Promise<void> {
       await change(() =>
         resolveDuplicates(
           {
-            duplicateResolveDto: { groups: [{ duplicateId: id, keepAssetIds: keep, trashAssetIds: trash }] },
+            duplicateResolveDto: {
+              groups: groups.map((g) => ({
+                duplicateId: g.id,
+                keepAssetIds: g.keep,
+                trashAssetIds: g.trash,
+              })),
+            },
           },
           requestOpts(),
         ),

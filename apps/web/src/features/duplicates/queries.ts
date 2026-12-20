@@ -22,3 +22,18 @@ export function useResolveDuplicate() {
     },
   });
 }
+
+/** Every group at once, as chosen on screen: one request, the photos not kept go to the trash. */
+export function useResolveAllDuplicates() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (groups: { id: string; keep: string[]; trash: string[] }[]) =>
+      immich.resolveDuplicates(groups),
+    onSuccess: (_data, groups) => {
+      const done = new Set(groups.map((g) => g.id));
+      client.setQueryData(duplicatesQuery.queryKey, (all) => all?.filter((g) => !done.has(g.id)));
+      void client.invalidateQueries({ queryKey: ['duplicates'] });
+      void client.invalidateQueries({ queryKey: ['timeline'] });
+    },
+  });
+}

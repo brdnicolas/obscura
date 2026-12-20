@@ -465,6 +465,13 @@
     "dismiss": "Ce ne sont pas des doublons",
     "keepAll": "Tout garder",
     "apply_one": "Mettre 1 photo à la corbeille",
-    "apply_other": "Mettre {{count}} photos à la corbeille"
+    "apply_other": "Mettre {{count}} photos à la corbeille",
+    "deleteAll": "Supprimer tous les doublons",
+    "deleteAllTitle_one": "Mettre 1 doublon à la corbeille ?",
+    "deleteAllTitle_other": "Mettre {{count}} doublons à la corbeille ?",
+    "deleteAllDescription_one": "Le groupe garde la photo cochée. Tout reste récupérable 30 jours dans la corbeille.",
+    "deleteAllDescription_other": "Chacun des {{count}} groupes garde sa photo cochée. Tout reste récupérable 30 jours dans la corbeille.",
+    "deleteAllConfirm_one": "Supprimer 1 doublon",
+    "deleteAllConfirm_other": "Supprimer {{count}} doublons"
   }
 }

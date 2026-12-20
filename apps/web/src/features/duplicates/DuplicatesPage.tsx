@@ -1,19 +1,21 @@
 import type { AssetDetails, DuplicateGroup } from '@obscura/immich-adapter';
-import { Button, Text, cx } from '@obscura/ui';
+import { Button, Dialog, DialogClose, DialogContent, MenuItem, Text, cx } from '@obscura/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useRouter, useSearch } from '@tanstack/react-router';
-import { Check } from 'lucide-react';
+import { Check, Trash2 } from 'lucide-react';
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PageMenu } from '../../app/PageMenu';
+import { desktopOnly } from '../../app/responsive';
 import { immich } from '../../lib/immich';
 import { keyIsTaken } from '../../lib/keys';
+import { KEYS, matches } from '../../lib/shortcuts';
 import { GridSkeleton } from '../photos/GridSkeleton';
 import { formatBytes, fullDateLabel } from '../photos/format';
 import page from '../photos/PhotosPage.module.css';
 import { HeaderSearch } from '../search/HeaderSearch';
 import styles from './DuplicatesPage.module.css';
-import { duplicatesQuery, useResolveDuplicate } from './queries';
+import { duplicatesQuery, useResolveAllDuplicates, useResolveDuplicate } from './queries';
 
 const Viewer = lazy(() => import('../photos/viewer/Viewer'));
 
@@ -33,7 +35,8 @@ const asAsset = (a: AssetDetails) => ({
 /**
  * `/duplicates`: the photos Immich found twice or more. Each group starts with Immich's pick kept
  * (the largest file, the richest metadata); clicks change what stays, the rest goes to the trash.
- * Keys: Enter keeps the choice of the first group, ⇧Enter says they are not duplicates.
+ * Keys: Enter keeps the choice of the first group, ⇧Enter says they are not duplicates, ⌘⌫ deletes
+ * every duplicate (after confirmation).
  */
 export function DuplicatesPage() {
   const { t, i18n } = useTranslation();
@@ -48,6 +51,17 @@ export function DuplicatesPage() {
   const kept = (g: DuplicateGroup) =>
     keep[g.id] ?? (g.suggestedKeep.length > 0 ? g.suggestedKeep : g.assets.slice(0, 1).map((a) => a.id));
 
+  // "Delete every duplicate": each group as chosen on screen; a group with nothing kept is left alone.
+  const plan = (groups.data ?? [])
+    .map((g) => {
+      const stay = kept(g);
+      return { id: g.id, keep: stay, trash: g.assets.map((a) => a.id).filter((id) => !stay.includes(id)) };
+    })
+    .filter((g) => g.keep.length > 0 && g.trash.length > 0);
+  const planned = plan.reduce((sum, g) => sum + g.trash.length, 0);
+  const [confirmAll, setConfirmAll] = useState(false);
+  const resolveAll = useResolveAllDuplicates();
+
   const apply = (g: DuplicateGroup) => {
     const stay = kept(g);
     resolve.mutate({
@@ -60,7 +74,13 @@ export function DuplicatesPage() {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (!first || openAsset || keyIsTaken(event) || event.key !== 'Enter' || resolve.isPending) return;
+      if (openAsset || keyIsTaken(event)) return;
+      if (matches(event, KEYS.deleteDuplicates) && planned > 0) {
+        event.preventDefault();
+        setConfirmAll(true);
+        return;
+      }
+      if (!first || event.key !== 'Enter' || resolve.isPending) return;
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       event.preventDefault();
       if (event.shiftKey) dismiss(first);
@@ -87,7 +107,24 @@ export function DuplicatesPage() {
         </div>
         <HeaderSearch />
         <div className={page.actions}>
-          <PageMenu />
+          {planned > 0 && (
+            <Button
+              variant="secondary"
+              size="sm"
+              icon={<Trash2 />}
+              className={cx(styles.danger, desktopOnly)}
+              onClick={() => setConfirmAll(true)}
+            >
+              {t('duplicates.deleteAll')}
+            </Button>
+          )}
+          <PageMenu>
+            {planned > 0 && (
+              <MenuItem icon={<Trash2 />} destructive onSelect={() => setConfirmAll(true)}>
+                {t('duplicates.deleteAll')}
+              </MenuItem>
+            )}
+          </PageMenu>
         </div>
       </header>
 
@@ -189,6 +226,35 @@ export function DuplicatesPage() {
           );
         })}
       </ol>
+
+      <Dialog
+        open={confirmAll}
+        onOpenChange={(open) => !open && !resolveAll.isPending && setConfirmAll(false)}
+      >
+        <DialogContent
+          title={t('duplicates.deleteAllTitle', { count: planned })}
+          description={t('duplicates.deleteAllDescription', { count: plan.length })}
+          actions={
+            <>
+              <DialogClose asChild>
+                <Button variant="secondary" disabled={resolveAll.isPending}>
+                  {t('selection.cancel')}
+                </Button>
+              </DialogClose>
+              <Button
+                variant="danger"
+                disabled={resolveAll.isPending}
+                onClick={async () => {
+                  await resolveAll.mutateAsync(plan);
+                  setConfirmAll(false);
+                }}
+              >
+                {t('duplicates.deleteAllConfirm', { count: planned })}
+              </Button>
+            </>
+          }
+        />
+      </Dialog>
 
       {openAsset && viewing && (
         <Suspense fallback={null}>

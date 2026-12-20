@@ -134,7 +134,17 @@ describe('faces, covers, map and duplicates', () => {
     expect(calls[1]?.body).toEqual({
       groups: [{ duplicateId: 'd1', keepAssetIds: ['a'], trashAssetIds: ['b'] }],
     });
+    await immich.resolveDuplicates([
+      { id: 'd1', keep: ['a'], trash: ['b'] },
+      { id: 'd2', keep: ['c'], trash: ['d', 'e'] },
+    ]);
+    expect(calls[2]?.body).toEqual({
+      groups: [
+        { duplicateId: 'd1', keepAssetIds: ['a'], trashAssetIds: ['b'] },
+        { duplicateId: 'd2', keepAssetIds: ['c'], trashAssetIds: ['d', 'e'] },
+      ],
+    });
     await immich.dismissDuplicate('d1');
-    expect(calls[2]?.method).toBe('DELETE');
+    expect(calls[3]?.method).toBe('DELETE');
   });
 });

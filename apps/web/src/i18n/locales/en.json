@@ -465,6 +465,13 @@
     "dismiss": "Not duplicates",
     "keepAll": "Keep all",
     "apply_one": "Move 1 photo to the trash",
-    "apply_other": "Move {{count}} photos to the trash"
+    "apply_other": "Move {{count}} photos to the trash",
+    "deleteAll": "Delete all duplicates",
+    "deleteAllTitle_one": "Move 1 duplicate to the trash?",
+    "deleteAllTitle_other": "Move {{count}} duplicates to the trash?",
+    "deleteAllDescription_one": "The group keeps its checked photo. Everything can be recovered from the trash for 30 days.",
+    "deleteAllDescription_other": "Each of the {{count}} groups keeps its checked photo. Everything can be recovered from the trash for 30 days.",
+    "deleteAllConfirm_one": "Delete 1 duplicate",
+    "deleteAllConfirm_other": "Delete {{count}} duplicates"
   }
 }

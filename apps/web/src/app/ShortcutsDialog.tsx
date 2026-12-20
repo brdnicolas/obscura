@@ -95,6 +95,7 @@ export function ShortcutsDialog({
       rows: [
         [['↩'], t('shortcuts.keepChoice')],
         [[shift, '↩'], t('shortcuts.notDuplicates')],
+        [keysOf(KEYS.deleteDuplicates), t('duplicates.deleteAll')],
       ],
     },
     {

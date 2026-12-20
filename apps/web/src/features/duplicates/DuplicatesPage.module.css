@@ -123,3 +123,7 @@
     display: none;
   }
 }
+.danger.danger,
+.danger.danger:hover {
+  color: var(--danger);
+}

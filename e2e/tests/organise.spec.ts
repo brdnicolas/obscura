@@ -63,3 +63,19 @@ test('resolve duplicates: keep one, the other goes to the trash', async ({ page 
   await page.goto('/');
   await expect(tiles(page)).toHaveCount(4);
 });
+
+test('delete every duplicate at once, from the header or the phone menu', async ({ page }) => {
+  await signIn(page, '/duplicates');
+  await expect(page.getByRole('listitem', { name: '2 photos semblables' })).toBeVisible();
+  if (isPhone(page)) {
+    await page.getByRole('button', { name: 'Plus d’options' }).click();
+    await page.getByRole('menuitem', { name: 'Supprimer tous les doublons' }).click();
+  } else {
+    await page.getByRole('button', { name: 'Supprimer tous les doublons' }).click();
+  }
+  const dialog = page.getByRole('dialog', { name: 'Mettre 1 doublon à la corbeille ?' });
+  await dialog.getByRole('button', { name: 'Supprimer 1 doublon' }).click();
+  await expect(page.getByText(/Aucun doublon/)).toBeVisible();
+  await page.goto('/');
+  await expect(tiles(page)).toHaveCount(4);
+});
