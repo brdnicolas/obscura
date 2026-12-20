@@ -5,6 +5,8 @@ import {
   createAlbum,
   deleteAlbum,
   deleteAssets,
+  createFace,
+  createPerson,
   deleteDuplicate,
   deleteFace,
   editAsset,
@@ -59,6 +61,7 @@ import type {
   MapMarker,
   Memory,
   Person,
+  PersonRef,
   SearchField,
   ServerVersion,
   Tag,
@@ -559,6 +562,43 @@ export function createImmichClient(options: ImmichClientOptions) {
      */
     async removeFace(faceId: string): Promise<void> {
       await change(() => deleteFace({ id: faceId, assetFaceDeleteDto: { force: false } }, requestOpts()));
+    },
+
+    /**
+     * A face Immich missed, drawn by hand: `box` in fractions of the photo as shown, `image` its size
+     * in pixels (after edits: Immich maps the box back onto the original).
+     */
+    async addFace(
+      assetId: string,
+      personId: string,
+      box: Face['box'],
+      image: { width: number; height: number },
+    ): Promise<void> {
+      const x = Math.round(box.left * image.width);
+      const y = Math.round(box.top * image.height);
+      await change(() =>
+        createFace(
+          {
+            assetFaceCreateDto: {
+              assetId,
+              personId,
+              imageWidth: image.width,
+              imageHeight: image.height,
+              x,
+              y,
+              width: Math.max(1, Math.round(box.right * image.width) - x),
+              height: Math.max(1, Math.round(box.bottom * image.height) - y),
+            },
+          },
+          requestOpts(),
+        ),
+      );
+    },
+
+    /** A new person, to give a face to someone Immich does not know yet. */
+    async createPerson(name: string): Promise<PersonRef> {
+      const person = await change(() => createPerson({ personCreateDto: { name } }, requestOpts()));
+      return { id: person.id, name: person.name };
     },
 
     /** The photo an album shows on its tile. */

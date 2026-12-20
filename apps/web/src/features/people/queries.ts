@@ -22,6 +22,15 @@ export function useRenamePerson() {
   });
 }
 
+/** Someone new, to give a face to (the face itself is added afterwards). */
+export function useCreatePerson() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (name: string) => immich.createPerson(name),
+    onSettled: () => client.invalidateQueries({ queryKey: ['people'] }),
+  });
+}
+
 /** People change, and so do the photos they are found in. */
 function useRefreshPeople() {
   const client = useQueryClient();

@@ -370,6 +370,13 @@ async function handleOwner(req: IncomingMessage, res: ServerResponse, url: URL) 
         })),
     );
   }
+  if (route === 'POST /faces') {
+    const body = (await readJson(req)) as { assetId: string; personId: string };
+    const found = assets.find((a) => a.id === body.assetId);
+    if (!found) return send(res, 400, { message: 'Not found or no asset.update access' });
+    if (!found.people.includes(body.personId)) found.people.push(body.personId);
+    return send(res, 201);
+  }
   const facePath = /^\/faces\/([^/]+)$/.exec(path);
   if (facePath && method === 'PUT') {
     const body = (await readJson(req)) as { id: string };
@@ -642,6 +649,12 @@ async function handleOwner(req: IncomingMessage, res: ServerResponse, url: URL) 
     return send(res, 200, [...new Set(values)]);
   }
   if (route === 'GET /tags') return send(res, 200, []);
+  if (route === 'POST /people') {
+    const body = (await readJson(req)) as { name: string };
+    const created = { id: randomUUID(), name: body.name };
+    people.push(created);
+    return send(res, 201, created);
+  }
   if (route === 'GET /people')
     return send(res, 200, {
       people: people.map((p) => ({

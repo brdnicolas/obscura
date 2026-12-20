@@ -173,7 +173,8 @@
     "mergeMany_one": "Fusionner {{count}} personne…",
     "mergeMany_other": "Fusionner {{count}} personnes…",
     "mergeManyTitle_one": "Fusionner {{count}} personne avec…",
-    "mergeManyTitle_other": "Fusionner {{count}} personnes avec…"
+    "mergeManyTitle_other": "Fusionner {{count}} personnes avec…",
+    "newPerson": "Nouvelle personne « {{name}} »"
   },
   "search": {
     "title": "Rechercher",
@@ -416,7 +417,8 @@
     "duplicates": "Doublons",
     "keepChoice": "Valider le premier groupe",
     "or": "ou",
-    "notDuplicates": "Pas des doublons"
+    "notDuplicates": "Pas des doublons",
+    "addFace": "Ajouter un visage"
   },
   "rotate": {
     "right": "Pivoter à droite",
@@ -435,7 +437,10 @@
     "assignConfirm": "Attribuer",
     "removeTitle": "Retirer ce visage ?",
     "removeDescription": "La photo reste dans la bibliothèque ; seul ce visage n’y est plus reconnu.",
-    "removeConfirm": "Retirer"
+    "removeConfirm": "Retirer",
+    "add": "Ajouter un visage",
+    "addTitle": "Qui est sur ce visage ?",
+    "drawHint": "Tracez un cadre autour du visage · Échap pour annuler"
   },
   "map": {
     "title": "Carte",

@@ -173,7 +173,8 @@
     "mergeMany_one": "Merge {{count}} person…",
     "mergeMany_other": "Merge {{count}} people…",
     "mergeManyTitle_one": "Merge {{count}} person into…",
-    "mergeManyTitle_other": "Merge {{count}} people into…"
+    "mergeManyTitle_other": "Merge {{count}} people into…",
+    "newPerson": "New person “{{name}}”"
   },
   "search": {
     "title": "Search",
@@ -416,7 +417,8 @@
     "duplicates": "Duplicates",
     "keepChoice": "Apply the first group",
     "or": "or",
-    "notDuplicates": "Not duplicates"
+    "notDuplicates": "Not duplicates",
+    "addFace": "Add a face"
   },
   "rotate": {
     "right": "Rotate right",
@@ -435,7 +437,10 @@
     "assignConfirm": "Assign",
     "removeTitle": "Remove this face?",
     "removeDescription": "The photo stays in the library; only this face is no longer recognised.",
-    "removeConfirm": "Remove"
+    "removeConfirm": "Remove",
+    "add": "Add a face",
+    "addTitle": "Who is this face?",
+    "drawHint": "Draw a box around the face · Esc to cancel"
   },
   "map": {
     "title": "Map",

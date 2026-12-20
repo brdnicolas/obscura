@@ -79,3 +79,30 @@ test('delete every duplicate at once, from the header or the phone menu', async 
   await page.goto('/');
   await expect(tiles(page)).toHaveCount(4);
 });
+
+test('add a face Immich missed: draw a box on the photo and pick the person', async ({ page }) => {
+  await signIn(page);
+  await tiles(page).nth(3).click();
+  const viewer = page.getByRole('dialog', { name: 'Visionneuse' });
+  await expect(viewer).toBeVisible();
+  await viewer.getByRole('button', { name: 'Plus d’actions' }).click();
+  await page.getByRole('menuitem', { name: 'Ajouter un visage' }).click();
+  const layer = page.getByTestId('face-layer');
+  await expect(layer.getByRole('status')).toBeVisible();
+
+  const box = await layer.boundingBox();
+  if (!box) throw new Error('photo not laid out');
+  await page.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.3);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.45, box.y + box.height * 0.5, { steps: 5 });
+  await page.mouse.up();
+
+  const pick = page.getByRole('dialog', { name: 'Qui est sur ce visage ?' });
+  await pick.getByRole('option').filter({ hasText: 'Léa' }).getByRole('button').click();
+  await pick.getByRole('button', { name: 'Attribuer' }).click();
+  await expect(pick).toBeHidden();
+  // The info panel opens on the new face.
+  await expect(
+    viewer.getByRole('list', { name: 'Visages' }).getByRole('button', { name: 'Actions pour Léa' }),
+  ).toBeVisible();
+});

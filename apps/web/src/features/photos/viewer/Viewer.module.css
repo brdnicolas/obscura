@@ -235,7 +235,84 @@
 .meta .facesRow > svg {
   margin-top: 6px;
 }
-/* With no face found the list draws nothing: the row goes too. */
+/* Until the faces load, the row stays away. */
 .facesRow:not(:has(ul)) {
   display: none;
+}
+.faceAdd {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px dashed rgb(255 255 255 / 0.4);
+  color: var(--text-secondary);
+}
+.faceAdd svg {
+  width: 14px;
+  height: 14px;
+}
+.faceKey {
+  margin-left: auto;
+  color: var(--text-tertiary);
+  font-family: inherit;
+  font-size: var(--text-caption);
+}
+@media (pointer: coarse) {
+  .faceKey {
+    display: none;
+  }
+}
+
+/* Exactly over the photo shown (object-fit: contain), whatever the screen's shape. */
+.media {
+  container-type: size;
+}
+.overlay {
+  position: absolute;
+  inset: 0;
+  width: min(100cqw, 100cqh * var(--ratio));
+  height: min(100cqh, 100cqw / var(--ratio));
+  margin: auto;
+  pointer-events: none;
+}
+.faceLayer {
+  position: absolute;
+  inset: 0;
+}
+.drawing {
+  pointer-events: auto;
+  cursor: crosshair;
+  touch-action: none;
+  background: rgb(0 0 0 / 0.25);
+}
+.faceBox {
+  position: absolute;
+  border: 2px solid rgb(255 255 255 / 0.55);
+  border-radius: var(--radius-xs);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.35);
+  transition: border-color var(--duration-fast) var(--ease-standard);
+}
+.faceBoxOn {
+  border-color: #fff;
+}
+.drawHint {
+  position: absolute;
+  left: 50%;
+  bottom: var(--space-4);
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
+  background: rgb(20 19 18 / 0.7);
+  backdrop-filter: blur(12px);
+  color: #fff;
+  font-size: var(--text-callout);
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+/* `.meta li` lays out the panel's rows (icon, text): not the faces listed inside one of them. */
+.meta .faces li {
+  display: block;
 }

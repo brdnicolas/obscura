@@ -69,6 +69,7 @@ export function ShortcutsDialog({
       rows: [
         [['←', '→'], t('shortcuts.browse')],
         [keysOf(KEYS.info), t('shortcuts.info')],
+        [keysOf(KEYS.addFace), t('shortcuts.addFace')],
         [[t('shortcuts.sameKeys')], t('shortcuts.sameKeysLabel')],
         [[esc], t('shortcuts.close')],
       ],

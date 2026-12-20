@@ -87,7 +87,9 @@ pnpm workspaces + Turborepo, TypeScript 6 strict. See `docs/ARCHITECTURE.md` and
   (photo grid, faces, album tiles); `[data-no-marquee]` (scrubber), headers, fields and dialogs never start one.
 - Rotation, faces, map, duplicates (ADR 0014): `R`/`⇧R` turn through Immich edits (`useRotate` waits for the new
   thumbhash; thumbnails use `edited=true&c=<thumbhash>`). The owner's info panel lists faces (`viewer/FacesList.tsx`:
-  reassign through `people/PickPersonDialog.tsx`, remove). `/map` (`features/map/`, MapLibre, Immich's map style)
+  reassign through `people/PickPersonDialog.tsx`, which can create a person from a typed name; remove). P (or
+  "Ajouter un visage") draws a face Immich missed on the photo (`viewer/FaceLayer.tsx`, laid over the image by
+  `Stage`'s `overlay` with container units; `POST /faces` in pixels of the edited image); hovering a face outlines it. `/map` (`features/map/`, MapLibre, Immich's map style)
   and `/duplicates` (`features/duplicates/`, Enter keeps the first group's choice, ⇧Enter dismisses it), reached
   from the rail and the phone "…" menu. A folder that is one album sets its cover from a photo (`C`). On `/albums`
   the top-level tiles are selected like photos and deleted together.

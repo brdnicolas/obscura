@@ -11,12 +11,15 @@ import {
 } from '@obscura/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import { Images, UserRoundPen, UserX } from 'lucide-react';
-import { useState } from 'react';
+import { Images, Plus, UserRoundPen, UserX } from 'lucide-react';
+import { use, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { immich } from '../../../lib/immich';
+import { KEYS, comboLabel } from '../../../lib/shortcuts';
 import { PickPersonDialog } from '../../people/PickPersonDialog';
+import { useCreatePerson } from '../../people/queries';
 import { facesQuery, useAssignFace, useRemoveFace } from '../queries';
+import { FaceEditContext } from './faceEdit';
 import styles from './Viewer.module.css';
 
 /** The face itself, cut out of the photo (its box as fractions of the image). */
@@ -49,18 +52,32 @@ export function FacesList({ assetId, version }: { assetId: string; version: stri
   const remove = useRemoveFace(assetId);
   const [picking, setPicking] = useState<Face | null>(null);
   const [removing, setRemoving] = useState<Face | null>(null);
-  if (!faces.data || faces.data.length === 0) return null;
+  const edit = use(FaceEditContext);
+  const createPerson = useCreatePerson();
+  if (!faces.data) return null;
 
   return (
     <>
-      <ul className={styles.faces} aria-label={t('faces.title')}>
+      <ul
+        className={styles.faces}
+        aria-label={t('faces.title')}
+        onPointerLeave={() => edit?.setHighlight(null)}
+      >
         {faces.data.map((face) => {
           const name = face.person ? face.person.name || t('viewer.unnamed') : t('faces.unknown');
           return (
             <li key={face.id}>
               <Menu>
                 <MenuTrigger asChild>
-                  <button type="button" className={styles.face} aria-label={t('faces.actionsFor', { name })}>
+                  <button
+                    type="button"
+                    className={styles.face}
+                    aria-label={t('faces.actionsFor', { name })}
+                    // Its box shows on the photo while pointed at or focused.
+                    onPointerEnter={() => edit?.setHighlight(face.id)}
+                    onFocus={() => edit?.setHighlight(face.id)}
+                    onBlur={() => edit?.setHighlight(null)}
+                  >
                     <FaceCrop assetId={assetId} box={face.box} version={version} />
                     <span className={face.person ? undefined : styles.faceUnknown}>{name}</span>
                   </button>
@@ -88,6 +105,19 @@ export function FacesList({ assetId, version }: { assetId: string; version: stri
             </li>
           );
         })}
+        {edit && (
+          <li>
+            <button type="button" className={styles.face} onClick={edit.draw}>
+              <span className={styles.faceAdd} aria-hidden>
+                <Plus />
+              </span>
+              <span className={styles.faceUnknown}>{t('faces.add')}</span>
+              <kbd className={styles.faceKey} aria-hidden>
+                {comboLabel(KEYS.addFace)}
+              </kbd>
+            </button>
+          </li>
+        )}
       </ul>
 
       {picking && (
@@ -99,6 +129,7 @@ export function FacesList({ assetId, version }: { assetId: string; version: stri
           }
           confirmLabel={t('faces.assignConfirm')}
           exclude={picking.person ? [picking.person.id] : []}
+          onCreate={async (name) => (await createPerson.mutateAsync(name)).id}
           onPick={(personId) => assign.mutateAsync({ faceId: picking.id, personId })}
           onClose={() => setPicking(null)}
         />

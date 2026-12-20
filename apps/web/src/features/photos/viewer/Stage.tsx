@@ -1,6 +1,6 @@
 import type { AssetKind } from '@obscura/immich-adapter';
 import { Spinner, cx } from '@obscura/ui';
-import { type PointerEvent, useEffect, useRef, useState } from 'react';
+import { type CSSProperties, type PointerEvent, type ReactNode, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { immich } from '../../../lib/immich';
 import { thumbhashUrl } from '../thumbhash';
@@ -16,6 +16,10 @@ interface StageProps {
   onNext: (() => void) | undefined;
   onDismiss: () => void;
   onTap: () => void;
+  /** Laid exactly over the photo, following zoom and pan (face boxes). */
+  overlay?: ReactNode;
+  /** Width / height of the photo, to place `overlay` on it. */
+  ratio?: number | null;
 }
 
 const SWIPE = 80;
@@ -28,7 +32,18 @@ const MAX_ZOOM = 5;
  * At rest: swipe sideways for the neighbours, pull down to close, tap to hide the chrome.
  * Videos keep their native controls; arrows and keys still navigate.
  */
-export function Stage({ assetId, kind, thumbhash, alt, onPrevious, onNext, onDismiss, onTap }: StageProps) {
+export function Stage({
+  assetId,
+  kind,
+  thumbhash,
+  alt,
+  onPrevious,
+  onNext,
+  onDismiss,
+  onTap,
+  overlay,
+  ratio,
+}: StageProps) {
   const { t } = useTranslation();
   const frame = useRef<HTMLDivElement>(null);
   const [view, setView] = useState<View>(IDENTITY);
@@ -204,6 +219,11 @@ export function Stage({ assetId, kind, thumbhash, alt, onPrevious, onNext, onDis
               draggable={false}
               onLoad={() => setLoaded(true)}
             />
+            {overlay && ratio ? (
+              <div className={styles.overlay} style={{ '--ratio': ratio } as CSSProperties}>
+                {overlay}
+              </div>
+            ) : null}
           </>
         )}
       </div>

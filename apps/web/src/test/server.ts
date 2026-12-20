@@ -342,6 +342,24 @@ export function bffHandlers({
         return HttpResponse.json(faces);
       }),
     ),
+    http.post('*/api/faces', async ({ request }) => {
+      onMutation?.('POST /faces', await request.json());
+      return new HttpResponse(null, { status: 201 });
+    }),
+    http.post('*/api/people', async ({ request }) => {
+      const body = (await request.json()) as { name: string };
+      onMutation?.('POST /people', body);
+      const created = {
+        id: `new-person-${peopleList.length}`,
+        name: body.name,
+        isFavorite: false,
+        isHidden: false,
+        thumbnailPath: '',
+        updatedAt: '',
+      };
+      peopleList.push(created);
+      return HttpResponse.json(created, { status: 201 });
+    }),
     http.put('*/api/faces/:personId', async ({ params, request }) => {
       const body = (await request.json()) as { id: string };
       onMutation?.(`PUT /faces/${String(params.personId)}`, body);

@@ -50,6 +50,31 @@ describe('rotation', () => {
 });
 
 describe('faces, covers, map and duplicates', () => {
+  it('adds a face drawn by hand, in pixels of the photo, for a new person', async () => {
+    const { immich, calls } = client({
+      'POST /api/people': { body: { id: 'p9', name: 'Inès' } },
+      'POST /api/faces': { status: 201, body: null },
+    });
+    expect(await immich.createPerson('Inès')).toEqual({ id: 'p9', name: 'Inès' });
+    await immich.addFace(
+      'a1',
+      'p9',
+      { left: 0.1, top: 0.25, right: 0.3, bottom: 0.5 },
+      { width: 4000, height: 3000 },
+    );
+    expect(calls[0]?.body).toEqual({ name: 'Inès' });
+    expect(calls[1]?.body).toEqual({
+      assetId: 'a1',
+      personId: 'p9',
+      imageWidth: 4000,
+      imageHeight: 3000,
+      x: 400,
+      y: 750,
+      width: 800,
+      height: 750,
+    });
+  });
+
   it('lists the faces of a photo as fractions of the image, and reassigns or removes one', async () => {
     const { immich, calls } = client({
       'GET /api/faces': {

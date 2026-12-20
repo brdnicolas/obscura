@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { renderApp } from '../../test/render-app';
 import { LEA, SAM, bffHandlers, server } from '../../test/server';
 
@@ -86,6 +86,76 @@ describe('faces on a photo', () => {
     const confirm = await screen.findByRole('dialog', { name: 'Retirer ce visage ?' });
     await user.click(within(confirm).getByRole('button', { name: 'Retirer' }));
     await waitFor(() => expect(calls).toContainEqual([`DELETE /faces/face-p1-${SAM}`, { force: false }]));
+  });
+});
+
+describe('adding a face by hand', () => {
+  it('draws a box on the photo with P and gives it to a new person', async () => {
+    const user = userEvent.setup();
+    const calls = signedIn();
+    renderApp('/?asset=m1');
+    await screen.findByRole('dialog', { name: 'Visionneuse' });
+    await user.keyboard('p');
+    const layer = await screen.findByTestId('face-layer');
+    expect(within(layer).getByRole('status')).toHaveTextContent('Tracez un cadre autour du visage');
+    // jsdom lays nothing out: the photo is 1000 × 750 at the top left.
+    vi.spyOn(layer, 'getBoundingClientRect').mockReturnValue({
+      left: 0,
+      top: 0,
+      width: 1000,
+      height: 750,
+      right: 1000,
+      bottom: 750,
+      x: 0,
+      y: 0,
+    } as DOMRect);
+    fireEvent.pointerDown(layer, { button: 0, clientX: 100, clientY: 100, pointerId: 1 });
+    fireEvent.pointerMove(layer, { clientX: 200, clientY: 180, pointerId: 1 });
+    fireEvent.pointerUp(layer, { clientX: 300, clientY: 250, pointerId: 1 });
+
+    const pick = await screen.findByRole('dialog', { name: 'Qui est sur ce visage ?' });
+    await user.type(within(pick).getByRole('searchbox'), 'Inès');
+    await user.click(within(pick).getByRole('button', { name: /Nouvelle personne « Inès »/ }));
+    await user.click(within(pick).getByRole('button', { name: 'Attribuer' }));
+    await waitFor(() =>
+      expect(calls).toContainEqual([
+        'POST /faces',
+        {
+          assetId: 'm1',
+          personId: 'new-person-2',
+          imageWidth: 4000,
+          imageHeight: 3000,
+          x: 400,
+          y: 400,
+          width: 800,
+          height: 600,
+        },
+      ]),
+    );
+    expect(calls).toContainEqual(['POST /people', { name: 'Inès' }]);
+    expect(screen.getByRole('dialog', { name: 'Visionneuse' })).toBeInTheDocument();
+  });
+
+  it('Escape stops drawing without closing the viewer; a face hovered in the panel shows its box', async () => {
+    const user = userEvent.setup();
+    signedIn();
+    renderApp('/?asset=p1');
+    await screen.findByRole('dialog', { name: 'Visionneuse' });
+    await user.keyboard('p');
+    await screen.findByTestId('face-layer');
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByTestId('face-layer')).toBeNull());
+    expect(screen.getByRole('dialog', { name: 'Visionneuse' })).toBeInTheDocument();
+
+    await user.keyboard('i');
+    const faces = await screen.findByRole('list', { name: 'Visages' });
+    await user.hover(within(faces).getByRole('button', { name: 'Actions pour Léa' }));
+    const layer = await screen.findByTestId('face-layer');
+    expect(layer.children).toHaveLength(1);
+    await user.click(within(faces).getByRole('button', { name: /Ajouter un visage/ }));
+    expect(within(await screen.findByTestId('face-layer')).getByRole('status')).toHaveTextContent(
+      'Tracez un cadre',
+    );
   });
 });
 

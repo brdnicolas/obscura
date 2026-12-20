@@ -1,4 +1,4 @@
-import type { TimelineAsset, TimelineFilter } from '@obscura/immich-adapter';
+import type { Face, TimelineAsset, TimelineFilter } from '@obscura/immich-adapter';
 import { type QueryClient, queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 import { immich } from '../../lib/immich';
 
@@ -225,3 +225,18 @@ export const useAssignFace = (assetId: string) =>
 
 export const useRemoveFace = (assetId: string) =>
   useFaceChange((faceId: string) => immich.removeFace(faceId), assetId);
+
+/** A face drawn by hand on the photo, given to someone (`box` in fractions of the photo shown). */
+export const useAddFace = (assetId: string) =>
+  useFaceChange(
+    ({
+      personId,
+      box,
+      image,
+    }: {
+      personId: string;
+      box: Face['box'];
+      image: { width: number; height: number };
+    }) => immich.addFace(assetId, personId, box, image),
+    assetId,
+  );

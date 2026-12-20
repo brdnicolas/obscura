@@ -60,8 +60,10 @@ describe('viewer', () => {
 
     await user.keyboard('i');
     expect(await within(viewer).findByText('Sony α7 IV')).toBeInTheDocument();
-    // m1 has no face: the owner's faces row (from /faces, see Faces.test.tsx) stays away.
-    expect(within(viewer).queryByRole('list', { name: 'Visages' })).toBeNull();
+    // m1 has no face: the owner's faces row only offers to add one (see Edits.test.tsx).
+    const faces = await within(viewer).findByRole('list', { name: 'Visages' });
+    expect(within(faces).getAllByRole('button')).toHaveLength(1);
+    expect(within(faces).getByRole('button', { name: /Ajouter un visage/ })).toBeInTheDocument();
     expect(within(viewer).getByText(/4000 × 3000/)).toBeInTheDocument();
 
     await user.click(within(viewer).getByRole('button', { name: 'Ajouter aux favoris' }));

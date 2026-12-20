@@ -35,6 +35,7 @@ export const KEYS = {
   upload: { key: 'u' },
   info: { key: 'i' },
   deleteDuplicates: { key: 'Backspace', mod: true },
+  addFace: { key: 'p' },
 } satisfies Record<string, Combo>;
 
 const named: Record<string, string> = {

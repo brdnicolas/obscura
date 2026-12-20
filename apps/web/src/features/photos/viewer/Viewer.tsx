@@ -1,4 +1,4 @@
-import type { TimelineAsset, TimelineFilter, TimelineMonth } from '@obscura/immich-adapter';
+import type { Face, TimelineAsset, TimelineFilter, TimelineMonth } from '@obscura/immich-adapter';
 import {
   Button,
   Dialog,
@@ -28,9 +28,10 @@ import {
   RotateCcw,
   RotateCcwSquare,
   RotateCwSquare,
+  ScanFace,
   Trash2,
 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { immich } from '../../../lib/immich';
 import { DateDialog } from '../DateDialog';
@@ -38,7 +39,9 @@ import { downloadOriginals } from '../download';
 import { dayLabel, placeOf, timeLabel } from '../format';
 import {
   assetQuery,
+  facesQuery,
   monthQuery,
+  useAddFace,
   useDeleteForever,
   useRestore,
   useRotate,
@@ -47,6 +50,10 @@ import {
 } from '../queries';
 import { type Combo, KEYS, comboLabel, matches } from '../../../lib/shortcuts';
 import { AddToAlbumDialog } from '../../albums/AddToAlbumDialog';
+import { PickPersonDialog } from '../../people/PickPersonDialog';
+import { useCreatePerson } from '../../people/queries';
+import { FaceEditContext } from './faceEdit';
+import { FaceLayer } from './FaceLayer';
 import { InfoPanel } from './InfoPanel';
 import { Stage } from './Stage';
 import { useMediaQuery } from './useMediaQuery';
@@ -151,11 +158,26 @@ export default function Viewer({
   const isImage = kind === 'image';
   const turn = (by: 90 | -90) => rotate.mutate({ ids: [assetId], by });
 
+  // Faces: the one hovered in the info panel is outlined on the photo; P draws a new one.
+  const editFaces = owner && isImage;
+  const [highlight, setHighlight] = useState<string | null>(null);
+  const [drawing, setDrawing] = useState(false);
+  const faces = useQuery({ ...facesQuery(assetId), enabled: editFaces && (info || drawing) });
+  const [drawn, setDrawn] = useState<Face['box'] | null>(null);
+  const addFace = useAddFace(assetId);
+  const createPerson = useCreatePerson();
+  const draw = useCallback(() => {
+    setChrome(true);
+    setDrawing(true);
+  }, []);
+  const stopDrawing = useCallback(() => setDrawing(false), []);
+  const faceEdit = useMemo(() => ({ highlight, setHighlight, draw }), [highlight, draw]);
+
   // Keys (`lib/shortcuts.ts`): arrows walk, I info, F favourite, A album, D date, R / ⇧R turn,
   // ⇧D download, Delete trash; Escape closes (the dialog does it).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (confirming || dating || adding) return;
+      if (confirming || dating || adding || drawing || drawn) return;
       if ((e.target as HTMLElement | null)?.closest('input, textarea, [role="menu"]')) return;
       const plain = !e.metaKey && !e.ctrlKey && !e.altKey;
       let action: (() => void) | undefined;
@@ -172,6 +194,7 @@ export default function Viewer({
       else if (matches(e, KEYS.date) && takenAt) action = () => setDating(true);
       else if (matches(e, KEYS.rotate) && isImage) action = () => turn(90);
       else if (matches(e, KEYS.rotateLeft) && isImage) action = () => turn(-90);
+      else if (matches(e, KEYS.addFace) && editFaces) action = draw;
       if (!action) return;
       e.preventDefault();
       action();
@@ -243,6 +266,11 @@ export default function Viewer({
         </MenuTrigger>
         {/* In the phone capsule the button sits 4px (--space-1) inside it: line up with the capsule. */}
         <MenuContent inset={compact ? 4 : 0}>
+          {editFaces && (
+            <MenuItem icon={<ScanFace />} onSelect={draw} {...keyOf(KEYS.addFace)}>
+              {t('faces.add')}
+            </MenuItem>
+          )}
           <MenuItem icon={<FolderPlus />} onSelect={() => setAdding(true)} {...keyOf(KEYS.addToAlbum)}>
             {t('addToAlbum.menu')}
           </MenuItem>
@@ -286,7 +314,10 @@ export default function Viewer({
   );
 
   return (
-    <Dialog open onOpenChange={(open) => !open && !confirming && !dating && !adding && onClose()}>
+    <Dialog
+      open
+      onOpenChange={(open) => !open && !confirming && !dating && !adding && !drawing && !drawn && onClose()}
+    >
       <DialogFullscreen title={t('viewer.title')} className={styles.viewer}>
         <Stage
           key={assetId}
@@ -298,6 +329,22 @@ export default function Viewer({
           onNext={next ? () => go(next) : undefined}
           onDismiss={onClose}
           onTap={() => setChrome((v) => !v)}
+          ratio={details.data?.width && details.data.height ? details.data.width / details.data.height : null}
+          overlay={
+            editFaces && (drawing || highlight || drawn) ? (
+              <FaceLayer
+                faces={faces.data ?? []}
+                highlight={highlight}
+                drawing={drawing}
+                pending={drawn}
+                onCancel={stopDrawing}
+                onDrawn={(box) => {
+                  setDrawing(false);
+                  setDrawn(box);
+                }}
+              />
+            ) : null
+          }
         />
 
         <div className={cx(styles.chrome, !chrome && styles.hidden)}>
@@ -349,11 +396,28 @@ export default function Viewer({
           <Glass level="thick" className={cx(styles.info, compact && chrome && styles.infoAboveBar)}>
             {details.isPending && <Spinner label={t('viewer.loading')} />}
             {details.isError && <Text tone="secondary">{t('viewer.error')}</Text>}
-            {details.data && <InfoPanel asset={details.data} editFaces={owner} />}
+            {details.data && (
+              <FaceEditContext value={editFaces ? faceEdit : null}>
+                <InfoPanel asset={details.data} editFaces={editFaces} />
+              </FaceEditContext>
+            )}
           </Glass>
         )}
 
         {adding && <AddToAlbumDialog ids={[assetId]} onClose={() => setAdding(false)} />}
+        {drawn && details.data?.width && details.data.height && (
+          <PickPersonDialog
+            title={t('faces.addTitle')}
+            confirmLabel={t('faces.assignConfirm')}
+            onCreate={async (name) => (await createPerson.mutateAsync(name)).id}
+            onPick={async (personId) => {
+              const image = { width: details.data?.width ?? 0, height: details.data?.height ?? 0 };
+              await addFace.mutateAsync({ personId, box: drawn, image });
+              setInfo(true);
+            }}
+            onClose={() => setDrawn(null)}
+          />
+        )}
         {dating && takenAt && (
           <DateDialog photos={[{ id: assetId, takenAt }]} onClose={() => setDating(false)} />
         )}
