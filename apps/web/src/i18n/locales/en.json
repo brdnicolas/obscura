@@ -253,7 +253,9 @@
     "imported_one": "{{count}} imported",
     "imported_other": "{{count}} imported",
     "alreadyThere_one": "{{count}} already there",
-    "alreadyThere_other": "{{count}} already there"
+    "alreadyThere_other": "{{count}} already there",
+    "preparing": "Waiting for your photos",
+    "preparingHint": "Getting them ready can take a moment"
   },
   "guest": {
     "loading": "Opening the link…",

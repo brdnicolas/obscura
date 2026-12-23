@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { reloadWhenFree, setReload } from '../../lib/pwa';
 import { renderApp } from '../../test/render-app';
 import { bffHandlers, server } from '../../test/server';
 
@@ -40,12 +41,17 @@ describe('import', () => {
     renderApp('/');
     await screen.findByRole('heading', { name: 'Photos', level: 1 });
     await user.click(screen.getByRole('button', { name: 'Importer des photos' }));
-    await user.upload(screen.getByTestId('upload-input'), [
-      photo('a.jpg'),
-      photo('b.jpg'),
-      photo('dup.jpg', 'already here'),
-      new File(['x'], 'notes.txt', { type: 'text/plain' }),
-    ]);
+    // Not `user.upload`: it applies `accept`, which phones' file apps do not always do.
+    fireEvent.change(screen.getByTestId('upload-input'), {
+      target: {
+        files: [
+          photo('a.jpg'),
+          photo('b.jpg'),
+          photo('dup.jpg', 'already here'),
+          new File(['x'], 'notes.txt', { type: 'text/plain' }),
+        ],
+      },
+    });
     const region = await panel();
     await waitFor(() => expect(within(region).getByText('Import terminé')).toBeInTheDocument(), {
       timeout: 4000,
@@ -54,8 +60,9 @@ describe('import', () => {
     expect(within(region).getByLabelText('1 déjà présente')).toHaveTextContent('1');
     expect(within(region).getByText('Déjà dans la bibliothèque')).toBeInTheDocument();
     expect(within(region).getAllByText('Importée')).toHaveLength(2);
-    // The text file is not a photo: never sent.
-    expect(within(region).queryByText('notes.txt')).not.toBeInTheDocument();
+    // The text file is not a photo: said, never sent.
+    expect(within(region).getByText('notes.txt')).toBeInTheDocument();
+    expect(within(region).getByText('Format non pris en charge')).toBeInTheDocument();
     expect(
       mutations
         .filter(([m]) => m === 'POST /assets')
@@ -64,6 +71,46 @@ describe('import', () => {
     ).toEqual(['a.jpg', 'b.jpg']);
     await user.click(within(region).getByRole('button', { name: 'Fermer' }));
     expect(screen.queryByRole('region', { name: 'Import' })).not.toBeInTheDocument();
+  });
+
+  it('sends a photo whose type the phone left empty', async () => {
+    const mutations = setup();
+    renderApp('/');
+    await screen.findByRole('heading', { name: 'Photos', level: 1 });
+    fireEvent.change(screen.getByTestId('upload-input'), {
+      target: { files: [new File(['x'], 'IMG_1.jpeg', { type: '' })] },
+    });
+    await waitFor(() => expect(mutations.some(([m]) => m === 'POST /assets')).toBe(true));
+  });
+
+  it('says it waits for the phone, and a new version reloads only once the import is closed', async () => {
+    const user = userEvent.setup();
+    const reload = vi.fn();
+    setReload(reload);
+    setup();
+    renderApp('/');
+    await screen.findByRole('heading', { name: 'Photos', level: 1 });
+    await user.click(screen.getByRole('button', { name: 'Importer des photos' }));
+    expect(screen.getAllByText('En attente de vos photos').length).toBeGreaterThan(0);
+    reloadWhenFree();
+    expect(reload).not.toHaveBeenCalled();
+
+    await user.upload(screen.getByTestId('upload-input'), [photo('a.jpg')]);
+    await screen.findByText('Import terminé', {}, { timeout: 4000 });
+    expect(screen.queryByText('En attente de vos photos')).toBeNull();
+    expect(reload).not.toHaveBeenCalled();
+    await user.click(within(await panel()).getByRole('button', { name: 'Fermer' }));
+    expect(reload).toHaveBeenCalledOnce();
+  });
+
+  it('forgets a cancelled choice', async () => {
+    const user = userEvent.setup();
+    setup();
+    renderApp('/');
+    await screen.findByRole('heading', { name: 'Photos', level: 1 });
+    await user.click(screen.getByRole('button', { name: 'Importer des photos' }));
+    fireEvent(screen.getByTestId('upload-input'), new Event('cancel'));
+    await waitFor(() => expect(screen.queryByText('En attente de vos photos')).toBeNull());
   });
 
   it('puts files dropped on an album page into that album', async () => {

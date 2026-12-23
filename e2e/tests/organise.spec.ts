@@ -128,3 +128,27 @@ test('add a location from the right-click menu', async ({ page, isMobile }) => {
   await page.keyboard.press('i');
   await expect(page.getByRole('dialog', { name: 'Visionneuse' }).getByText(/Paris/)).toBeVisible();
 });
+
+test('photos slide one into the other under the finger', async ({ page }) => {
+  await signIn(page);
+  await tiles(page).nth(1).click();
+  const stage = page.getByTestId('viewer-stage');
+  const box = await stage.boundingBox();
+  if (!box) throw new Error('viewer not laid out');
+  const shown = stage.getByRole('img', { name: /avril/ });
+  await expect(shown).toBeVisible();
+  const src = await shown.getAttribute('src');
+  const y = box.y + box.height / 2;
+  await page.mouse.move(box.x + box.width * 0.8, y);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.3, y, { steps: 8 });
+  // Half way, both photos are on screen: this one leaving, the next one arriving.
+  const lefts = await stage
+    .locator('img[src*="size=preview"]')
+    .evaluateAll((all) => all.map((img) => img.getBoundingClientRect().left / window.innerWidth));
+  expect(lefts.some((x) => x < -0.4 && x > -0.6)).toBe(true);
+  expect(lefts.some((x) => x > 0.4 && x < 0.65)).toBe(true);
+  await page.mouse.up();
+  await expect(shown).not.toHaveAttribute('src', src ?? '');
+  await expect.poll(async () => Math.round((await shown.boundingBox())?.x ?? -1)).toBe(Math.round(box.x));
+});

@@ -106,6 +106,12 @@ pnpm workspaces + Turborepo, TypeScript 6 strict. See `docs/ARCHITECTURE.md` and
 - Upload (`src/features/upload/`): `UploadProvider` in AppShell owns a framework-free queue (`queue.ts`,
   pure, tested): SHA-1 → `/assets/bulk-upload-check` → XHR `POST /assets` (progress) → add to album.
   Sidebar "Importer des photos", the phone "…" menu, or drop anywhere; on `/albums?path=X` files go into album X (ADR 0011).
+  Nothing may vanish silently: files that are not media are listed as refused, an empty type is sent anyway, and on
+  touch screens a card waits while the phone prepares the picked photos (`picking`, ended by `change` or `cancel`).
+- A new version reloads the page by itself (`lib/pwa.ts` `reloadWhenFree`), but never under an import: whoever would
+  lose work takes `holdReload()`.
+- Viewer sliding: `viewer/Stage.tsx` is never remounted; it draws two photos on each side, keyed by id, on a strip moved
+  outside React (`viewer/strip.ts`, spring in `gestures.ts`). Don't put a `key` on `Stage`: it reloads the image.
 
 ## Commands
 
@@ -188,6 +194,7 @@ pnpm workspaces + Turborepo, TypeScript 6 strict. See `docs/ARCHITECTURE.md` and
   Measure with getBoundingClientRect before showing UI (see ADR 0009).
 - Design direction (owner): Apple/macOS + Trade Republic. Black base, neutral Apple greys, white
   capsule primary button, monochrome (white) accent. Rejected: warm/amber (V1), system blue (V2).
+- On phones the header is solid black behind its text and fades only below it: photos showing through read as a blur.
 - iOS Safari zooms the page when a text field under 16px gets focus, and the zoom stays: the page
   then looks wider than the screen and header buttons slide off. `base.css` forces 16px fields on
   touch screens and phone widths; keep it. Test iOS in the Simulator on `http://127.0.0.1` (Safari

@@ -194,6 +194,22 @@ export function createUploadQueue(deps: UploadDeps) {
       pump();
     },
 
+    /** Lists files that are neither photos nor videos: said, never sent, instead of vanishing. */
+    refuse(refused: File[]) {
+      if (refused.length === 0) return;
+      items = [
+        ...items,
+        ...refused.map((file) => ({
+          id: `u${++next}`,
+          name: file.name,
+          size: file.size,
+          status: 'unsupported' as const,
+          progress: 0,
+        })),
+      ];
+      emit();
+    },
+
     /** Sends a failed file again. */
     retry(id: string) {
       if (find(id)?.status !== 'failed') return;

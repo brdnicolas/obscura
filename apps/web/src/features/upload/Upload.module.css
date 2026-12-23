@@ -204,6 +204,21 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Waiting for the phone to hand over the photos. A computer's file dialog needs no such card. */
+.waiting {
+  display: none;
+}
+.waiting .panelTitle {
+  font-weight: var(--weight-semibold);
+}
+@media (pointer: coarse) {
+  .waiting {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+}
+
 /* Phone: full width above the tab bar, 12px over it. */
 @media (max-width: 767px) {
   .panel {

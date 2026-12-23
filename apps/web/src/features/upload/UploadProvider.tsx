@@ -1,9 +1,11 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouterState } from '@tanstack/react-router';
-import { ImageUp } from 'lucide-react';
+import { IconButton, Spinner, cx } from '@obscura/ui';
+import { ImageUp, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { immich } from '../../lib/immich';
+import { holdReload } from '../../lib/pwa';
 import { albumsQuery } from '../albums/queries';
 import { UploadContext } from './context';
 import { createUploadQueue, isFinished } from './queue';
@@ -12,8 +14,9 @@ import styles from './Upload.module.css';
 import { UploadPanel } from './UploadPanel';
 
 const ACCEPT = 'image/*,video/*';
+/** Phones leave the type empty for some photos: those are sent too, Immich decides. */
 const isMedia = (file: File) =>
-  /^(image|video)\//.test(file.type) || /\.(heic|heif|dng|raw|cr2|nef|arw)$/i.test(file.name);
+  !file.type || /^(image|video)\//.test(file.type) || /\.(heic|heif|dng|raw|cr2|nef|arw)$/i.test(file.name);
 const hasFiles = (event: DragEvent) => event.dataTransfer?.types.includes('Files') ?? false;
 
 /**
@@ -41,6 +44,9 @@ export function UploadProvider({ children }: { children: ReactNode }) {
   const items = useSyncExternalStore(queue.subscribe, queue.getSnapshot);
   const input = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
+  // From opening the picker until its answer. iOS first converts or downloads what was picked,
+  // sometimes for a long while, and tells the page nothing: the card says so meanwhile.
+  const [picking, setPicking] = useState(false);
 
   // The album on screen, if the page shows one: imports go into it.
   const { pathname, path } = useRouterState({
@@ -55,6 +61,7 @@ export function UploadProvider({ children }: { children: ReactNode }) {
 
   const send = (files: File[]) => {
     const media = files.filter(isMedia);
+    queue.refuse(files.filter((file) => !isMedia(file)));
     if (media.length) queue.add(media, target.current?.id);
   };
 
@@ -105,7 +112,27 @@ export function UploadProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('beforeunload', warn);
   }, [busy]);
 
-  const api = useMemo(() => ({ pick: () => input.current?.click() }), []);
+  // Nor may a new version reload the page while photos are being picked, sent or reported.
+  const holding = picking || items.length > 0;
+  useEffect(() => (holding ? holdReload() : undefined), [holding]);
+
+  // React has no `onCancel` for inputs.
+  useEffect(() => {
+    const field = input.current;
+    const cancelled = () => setPicking(false);
+    field?.addEventListener('cancel', cancelled);
+    return () => field?.removeEventListener('cancel', cancelled);
+  }, []);
+
+  const api = useMemo(
+    () => ({
+      pick: () => {
+        setPicking(true);
+        input.current?.click();
+      },
+    }),
+    [],
+  );
 
   return (
     <UploadContext value={api}>
@@ -121,6 +148,7 @@ export function UploadProvider({ children }: { children: ReactNode }) {
         onChange={(e) => {
           send([...(e.target.files ?? [])]);
           e.target.value = '';
+          setPicking(false);
         }}
       />
       {dragging && (
@@ -135,6 +163,16 @@ export function UploadProvider({ children }: { children: ReactNode }) {
             )}
           </div>
         </div>
+      )}
+      {picking && items.length === 0 && (
+        <section className={cx(styles.panel, styles.waiting)} aria-label={t('upload.title')}>
+          <Spinner label={t('upload.preparing')} />
+          <div className={styles.panelHeading} aria-hidden>
+            <span className={styles.panelTitle}>{t('upload.preparing')}</span>
+            <span className={styles.fileStatus}>{t('upload.preparingHint')}</span>
+          </div>
+          <IconButton size="sm" label={t('upload.close')} icon={<X />} onClick={() => setPicking(false)} />
+        </section>
       )}
       <UploadPanel queue={queue} items={items} />
     </UploadContext>

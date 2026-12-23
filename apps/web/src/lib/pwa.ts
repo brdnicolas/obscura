@@ -10,7 +10,38 @@ const OFFLINE_PREFIX = 'obscura-';
 export async function registerServiceWorker(): Promise<void> {
   if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
   const { registerSW } = await import('virtual:pwa-register');
-  registerSW({ immediate: true });
+  registerSW({ immediate: true, onNeedReload: reloadWhenFree });
+}
+
+let holds = 0;
+let reloadDue = false;
+let reload = () => window.location.reload();
+
+/** A new version is active: reload into it, unless an import would be lost (then right after it). */
+export function reloadWhenFree() {
+  reloadDue = true;
+  if (holds === 0) reload();
+}
+
+/**
+ * Keeps a new version from reloading the page. On a phone it could happen under the open photo
+ * picker, whose choice then reached nobody. Returns the release.
+ */
+export function holdReload(): () => void {
+  holds++;
+  let held = true;
+  return () => {
+    if (!held) return;
+    held = false;
+    holds--;
+    if (holds === 0 && reloadDue) reload();
+  };
+}
+
+/** Tests only: jsdom cannot reload. */
+export function setReload(fn: () => void) {
+  reload = fn;
+  reloadDue = false;
 }
 
 /** Signing out forgets the photos kept for offline use: the next person on this device sees none. */

@@ -159,6 +159,31 @@ describe('adding a face by hand', () => {
   });
 });
 
+describe('sliding between photos', () => {
+  it('draws the neighbours, and a swipe keeps the image already on screen', async () => {
+    signedIn();
+    renderApp('/?asset=p1');
+    const viewer = await screen.findByRole('dialog', { name: 'Visionneuse' });
+    const stage = within(viewer).getByTestId('viewer-stage');
+    // jsdom has no pointer capture.
+    stage.setPointerCapture = () => undefined;
+    const preview = (id: string) =>
+      stage.querySelector<HTMLImageElement>(`img[src*="/assets/${id}/thumbnail?size=preview"]`);
+    // p1 is the last photo of April, m2 the first of March.
+    await waitFor(() => expect(preview('m2')).not.toBeNull());
+    const image = preview('m2');
+    expect(image?.closest('[aria-hidden]')).not.toBeNull();
+
+    fireEvent.pointerDown(stage, { button: 0, clientX: 300, clientY: 200, pointerId: 1 });
+    fireEvent.pointerMove(stage, { clientX: 200, clientY: 200, pointerId: 1 });
+    fireEvent.pointerMove(stage, { clientX: 20, clientY: 200, pointerId: 1 });
+    fireEvent.pointerUp(stage, { clientX: 20, clientY: 200, pointerId: 1 });
+    await waitFor(() => expect(preview('m2')?.closest('[aria-hidden]')).toBeNull());
+    // The very same element: not mounted again, so not loaded again.
+    expect(preview('m2')).toBe(image);
+  });
+});
+
 describe('album covers', () => {
   it('uses a right-clicked photo, or the selected one with C, as the album cover', async () => {
     const user = userEvent.setup();

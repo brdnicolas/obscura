@@ -34,7 +34,6 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { immich } from '../../../lib/immich';
 import { DateDialog } from '../DateDialog';
 import { downloadOriginals } from '../download';
 import { dayLabel, placeOf, timeLabel } from '../format';
@@ -137,13 +136,9 @@ export default function Viewer({
   const isFavorite = details.data?.isFavorite ?? current?.isFavorite ?? false;
   const kind = details.data?.kind ?? current?.kind ?? 'image';
 
-  // Warm up the neighbours so the next swipe is instant.
-  useEffect(() => {
-    for (const neighbour of [previous, next]) {
-      if (neighbour?.kind === 'image')
-        new Image().src = immich.assetThumbnailUrl(neighbour.id, 'preview', neighbour.thumbhash);
-    }
-  }, [previous, next]);
+  // Drawn beside the photo by the stage, so they are loaded before the swipe that shows them.
+  const before = position > 0 ? ordered.slice(Math.max(0, position - 2), position).reverse() : [];
+  const after = position >= 0 ? ordered.slice(position + 1, position + 3) : [];
 
   const go = (target: TimelineAsset | undefined) => target && onNavigate(target.id);
   const toggleFavorite = () => favorite.mutate({ ids: [assetId], isFavorite: !isFavorite });
@@ -329,8 +324,9 @@ export default function Viewer({
     >
       <DialogFullscreen title={t('viewer.title')} className={styles.viewer}>
         <Stage
-          key={assetId}
           assetId={assetId}
+          before={before}
+          after={after}
           kind={kind}
           thumbhash={details.data?.thumbhash ?? current?.thumbhash ?? null}
           alt={takenAt ? dayLabel(takenAt, i18n.language) : ''}
