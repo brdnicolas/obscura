@@ -35,6 +35,14 @@
   outline: none;
   animation: fade var(--duration-base) var(--ease-out);
 }
+/*
+ * iOS 26 Safari ends fixed elements above its floating toolbar, yet draws the page behind it: the
+ * page would show under the stage. Hide it once the stage has faded in (its scroll is kept).
+ */
+body:has(.fullscreen) > :global(#root) {
+  visibility: hidden;
+  transition: visibility 0s var(--duration-base);
+}
 .lg {
   width: min(calc(100vw - 2 * var(--space-4)), 600px);
 }

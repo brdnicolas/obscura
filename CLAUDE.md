@@ -195,6 +195,8 @@ pnpm workspaces + Turborepo, TypeScript 6 strict. See `docs/ARCHITECTURE.md` and
 - Design direction (owner): Apple/macOS + Trade Republic. Black base, neutral Apple greys, white
   capsule primary button, monochrome (white) accent. Rejected: warm/amber (V1), system blue (V2).
 - On phones the header is solid black behind its text and fades only below it: photos showing through read as a blur.
+- iOS 26 Safari never paints fixed elements under its floating toolbar (no shadow or negative inset helps), but the
+  page shows there: `DialogFullscreen` hides `#root` while it is open. Check screenshots down to the bottom edge.
 - iOS Safari zooms the page when a text field under 16px gets focus, and the zoom stays: the page
   then looks wider than the screen and header buttons slide off. `base.css` forces 16px fields on
   touch screens and phone widths; keep it. Test iOS in the Simulator on `http://127.0.0.1` (Safari
